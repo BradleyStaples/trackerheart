@@ -103,7 +103,7 @@ rejects anything else.
   > permission denied as "not found" where web/src/utils/firestore.ts does.
   > Cancelling the stream must remove every listener.
 
-- [ ] **8. Try it against Firebase**
+- [x] **8. Try it against Firebase**
 
   > Add a temporary debug screen, shown in place of ContentView, with buttons
   > that call every repository function in order: create a Game, create a
