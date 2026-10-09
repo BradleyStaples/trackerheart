@@ -22,6 +22,7 @@ Read these before building or changing any app:
 - `docs/monorepo-plan.md`: the repo layout, how to set up each app, the porting
   map from the web app, and current status.
 - `docs/data-model.md`: the Firestore contract every app must follow.
+- `docs/ios-tasks.md`: the ordered tasks for building the iOS app.
 
 @docs/requirements.md
 

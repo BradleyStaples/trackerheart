@@ -74,6 +74,9 @@ host (for example Vercel) builds from the repo, its root directory must be
 
 ### 4. iOS app (`ios/`) — not started
 
+The tasks after setup, one per Claude conversation in Xcode, are in
+`docs/ios-tasks.md`.
+
 1. In Xcode, create an **App** project named `TrackerHeart` (SwiftUI interface,
    Swift language) and save it in this repo's `ios/` folder, with "Create Git
    repository" unchecked. Xcode creates `ios/TrackerHeart/` holding the
