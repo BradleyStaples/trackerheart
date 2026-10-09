@@ -9,7 +9,9 @@ import Observation
 /// docs/requirements.md.
 enum Route: Hashable {
     case newGame
-    case game(id: String)
+    /// `showsSavedMessage` is true when a new Game opens its screen after its
+    /// first save, so the screen shows "Game saved."
+    case game(id: String, showsSavedMessage: Bool = false)
     case newCharacter
     case character(id: String)
     case license
@@ -25,6 +27,13 @@ final class Router {
     /// Pops back to Home, as the Home button and Delete do.
     func goHome() {
         path.removeAll()
+    }
+
+    /// Pops the top screen, as the Back button does.
+    func goBack() {
+        if !path.isEmpty {
+            path.removeLast()
+        }
     }
 
     /// Replaces the top screen with `route`, so Back skips the screen it

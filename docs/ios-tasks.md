@@ -147,7 +147,7 @@ rejects anything else.
   > Character buttons, and the License & Credits link. Reload the lists when
   > returning to Home.
 
-- [ ] **12. Game screen**
+- [x] **12. Game screen**
 
   > Build the New Game / Game screen from docs/requirements.md, with an
   > @Observable view model. Include the form, the Invite Code with spaces and a

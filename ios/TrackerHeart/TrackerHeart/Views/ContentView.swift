@@ -29,12 +29,15 @@ struct ContentView: View {
     @ViewBuilder
     private func destination(for route: Route) -> some View {
         // Placeholders until each screen is built (docs/ios-tasks.md tasks
-        // 12–14).
+        // 13–14).
         switch route {
         case .newGame:
-            PlaceholderScreen(name: "New Game")
-        case .game(let id):
-            PlaceholderScreen(name: "Game \(id)")
+            GameView(gameId: nil)
+        case .game(let id, let showsSavedMessage):
+            GameView(gameId: id, showsSavedMessage: showsSavedMessage)
+                // A new identity per Game, so replacing one Game screen with
+                // another starts a fresh view model.
+                .id(id)
         case .newCharacter:
             PlaceholderScreen(name: "New Character")
         case .character(let id):
