@@ -12,6 +12,37 @@ interface Props {
   readOnly?: boolean;
 }
 
+interface ResourceIconProps {
+  icon: string;
+  isFilled: boolean;
+  isDisabled: boolean;
+  className: string;
+}
+
+function ResourceIcon({
+  icon,
+  isFilled,
+  isDisabled,
+  className,
+}: ResourceIconProps) {
+  return (
+    <svg
+      viewBox='0 0 24 24'
+      strokeWidth={2}
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      aria-hidden='true'
+      className={classnames(className, {
+        'fill-none stroke-[#999999]': isDisabled,
+        'fill-dh-blue stroke-white': isFilled && !isDisabled,
+        'fill-none stroke-white': !isFilled && !isDisabled,
+      })}
+    >
+      <use href={`/icons/${icon}.svg#${icon}`} />
+    </svg>
+  );
+}
+
 export default function ResourceIconsManager({
   value,
   maxValue,
@@ -35,14 +66,12 @@ export default function ResourceIconsManager({
           return (
             <Fragment key={`icon-${attribute}-${iconNumber}`}>
               {iconNumber === 7 && <div />}
-              <span
-                className={classnames({
-                  [`icon-${icon}`]: true,
-                  'me-2 inline-block h-6 w-6': true,
-                  'checkbox-icon-filled': iconNumber <= value,
-                  'checkbox-icon-disabled': isDisabled,
-                })}
-              ></span>
+              <ResourceIcon
+                icon={icon}
+                isFilled={iconNumber <= value}
+                isDisabled={isDisabled}
+                className='me-2 inline-block h-6 w-6'
+              />
             </Fragment>
           );
         })}
@@ -79,15 +108,15 @@ export default function ResourceIconsManager({
                 onChange={handleRadio}
                 value={radioNumber}
               />
-              <span
+              <ResourceIcon
+                icon={icon}
+                isFilled={isFilled}
+                isDisabled={isDisabled}
                 className={classnames({
-                  [`icon-${icon}`]: true,
                   'ring-dh-gold z-0 block h-6 w-6 focus:ring-3 focus:outline-none': true,
-                  'checkbox-icon-filled': isFilled,
                   'cursor-pointer': !isDisabled,
-                  'checkbox-icon-disabled': isDisabled,
                 })}
-              ></span>
+              />
             </label>
           </Fragment>
         );

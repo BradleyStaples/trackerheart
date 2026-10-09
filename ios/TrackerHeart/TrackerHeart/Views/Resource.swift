@@ -5,10 +5,10 @@
 
 import SwiftUI
 
-/// The icons in the asset catalog, made from web/public/icons. The web app has
-/// a separate colored SVG for each state; here each icon is two template
-/// images, colored in code: `<icon>-outline` (the stroke of `<icon>.svg`) and
-/// `<icon>-fill` (the fill of `<icon>-filled.svg`).
+/// The icons in the asset catalog, made from web/public/icons. The web app
+/// colors one SVG's fill and stroke separately; a template image takes only one
+/// color, so here each icon is two template images, colored in code:
+/// `<icon>-outline` (the stroke of `<icon>.svg`) and `<icon>-fill` (its fill).
 enum ResourceIcon {
     case skull, heart, cross, star, shield
 

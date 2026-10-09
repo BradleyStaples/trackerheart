@@ -149,10 +149,22 @@ Every resource is a row of icons. Rows of 12 wrap after the sixth icon.
 
 Each icon has three states: **filled** (marked), **empty** (available) and
 **disabled** (beyond Max). Tapping an icon sets the value to that icon's number.
-The SVGs are in `web/public/icons/` (`<icon>.svg`, `<icon>-filled.svg`,
-`<icon>-disabled.svg`). Native apps convert them to their platform's vector
-format (an Xcode asset catalog, Android vector drawables) rather than redrawing
-them.
+The states differ only in color:
+
+| State    | Fill             | Stroke    |
+| -------- | ---------------- | --------- |
+| filled   | blue (`#467ff7`) | `#ffffff` |
+| empty    | none             | `#ffffff` |
+| disabled | none             | `#999999` |
+
+The SVGs are in `web/public/icons/`, one per icon (`<icon>.svg`). Each holds
+only the shape (a 2px round-capped stroke on a 24×24 viewBox), drawn with
+`stroke="currentColor"` and no fill. Apps set the fill and stroke for each state
+in code rather than keeping a file per state. Native apps convert the SVGs to
+their platform's vector format (an Xcode asset catalog, Android vector
+drawables) rather than redrawing them. Where the platform can only tint an image
+with one color, as with Xcode template images, split each icon into a fill layer
+and an outline layer and tint each one.
 
 ## Visual design
 

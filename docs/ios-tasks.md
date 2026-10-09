@@ -120,8 +120,10 @@ rejects anything else.
 
 - [x] **9. Resource icons**
 
-  > Add the 15 SVGs from web/public/icons to the asset catalog with vector data
-  > preserved. Build a ResourceIconsRow view: icons with filled, empty and
+  > Add the 5 SVGs from web/public/icons to the asset catalog with vector data
+  > preserved, each split into a fill layer and an outline layer as template
+  > images, tinted per state as in "Resource icons" in docs/requirements.md.
+  > Build a ResourceIconsRow view: icons with filled, empty and
   > disabled states; wraps after the sixth icon; tapping sets the value. Add a
   > read-only mode with the VoiceOver label "<Label>: <value> of <max>". Build a
   > ResourceEditor around it with a Clear button and an optional Max picker
