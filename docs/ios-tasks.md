@@ -27,7 +27,7 @@ complete, and don't start the next task.
 
 ## Phase 1: Foundation
 
-- [ ] **1. Orient (no code)**
+- [x] **1. Orient (no code)**
 
   > Read AGENTS.md, docs/requirements.md, docs/monorepo-plan.md,
   > docs/data-model.md, and web/src/utils/firestore.ts. Summarize how you'll

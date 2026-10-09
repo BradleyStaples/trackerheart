@@ -72,10 +72,14 @@ host (for example Vercel) builds from the repo, its root directory must be
    - `ui/`: one Compose screen per page, Navigation Compose, a ViewModel per
      screen
 
-### 4. iOS app (`ios/`) — not started
+### 4. iOS app (`ios/`) — in progress
 
-The tasks after setup, one per Claude conversation in Xcode, are in
-`docs/ios-tasks.md`.
+Project setup (items 1–3 below) is done: the Xcode project is in
+`ios/TrackerHeart/` (bundle ID `com.trackerheart.TrackerHeart`, deployment
+target iOS 17.6), with `GoogleService-Info.plist`, the `FirebaseAuth` and
+`FirebaseFirestore` packages, and `FirebaseApp.configure()` at launch. The
+remaining work (item 4) is tracked in `docs/ios-tasks.md`, one task per Claude
+conversation in Xcode.
 
 1. In Xcode, create an **App** project named `TrackerHeart` (SwiftUI interface,
    Swift language) and save it in this repo's `ios/` folder, with "Create Git
