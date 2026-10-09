@@ -139,7 +139,7 @@ rejects anything else.
 
 ## Phase 4: Screens
 
-- [ ] **11. Navigation and Home**
+- [x] **11. Navigation and Home**
 
   > Set up a NavigationStack with routes for every screen in
   > docs/requirements.md. Build Home: the GM's Games and the player's

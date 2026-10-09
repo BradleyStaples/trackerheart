@@ -3,10 +3,36 @@
 //  TrackerHeart
 //
 
-import Foundation
+import Observation
 
-/// The screens a `NavigationStack` can push. The rest of the screens are added
-/// with navigation (docs/ios-tasks.md task 11).
+/// The screens pushed onto the `NavigationStack` above Home, one per screen in
+/// docs/requirements.md.
 enum Route: Hashable {
+    case newGame
+    case game(id: String)
+    case newCharacter
+    case character(id: String)
     case license
+}
+
+/// The navigation path, shared through the environment so screens can go
+/// Home or replace themselves, such as a new Game opening its Game screen
+/// once saved.
+@Observable
+final class Router {
+    var path: [Route] = []
+
+    /// Pops back to Home, as the Home button and Delete do.
+    func goHome() {
+        path.removeAll()
+    }
+
+    /// Replaces the top screen with `route`, so Back skips the screen it
+    /// replaces.
+    func replaceTop(with route: Route) {
+        if !path.isEmpty {
+            path.removeLast()
+        }
+        path.append(route)
+    }
 }

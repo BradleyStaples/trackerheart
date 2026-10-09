@@ -9,6 +9,12 @@ import SwiftUI
 /// subtitle, a blue rule, the screen's content in a scrolling column on the
 /// purple background, and a "License & Credits" link at the bottom. Ported
 /// from web/src/components/Wrapper.tsx.
+///
+/// The column starts the same distance from the top of the screen whether or
+/// not a navigation bar is showing, so the header doesn't drop below the Back
+/// button on pushed screens. That needs `providesScreenTopInset()` on
+/// the `NavigationStack`, as `ContentView` does; without it the column starts
+/// below any bars.
 struct ScreenContainer<Content: View>: View {
     private let subtitle: String?
     private let showsLicenseLink: Bool
@@ -16,6 +22,8 @@ struct ScreenContainer<Content: View>: View {
 
     /// The web app's 340-point column, widened as the text size grows.
     @ScaledMetric(relativeTo: .body) private var contentWidth: CGFloat = 340
+
+    @Environment(\.screenTopInset) private var screenTopInset
 
     /// - Parameter showsLicenseLink: pass `false` only on the License &
     ///   Credits screen itself.
@@ -50,11 +58,15 @@ struct ScreenContainer<Content: View>: View {
                             .foregroundStyle(Theme.Colors.teal)
                     }
                 }
-                .padding(.vertical, 32)
+                .padding(.top, 32 + (screenTopInset ?? 0))
+                .padding(.bottom, 32)
                 .frame(minHeight: geometry.size.height, alignment: .top)
             }
             .scrollDismissesKeyboard(.interactively)
         }
+        // Lay out from the top of the screen, ignoring the status and
+        // navigation bars, then pad back down by the status bar alone.
+        .ignoresSafeArea(.container, edges: screenTopInset == nil ? [] : .top)
         .font(Theme.Fonts.bodyText)
         .foregroundStyle(Theme.Colors.gray)
         .background(Theme.Colors.purple)
@@ -86,6 +98,35 @@ struct ScreenContainer<Content: View>: View {
     }
 }
 
+extension EnvironmentValues {
+    /// The window's top safe-area inset (the status bar or sensor housing),
+    /// not counting any navigation bar. `nil` when unknown.
+    @Entry var screenTopInset: CGFloat?
+}
+
+extension View {
+    /// Measures this view's top safe-area inset and passes it down as
+    /// `\.screenTopInset`. Apply it to the `NavigationStack`, outside which
+    /// the inset doesn't include the navigation bar.
+    func providesScreenTopInset() -> some View {
+        modifier(ScreenTopInsetReader())
+    }
+}
+
+private struct ScreenTopInsetReader: ViewModifier {
+    @State private var inset: CGFloat?
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.screenTopInset, inset)
+            .onGeometryChange(for: CGFloat.self) { geometry in
+                geometry.safeAreaInsets.top
+            } action: { newInset in
+                inset = newInset
+            }
+    }
+}
+
 #Preview("With subtitle") {
     NavigationStack {
         ScreenContainer(subtitle: "An app to track GM & Player resources in Daggerheart") {
@@ -100,6 +141,7 @@ struct ScreenContainer<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
+    .providesScreenTopInset()
     .onAppear { FontRegistration.registerBundledFonts() }
 }
 
@@ -109,6 +151,7 @@ struct ScreenContainer<Content: View>: View {
             Text("Screen content")
         }
     }
+    .providesScreenTopInset()
     .onAppear { FontRegistration.registerBundledFonts() }
 }
 
@@ -122,6 +165,7 @@ struct ScreenContainer<Content: View>: View {
             }
         }
     }
+    .providesScreenTopInset()
     .onAppear { FontRegistration.registerBundledFonts() }
 }
 
@@ -131,5 +175,22 @@ struct ScreenContainer<Content: View>: View {
             Text("License text")
         }
     }
+    .providesScreenTopInset()
+    .onAppear { FontRegistration.registerBundledFonts() }
+}
+
+#Preview("Pushed, with Back button") {
+    NavigationStack(path: .constant([Route.newGame])) {
+        ScreenContainer(subtitle: "Home") {
+            Text("Home content")
+        }
+        .navigationDestination(for: Route.self) { _ in
+            ScreenContainer(subtitle: "New Game") {
+                Text("Screen content")
+            }
+        }
+    }
+    .tint(Theme.Colors.teal)
+    .providesScreenTopInset()
     .onAppear { FontRegistration.registerBundledFonts() }
 }

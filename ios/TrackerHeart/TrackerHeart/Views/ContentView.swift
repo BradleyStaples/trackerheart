@@ -7,18 +7,55 @@
 
 import SwiftUI
 
+/// The app's `NavigationStack`: Home at the root, with every other screen
+/// pushed as a `Route`.
 struct ContentView: View {
+    @State private var router = Router()
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack(path: $router.path) {
+            HomeView()
+                .navigationDestination(for: Route.self) { route in
+                    destination(for: route)
+                        .navigationBarTitleDisplayMode(.inline)
+                }
         }
-        .padding()
+        // The Back button, in the brand's link color.
+        .tint(Theme.Colors.teal)
+        .environment(router)
+        .providesScreenTopInset()
+    }
+
+    @ViewBuilder
+    private func destination(for route: Route) -> some View {
+        // Placeholders until each screen is built (docs/ios-tasks.md tasks
+        // 12–14).
+        switch route {
+        case .newGame:
+            PlaceholderScreen(name: "New Game")
+        case .game(let id):
+            PlaceholderScreen(name: "Game \(id)")
+        case .newCharacter:
+            PlaceholderScreen(name: "New Character")
+        case .character(let id):
+            PlaceholderScreen(name: "Character \(id)")
+        case .license:
+            PlaceholderScreen(name: "License & Credits", showsLicenseLink: false)
+        }
     }
 }
 
-#Preview {
-    ContentView()
+/// Stands in for a screen that isn't built yet.
+private struct PlaceholderScreen: View {
+    let name: String
+    var showsLicenseLink = true
+
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        ScreenContainer(subtitle: name, showsLicenseLink: showsLicenseLink) {
+            Button("Home", action: router.goHome)
+                .buttonStyle(.secondary.size(.large))
+        }
+    }
 }
