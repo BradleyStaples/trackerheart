@@ -94,7 +94,7 @@ rejects anything else.
   > joinGame and removeCharacterFromGame. Follow the write sequences in
   > docs/data-model.md exactly, including server timestamps and batches.
 
-- [ ] **7. Repository live updates**
+- [x] **7. Repository live updates**
 
   > Add the four live listeners to FirebaseRepository as AsyncStreams: owned
   > Game, owned Character, the Game for a Character (follow the mapping, then

@@ -234,7 +234,203 @@ nonisolated final class FirebaseRepository: Sendable {
         }
     }
 
+    // MARK: - Live updates
+    //
+    // Each stream yields the current data as soon as it's available and again
+    // on every change. It signs in first, then starts its snapshot listeners.
+    // Ending the stream, whether the task iterating it is cancelled or an
+    // error ends it, removes every listener, including any that start after
+    // it ended. Firestore stops a listener after its first error, so errors
+    // end the stream.
+    //
+    // Firestore calls listeners one at a time on the main queue, so the state
+    // each stream keeps between callbacks is only touched from there.
+
+    /// Follows the Game, yielding `nil` when it doesn't exist or belongs to
+    /// another user.
+    func ownedGameUpdates(id gameId: String) -> AsyncThrowingStream<Game?, any Error> {
+        listen("following Game") { uid, group in
+            let gameRef = self.db.collection("Games").document(gameId)
+            group.add(gameRef.addSnapshotListener { snapshot, error in
+                do {
+                    let game = try Self.decodeDocument(snapshot, error, as: Game.self)
+                    group.yield(game?.ownerUid == uid ? game : nil)
+                } catch {
+                    group.finish(throwing: error)
+                }
+            }, forKey: gameRef.path)
+        }
+    }
+
+    /// Follows the Character, yielding `nil` when it doesn't exist or belongs
+    /// to another user. The rules reject reading either one, so a rejection
+    /// counts as not found; it also stops the listener, so the stream ends
+    /// after yielding `nil`.
+    func ownedCharacterUpdates(id characterId: String) -> AsyncThrowingStream<Character?, any Error> {
+        listen("following Character") { uid, group in
+            let characterRef = self.db.collection("Characters").document(characterId)
+            group.add(characterRef.addSnapshotListener { snapshot, error in
+                do {
+                    let character = try Self.decodeDocument(snapshot, error, as: Character.self)
+                    group.yield(character?.ownerUid == uid ? character : nil)
+                } catch let caught where Self.isPermissionDenied(caught) {
+                    group.yield(nil)
+                    group.finish()
+                } catch {
+                    group.finish(throwing: error)
+                }
+            }, forKey: characterRef.path)
+        }
+    }
+
+    /// Follows the Character's Game as it changes, including when the
+    /// Character joins, leaves or switches Games: it follows the Character's
+    /// GameCharacters mapping, then the Game it names. Yields `nil` when the
+    /// Character isn't in a Game.
+    func gameUpdates(forCharacterId characterId: String) -> AsyncThrowingStream<Game?, any Error> {
+        listen("following Game for Character") { uid, group in
+            // false until the first mapping snapshot, so a Character that
+            // isn't in a Game still gets reported
+            var hasMappingSnapshot = false
+            var currentGameId: String?
+            let gameKey = "Games"
+
+            let mappingQuery = self.db.collection("GameCharacters")
+                .whereField("characterId", isEqualTo: characterId)
+                .whereField("playerUid", isEqualTo: uid)
+            group.add(mappingQuery.addSnapshotListener { snapshot, error in
+                if let error {
+                    group.finish(throwing: error)
+                    return
+                }
+                guard let snapshot else { return }
+                let gameId = snapshot.documents.first?.get("gameId") as? String
+                if hasMappingSnapshot && gameId == currentGameId { return }
+                hasMappingSnapshot = true
+                currentGameId = gameId
+
+                guard let gameId else {
+                    group.remove(forKey: gameKey)
+                    group.yield(nil)
+                    return
+                }
+                // Replaces, and so removes, the previous Game's listener.
+                group.add(self.db.collection("Games").document(gameId).addSnapshotListener { snapshot, error in
+                    do {
+                        group.yield(try Self.decodeDocument(snapshot, error, as: Game.self))
+                    } catch {
+                        group.finish(throwing: error)
+                    }
+                }, forKey: gameKey)
+            }, forKey: "GameCharacters")
+        }
+    }
+
+    /// Follows the Characters in the GM's Game as they change, including when
+    /// Characters join or leave, sorted by ID. Each Character gets its own
+    /// listener, added and removed as GameCharacters mappings come and go,
+    /// because the rules only let the GM read them one document at a time.
+    func charactersInGameUpdates(gameId: String) -> AsyncThrowingStream<[Character], any Error> {
+        listen("following Characters in Game") { uid, group in
+            // The Characters being followed, and those whose first snapshot
+            // has arrived.
+            var followedIds: Set<String> = []
+            var characters: [String: Character] = [:]
+
+            // Waits until every Character has loaded, so the list doesn't
+            // fill in one at a time.
+            func report() {
+                guard characters.count == followedIds.count else { return }
+                group.yield(characters.sorted { $0.key < $1.key }.map(\.value))
+            }
+
+            func characterRef(_ characterId: String) -> DocumentReference {
+                self.db.collection("Characters").document(characterId)
+            }
+
+            func stopFollowing(_ characterId: String) {
+                group.remove(forKey: characterRef(characterId).path)
+                followedIds.remove(characterId)
+                characters[characterId] = nil
+            }
+
+            func follow(_ characterId: String) {
+                followedIds.insert(characterId)
+                let ref = characterRef(characterId)
+                group.add(ref.addSnapshotListener { snapshot, error in
+                    do {
+                        if let character = try Self.decodeDocument(snapshot, error, as: Character.self) {
+                            characters[characterId] = character
+                        } else {
+                            stopFollowing(characterId)
+                        }
+                    } catch let caught where Self.isPermissionDenied(caught) {
+                        // Expected when the Character leaves the Game before
+                        // its mapping's removal reaches this listener.
+                        stopFollowing(characterId)
+                    } catch {
+                        group.finish(throwing: error)
+                        return
+                    }
+                    report()
+                }, forKey: ref.path)
+            }
+
+            let mappingQuery = self.db.collection("GameCharacters")
+                .whereField("gameId", isEqualTo: gameId)
+                .whereField("gmUid", isEqualTo: uid)
+            group.add(mappingQuery.addSnapshotListener { snapshot, error in
+                if let error {
+                    group.finish(throwing: error)
+                    return
+                }
+                guard let snapshot else { return }
+                let characterIds = Set(snapshot.documents.compactMap {
+                    $0.get("characterId") as? String
+                })
+                for characterId in followedIds.subtracting(characterIds) {
+                    stopFollowing(characterId)
+                }
+                for characterId in characterIds.subtracting(followedIds) {
+                    follow(characterId)
+                }
+                report()
+            }, forKey: "GameCharacters")
+        }
+    }
+
     // MARK: - Helpers
+
+    /// Makes a stream that signs in, then calls `start` with the uid to add
+    /// its listeners to the group. Ending the stream removes them all.
+    private func listen<Element: Sendable>(
+        _ action: String,
+        start: @escaping @Sendable (_ uid: String, _ group: ListenerGroup<Element>) -> Void
+    ) -> AsyncThrowingStream<Element, any Error> {
+        let (stream, continuation) = AsyncThrowingStream.makeStream(of: Element.self)
+        let group = ListenerGroup(continuation: continuation, action: action, logger: logger)
+        continuation.onTermination = { _ in group.removeAll() }
+        Task { [signIn] in
+            do {
+                start(try await signIn.ensureSignedIn(), group)
+            } catch {
+                group.finish(throwing: error)
+            }
+        }
+        return stream
+    }
+
+    /// The document a listener received, decoded, or `nil` when it doesn't
+    /// exist. Throws the listener's error.
+    private static func decodeDocument<T: Decodable>(
+        _ snapshot: DocumentSnapshot?,
+        _ error: (any Error)?,
+        as type: T.Type
+    ) throws -> T? {
+        if let error { throw error }
+        guard let snapshot, snapshot.exists else { return nil }
+        return try snapshot.data(as: T.self)
+    }
 
     private func queryOwnedBy<T: Decodable>(
         _ collectionName: String,
@@ -272,6 +468,70 @@ nonisolated final class FirebaseRepository: Sendable {
         let error = error as NSError
         return error.domain == FirestoreErrorDomain
             && error.code == FirestoreErrorCode.permissionDenied.rawValue
+    }
+}
+
+/// The snapshot listeners feeding one stream, so they can all be removed when
+/// it ends, keyed so a listener can be replaced or removed on its own.
+///
+/// Firestore calls listeners on the main queue, but a stream can end on any
+/// thread, so the registrations are locked.
+nonisolated private final class ListenerGroup<Element: Sendable>: @unchecked Sendable {
+    private let continuation: AsyncThrowingStream<Element, any Error>.Continuation
+    private let action: String
+    private let logger: Logger
+    private let lock = NSLock()
+    private var isStopped = false
+    private var registrations: [String: any ListenerRegistration] = [:]
+
+    init(
+        continuation: AsyncThrowingStream<Element, any Error>.Continuation,
+        action: String,
+        logger: Logger
+    ) {
+        self.continuation = continuation
+        self.action = action
+        self.logger = logger
+    }
+
+    func yield(_ element: Element) {
+        continuation.yield(element)
+    }
+
+    /// Ends the stream, which removes every listener. Logs the error, if any,
+    /// like the repository's other calls.
+    func finish(throwing error: (any Error)? = nil) {
+        if let error {
+            logger.error("Error \(self.action, privacy: .public): \(error)")
+        }
+        continuation.finish(throwing: error)
+    }
+
+    /// Keeps the listener under `key`, removing any listener it replaces. If
+    /// the stream has already ended, removes it straight away.
+    func add(_ registration: any ListenerRegistration, forKey key: String) {
+        let unwanted = lock.withLock { () -> (any ListenerRegistration)? in
+            if isStopped { return registration }
+            defer { registrations[key] = registration }
+            return registrations[key]
+        }
+        unwanted?.remove()
+    }
+
+    func remove(forKey key: String) {
+        lock.withLock { registrations.removeValue(forKey: key) }?.remove()
+    }
+
+    /// Removes every listener, and any added later.
+    func removeAll() {
+        let all = lock.withLock {
+            isStopped = true
+            defer { registrations = [:] }
+            return Array(registrations.values)
+        }
+        for registration in all {
+            registration.remove()
+        }
     }
 }
 
