@@ -78,7 +78,7 @@ rejects anything else.
   > normalization (strip whitespace, uppercase, validate ^[0-9A-Z]{6}$) and
   > display formatting with spaces. Write tests covering each rule.
 
-- [ ] **5. Sign-in**
+- [x] **5. Sign-in**
 
   > Port ensureSignedIn from web/src/utils/firestore.ts: sign in anonymously
   > once, reuse the uid, and make concurrent callers wait for the same sign-in.
