@@ -84,7 +84,7 @@ rejects anything else.
   > once, reuse the uid, and make concurrent callers wait for the same sign-in.
   > Every repository call will await it.
 
-- [ ] **6. Repository writes**
+- [x] **6. Repository writes**
 
   > Create Data/FirebaseRepository.swift with the write and query functions
   > listed under "Functions the repository must mirror" in
