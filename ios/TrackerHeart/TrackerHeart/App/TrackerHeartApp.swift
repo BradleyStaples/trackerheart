@@ -12,6 +12,7 @@ import FirebaseCore
 struct TrackerHeartApp: App {
     init() {
         FirebaseApp.configure()
+        FontRegistration.registerBundledFonts()
     }
 
     var body: some Scene {

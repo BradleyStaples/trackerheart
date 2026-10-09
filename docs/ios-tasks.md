@@ -38,17 +38,25 @@ complete, and don't start the next task.
   Check: the summary mentions a Save button, Fear starting at 0, one listener
   per Character, and iOS 17.
 
-- [ ] **2. Project structure and theme**
+- [x] **2. Project structure and theme**
 
   > Create the folder groups from the plan (App, Models, Data, Views,
   > Resources). Add the five brand colors from docs/requirements.md to the
   > asset catalog as named colors, working in light and dark appearance, and add
-  > a small Theme type for colors and fonts. Bundle the TikTok Sans and Geist
-  > fonts. I've added the .ttf files at <path>; register them in Info.plist and
-  > use them for headings and body text.
+  > a small Theme type for colors and fonts. The fonts are already in
+  > ios/TrackerHeart/TrackerHeart/Resources/Fonts/: TikTokSans-Variable.ttf
+  > and Geist-Variable.ttf, variable fonts whose named weights include
+  > "TikTokSans-SemiBold", "Geist-Regular" and "Geist-Bold". Register both so
+  > they're available at launch. The target generates its Info.plist, which
+  > can't hold UIAppFonts, so either add an Info.plist file (excluded from the
+  > synchronized folder's resources so it isn't copied twice) or register the
+  > fonts in code at startup. Use TikTok Sans SemiBold for headings, Geist
+  > Regular for body text and Geist Bold for field labels, scaling with Dynamic
+  > Type.
 
-  Before this task, download both fonts from Google Fonts and put the files in
-  the project. Claude in Xcode may not be able to download them.
+  The fonts' licenses (`TikTokSans-OFL.txt`, `Geist-OFL.txt`) sit next to them.
+  They're renamed from `OFL.txt` because two files with the same name in the
+  app target fail the build.
 
 ## Phase 2: Data layer
 
