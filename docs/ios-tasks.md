@@ -130,7 +130,7 @@ rejects anything else.
   > (0–12) that lowers the value when Max drops below it. Include SwiftUI
   > previews of every resource.
 
-- [ ] **10. Shared UI**
+- [x] **10. Shared UI**
 
   > Build the reusable pieces the screens share: primary, secondary and
   > tertiary button styles matching the web app; a confirmation dialog; a

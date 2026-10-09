@@ -29,12 +29,27 @@ enum Theme {
 
         /// The "Trackerheart" app title.
         static let appTitle = Font.custom(heading, size: 34, relativeTo: .largeTitle)
+        /// The subtitle under the app title.
+        static let subtitle = Font.custom(heading, size: 24, relativeTo: .title2)
         /// Section headings, such as "As GM, Your Games:".
         static let sectionHeading = Font.custom(heading, size: 22, relativeTo: .title2)
         /// Body text, buttons and input fields.
         static let bodyText = Font.custom(body, size: 17, relativeTo: .body)
         /// Labels above form fields and resource rows.
         static let fieldLabel = Font.custom(label, size: 15, relativeTo: .subheadline)
+        /// Button labels and status messages.
+        static let button = Font.custom(label, size: 15, relativeTo: .subheadline)
+    }
+}
+
+extension Color {
+    /// A color from a 24-bit RGB hex value, such as `0x467ff7`.
+    init(hex: UInt32) {
+        self.init(
+            red: Double((hex >> 16) & 0xff) / 255,
+            green: Double((hex >> 8) & 0xff) / 255,
+            blue: Double(hex & 0xff) / 255
+        )
     }
 }
 

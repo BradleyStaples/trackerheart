@@ -77,17 +77,11 @@ struct ResourceEditor: View {
         }
     }
 
-    // A stand-in for the web app's small tertiary button; the shared button
-    // styles come later (docs/ios-tasks.md task 10).
     private var clearButton: some View {
         Button("Clear") {
             value = 0
         }
-        .font(Theme.Fonts.fieldLabel)
-        .foregroundStyle(Theme.Colors.gray)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(Color.purple.opacity(0.6), in: .rect(cornerRadius: 6))
+        .buttonStyle(.tertiary.size(.small))
         .accessibilityLabel("Clear \(resource.label)")
     }
 }

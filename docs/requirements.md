@@ -66,6 +66,9 @@ changes appear for everyone right away.
 Names below are the screen names used in the porting map in
 `docs/monorepo-plan.md`.
 
+Every screen except License & Credits ends with a "License & Credits" link to
+that screen.
+
 ### Home
 
 - App title "Trackerheart" and subtitle "An app to track GM & Player resources
@@ -75,7 +78,6 @@ Names below are the screen names used in the porting map in
 - **"As a Player, Your Characters:"**: the user's Characters, each opening its
   Character screen, or "You do not have any Characters." Then an "Add New
   Character" button.
-- A "License & Credits" link.
 
 ### New Game and Game
 

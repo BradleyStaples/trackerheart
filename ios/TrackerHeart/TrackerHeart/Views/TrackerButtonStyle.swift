@@ -1,0 +1,199 @@
+//
+//  TrackerButtonStyle.swift
+//  TrackerHeart
+//
+
+import SwiftUI
+
+/// The app's button styles, ported from web/src/components/Button.tsx: a
+/// left-to-right gradient with a thin border that, while pressed, turns
+/// diagonal with a darker border, text and a gold ring.
+///
+/// Use the shorthands, optionally with a size:
+/// `.buttonStyle(.primary)`, `.buttonStyle(.secondary.size(.full))`.
+struct TrackerButtonStyle: ButtonStyle {
+    enum Variant {
+        case primary, secondary, tertiary, destructive
+    }
+
+    enum Size {
+        case small, medium, large
+        /// Fills the available width.
+        case full
+    }
+
+    var variant: Variant
+    var size: Size = .medium
+
+    /// This style at another size.
+    func size(_ size: Size) -> TrackerButtonStyle {
+        var style = self
+        style.size = size
+        return style
+    }
+
+    func makeBody(configuration: Configuration) -> some View {
+        TrackerButton(configuration: configuration, colors: variant.colors, size: size)
+    }
+}
+
+extension ButtonStyle where Self == TrackerButtonStyle {
+    /// Gold, for the main action, such as Save.
+    static var primary: TrackerButtonStyle { TrackerButtonStyle(variant: .primary) }
+    /// Teal, such as Home.
+    static var secondary: TrackerButtonStyle { TrackerButtonStyle(variant: .secondary) }
+    /// Purple, for minor actions, such as Clear or Add New Game.
+    static var tertiary: TrackerButtonStyle { TrackerButtonStyle(variant: .tertiary) }
+    /// Red, for actions that delete, such as Delete and Confirm.
+    static var destructive: TrackerButtonStyle { TrackerButtonStyle(variant: .destructive) }
+}
+
+private struct TrackerButton: View {
+    let configuration: ButtonStyleConfiguration
+    let colors: ButtonColors
+    let size: TrackerButtonStyle.Size
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    private static let cornerRadius: CGFloat = 6
+    private static let ringWidth: CGFloat = 3
+
+    var body: some View {
+        let isPressed = configuration.isPressed
+        let shape = RoundedRectangle(cornerRadius: Self.cornerRadius)
+
+        configuration.label
+            .font(Theme.Fonts.button)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(isPressed ? colors.pressedText : colors.text)
+            .padding(.horizontal, size.horizontalPadding)
+            .padding(.vertical, size.verticalPadding)
+            .frame(maxWidth: size == .full ? .infinity : nil)
+            .background(
+                LinearGradient(
+                    colors: colors.gradient,
+                    startPoint: isPressed ? .topLeading : .leading,
+                    endPoint: isPressed ? .bottomTrailing : .trailing
+                ),
+                in: shape
+            )
+            .overlay {
+                shape.strokeBorder(isPressed ? colors.pressedBorder : colors.border, lineWidth: 1)
+            }
+            // The gold ring sits just outside the button, like Tailwind's ring.
+            .overlay {
+                if isPressed {
+                    RoundedRectangle(cornerRadius: Self.cornerRadius + Self.ringWidth / 2)
+                        .stroke(Theme.Colors.gold, lineWidth: Self.ringWidth)
+                        .padding(-Self.ringWidth / 2)
+                }
+            }
+            .contentShape(shape)
+            .opacity(isEnabled ? 1 : 0.5)
+    }
+}
+
+private extension TrackerButtonStyle.Size {
+    // Tailwind's px-2 py-1, px-2 py-2.5 and px-4 py-2.5.
+    var horizontalPadding: CGFloat {
+        switch self {
+        case .small, .medium: 8
+        case .large, .full: 16
+        }
+    }
+
+    var verticalPadding: CGFloat {
+        switch self {
+        case .small: 4
+        case .medium, .large, .full: 10
+        }
+    }
+}
+
+private struct ButtonColors {
+    let gradient: [Color]
+    let text: Color
+    let pressedText: Color
+    let border: Color
+    let pressedBorder: Color
+}
+
+// Tailwind's palette colors used by Button.tsx.
+private extension Color {
+    static let yellow300 = Color(hex: 0xfde047)
+    static let yellow400 = Color(hex: 0xfacc15)
+    static let yellow500 = Color(hex: 0xeab308)
+    static let teal300 = Color(hex: 0x5eead4)
+    static let teal400 = Color(hex: 0x2dd4bf)
+    static let teal500 = Color(hex: 0x14b8a6)
+    static let teal900 = Color(hex: 0x134e4a)
+    static let purple600 = Color(hex: 0x9333ea)
+    static let purple700 = Color(hex: 0x7e22ce)
+    static let purple800 = Color(hex: 0x6b21a8)
+    static let purple900 = Color(hex: 0x581c87)
+    static let violet900 = Color(hex: 0x4c1d95)
+    static let red500 = Color(hex: 0xef4444)
+    static let red600 = Color(hex: 0xdc2626)
+    static let red700 = Color(hex: 0xb91c1c)
+    static let red800 = Color(hex: 0x991b1b)
+    static let red900 = Color(hex: 0x7f1d1d)
+}
+
+private extension TrackerButtonStyle.Variant {
+    var colors: ButtonColors {
+        switch self {
+        case .primary:
+            ButtonColors(
+                gradient: [.yellow300, .yellow400, .yellow500],
+                text: Theme.Colors.purple,
+                pressedText: .violet900,
+                border: .purple800,
+                pressedBorder: .purple900
+            )
+        case .secondary:
+            ButtonColors(
+                gradient: [.teal300, .teal400, .teal500],
+                text: Theme.Colors.purple,
+                pressedText: .teal900,
+                border: .purple800,
+                pressedBorder: .purple900
+            )
+        case .tertiary:
+            ButtonColors(
+                gradient: [.purple600, .purple700, .purple800],
+                text: Theme.Colors.gray,
+                pressedText: .white,
+                border: .purple600,
+                pressedBorder: .purple900
+            )
+        case .destructive:
+            ButtonColors(
+                gradient: [.red500, .red600, .red700],
+                text: Theme.Colors.gray,
+                pressedText: .white,
+                border: .red800,
+                pressedBorder: .red900
+            )
+        }
+    }
+}
+
+#Preview {
+    VStack(spacing: 16) {
+        Button("Save") {}
+            .buttonStyle(.primary)
+        Button("Home") {}
+            .buttonStyle(.secondary.size(.large))
+        Button("Add New Game") {}
+            .buttonStyle(.tertiary.size(.small))
+        Button("Delete") {}
+            .buttonStyle(.destructive.size(.full))
+        Button("Saving...") {}
+            .buttonStyle(.primary.size(.full))
+            .disabled(true)
+    }
+    .padding()
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(Theme.Colors.purple)
+    .onAppear { FontRegistration.registerBundledFonts() }
+}
