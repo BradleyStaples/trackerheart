@@ -71,7 +71,7 @@ rejects anything else.
   > docs/data-model.md lists. Add Swift Testing tests that encoding a new Game
   > and Character produces exactly those fields.
 
-- [ ] **4. Share codes**
+- [x] **4. Share codes**
 
   > Port createShareCode from web/src/utils/utils.ts to Data/ShareCode.swift,
   > using SecRandomCopyBytes and the same rejection of bytes ≥ 252. Add
