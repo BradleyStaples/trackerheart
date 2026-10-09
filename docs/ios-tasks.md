@@ -63,7 +63,7 @@ complete, and don't start the next task.
 These tasks must match `docs/data-model.md` exactly. `firebase/firestore.rules`
 rejects anything else.
 
-- [ ] **3. Models**
+- [x] **3. Models**
 
   > Port web/src/utils/types.ts to Codable structs in Models/: Game, Character,
   > GameInput, CharacterInput. Use FirebaseFirestore's Codable support for the
