@@ -118,7 +118,7 @@ rejects anything else.
 
 ## Phase 3: Building blocks
 
-- [ ] **9. Resource icons**
+- [x] **9. Resource icons**
 
   > Add the 15 SVGs from web/public/icons to the asset catalog with vector data
   > preserved. Build a ResourceIconsRow view: icons with filled, empty and
