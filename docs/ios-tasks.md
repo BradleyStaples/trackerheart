@@ -156,7 +156,7 @@ rejects anything else.
   > saved." Edits apply only on Save. Below the form, list Characters in the
   > Game, updating live, each with Remove from Game.
 
-- [ ] **13. Character screen**
+- [x] **13. Character screen**
 
   > Build the New Character / Character screen from docs/requirements.md.
   > Include the form, Hope and the three Max-limited resources, and

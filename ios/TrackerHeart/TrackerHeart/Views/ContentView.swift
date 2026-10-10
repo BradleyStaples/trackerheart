@@ -28,8 +28,8 @@ struct ContentView: View {
 
     @ViewBuilder
     private func destination(for route: Route) -> some View {
-        // Placeholders until each screen is built (docs/ios-tasks.md tasks
-        // 13–14).
+        // A placeholder until License & Credits is built (docs/ios-tasks.md
+        // task 14).
         switch route {
         case .newGame:
             GameView(gameId: nil)
@@ -39,9 +39,12 @@ struct ContentView: View {
                 // another starts a fresh view model.
                 .id(id)
         case .newCharacter:
-            PlaceholderScreen(name: "New Character")
-        case .character(let id):
-            PlaceholderScreen(name: "Character \(id)")
+            CharacterView(characterId: nil)
+        case .character(let id, let showsSavedMessage):
+            CharacterView(characterId: id, showsSavedMessage: showsSavedMessage)
+                // A new identity per Character, so replacing one Character
+                // screen with another starts a fresh view model.
+                .id(id)
         case .license:
             PlaceholderScreen(name: "License & Credits", showsLicenseLink: false)
         }

@@ -13,7 +13,9 @@ enum Route: Hashable {
     /// first save, so the screen shows "Game saved."
     case game(id: String, showsSavedMessage: Bool = false)
     case newCharacter
-    case character(id: String)
+    /// `showsSavedMessage` is true when a new Character opens its screen after
+    /// its first save, so the screen shows "Character saved."
+    case character(id: String, showsSavedMessage: Bool = false)
     case license
 }
 
