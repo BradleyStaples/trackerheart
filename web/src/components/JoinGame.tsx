@@ -1,5 +1,6 @@
 import {useState, type SyntheticEvent} from 'react';
 import Button from './Button';
+import Toast from './Toast';
 import useDataStore from '../hooks/useDataStore';
 
 interface Props {
@@ -47,6 +48,8 @@ export default function JoinGame({characterId}: Props) {
           name='shareCode'
           autoComplete='off'
           required
+          pattern='\s*(?:[0-9A-Za-z]\s*){6}'
+          title='Enter the 6-character Invite Code.'
           className={fieldClasses}
         />
       </label>
@@ -55,13 +58,22 @@ export default function JoinGame({characterId}: Props) {
         label={status === 'joining' ? 'Joining...' : 'Join Game'}
         variant='primary'
         size='large'
+        style={{anchorName: '--join-button-anchor'}}
       />
-      {status === 'notFound' && (
-        <p role='alert'>No Game found with that Share Code.</p>
-      )}
-      {status === 'error' && (
-        <p role='alert'>Unable to join this Game. Please try again.</p>
-      )}
+      <Toast
+        message='No Game found with that Share Code.'
+        show={status === 'notFound'}
+        onHide={() => setStatus('idle')}
+        anchorName='--join-button-anchor'
+        tone='error'
+      />
+      <Toast
+        message='Unable to join this Game. Please try again.'
+        show={status === 'error'}
+        onHide={() => setStatus('idle')}
+        anchorName='--join-button-anchor'
+        tone='error'
+      />
     </form>
   );
 }

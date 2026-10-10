@@ -122,10 +122,17 @@ One form serves both creating and editing a Character.
   <GM name>", the GM's **Fear** shown read-only and updating whenever the GM
   saves, and a **Leave Game** button that asks "Leave <game>?"
 - **When it isn't:** a **Join a Game** form with an **Invite Code** field and a
-  **Join Game** button. Accept the code in any case and with or without spaces.
-  Show "No Game found with that Share Code." or "Unable to join this Game.
-  Please try again." The screen switches to the joined Game as soon as the join
-  succeeds.
+  **Join Game** button. Show "No Game found with that Share Code." or "Unable to
+  join this Game. Please try again." The screen switches to the joined Game as
+  soon as the join succeeds. Accept the code in any case and with or without
+  spaces. The field is required and must hold exactly 6 letters or digits once
+  whitespace is ignored (`ABC123`, `abc123` and `A B C 1 2 3` are all valid);
+  check this before reading Firestore:
+  - **Web:** `required` plus `pattern='\s*(?:[0-9A-Za-z]\s*){6}'` on the input,
+    with a `title` naming the expected format, so the browser blocks the submit.
+  - **iOS and Android:** disable **Join Game** until the field, with whitespace
+    removed and uppercased, matches `^[0-9A-Z]{6}$`. Use the same check as the
+    repository's share-code normalization (`ShareCode.normalize`).
 - Only saved Characters can join or leave Games.
 
 ### License & Credits

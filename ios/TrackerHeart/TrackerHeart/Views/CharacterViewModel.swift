@@ -128,9 +128,10 @@ final class CharacterViewModel {
             && !Self.trimmed(draft.playerName).isEmpty
     }
 
-    /// Joining needs a code to try; any other mistake is reported as "No Game
-    /// found".
-    var canJoin: Bool { !isJoining && !Self.trimmed(inviteCode).isEmpty }
+    /// Joining needs a well-formed code: 6 letters or digits in any case, with
+    /// or without spaces. A code that's well formed but unused is reported as
+    /// "No Game found".
+    var canJoin: Bool { !isJoining && ShareCode.normalize(inviteCode) != nil }
 
     // MARK: - Live updates
 
