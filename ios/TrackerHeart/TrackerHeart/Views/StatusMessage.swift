@@ -103,22 +103,22 @@ private struct StatusMessageView: View {
     }
 }
 
-// The web app's Tailwind colors: blue-200/700, red-200/700, and Flowbite's
-// white toast with gray-500 text.
+// The web app's Tailwind 4 colors (converted from oklch to sRGB):
+// blue-200/700, red-200/700, and Flowbite's white toast with gray-500 text.
 private extension StatusMessage.Tone {
     var backgroundColor: Color {
         switch self {
         case .info: .white
-        case .success: Color(hex: 0xbfdbfe)
-        case .error: Color(hex: 0xfecaca)
+        case .success: Color(hex: 0xbedbff)
+        case .error: Color(hex: 0xffc9c9)
         }
     }
 
     var textColor: Color {
         switch self {
-        case .info: Color(hex: 0x6b7280)
-        case .success: Color(hex: 0x1d4ed8)
-        case .error: Color(hex: 0xb91c1c)
+        case .info: Color(hex: 0x6a7282)
+        case .success: Color(hex: 0x1447e6)
+        case .error: Color(hex: 0xc10007)
         }
     }
 }

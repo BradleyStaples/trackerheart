@@ -105,7 +105,7 @@ private struct HomeSection: View {
             }
 
             NavigationLink(addLabel, value: addRoute)
-                .buttonStyle(.tertiary.size(.small))
+                .buttonStyle(.tertiary.size(.large))
         }
     }
 }

@@ -47,7 +47,7 @@ export default function GameMaster() {
       <Button
         label='Add New Game'
         variant='tertiary'
-        size='small'
+        size='large'
         link='/games/new'
       />
     </>

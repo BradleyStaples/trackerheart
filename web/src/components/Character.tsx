@@ -100,7 +100,7 @@ export default function Character({character}: Props) {
   };
 
   const fieldClasses =
-    'mbe-4 w-full border-2 border-gray-700 rounded-sm bg-white px-2 py-1 focus:ring-3 focus:outline-none ring-dh-gold text-dh-blue';
+    'mbe-4 w-full border-2 border-teal-400 rounded-sm bg-white px-2 py-1 focus:ring-3 focus:outline-none ring-dh-gold text-dh-blue';
 
   return (
     <>

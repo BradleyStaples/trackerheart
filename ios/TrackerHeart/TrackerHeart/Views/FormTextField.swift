@@ -55,7 +55,7 @@ extension View {
             .background(.white, in: .rect(cornerRadius: 4))
             .overlay {
                 RoundedRectangle(cornerRadius: 4)
-                    .strokeBorder(Color(hex: 0x2dd4bf), lineWidth: 2)
+                    .strokeBorder(Color(hex: 0x00d5be), lineWidth: 2)
             }
     }
 }

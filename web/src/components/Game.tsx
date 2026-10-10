@@ -96,7 +96,7 @@ export default function Game({game}: Props) {
   };
 
   const fieldClasses =
-    'mbe-2 w-full border-2 border-teal-400 rounded-sm bg-white px-2 py-1 focus:ring-3 focus:outline-none ring-yellow-300 text-dh-blue';
+    'mbe-4 w-full border-2 border-teal-400 rounded-sm bg-white px-2 py-1 focus:ring-3 focus:outline-none ring-dh-gold text-dh-blue';
 
   return (
     <>
@@ -138,12 +138,12 @@ export default function Game({game}: Props) {
                 className={`${fieldClasses} pe-16`}
                 value={game?.shareCode.split('').join(' ') ?? ''}
               />
-              {/* mbe-2 matches the input's margin so the button spans only the field */}
+              {/* mbe-4 matches the input's margin so the button spans only the field */}
               <button
                 type='button'
                 onClick={handleCopy}
                 style={{anchorName: '--copy-button-anchor'}}
-                className='text-dh-purple absolute inset-e-0.5 top-0.5 bottom-0.5 mbe-2 cursor-pointer rounded-xs bg-linear-to-r from-teal-300 via-teal-400 to-teal-500 px-2 text-sm font-bold ring-yellow-300 hover:bg-linear-to-br hover:text-teal-900 focus:ring-3 focus:outline-none active:text-teal-900'
+                className='text-dh-purple ring-dh-gold absolute inset-e-0.5 top-0.5 bottom-0.5 mbe-4 cursor-pointer rounded-xs bg-linear-to-r from-teal-300 via-teal-400 to-teal-500 px-2 text-sm font-bold hover:bg-linear-to-br hover:text-teal-900 focus:ring-3 focus:outline-none active:text-teal-900'
               >
                 Copy
               </button>

@@ -42,7 +42,7 @@ extension ButtonStyle where Self == TrackerButtonStyle {
     static var primary: TrackerButtonStyle { TrackerButtonStyle(variant: .primary) }
     /// Teal, such as Home.
     static var secondary: TrackerButtonStyle { TrackerButtonStyle(variant: .secondary) }
-    /// Purple, for minor actions, such as Clear or Add New Game.
+    /// Blue, for minor actions, such as Clear or Add New Game.
     static var tertiary: TrackerButtonStyle { TrackerButtonStyle(variant: .tertiary) }
     /// Red, for actions that delete, such as Delete and Confirm.
     static var destructive: TrackerButtonStyle { TrackerButtonStyle(variant: .destructive) }
@@ -118,25 +118,28 @@ private struct ButtonColors {
     let pressedBorder: Color
 }
 
-// Tailwind's palette colors used by Button.tsx.
+// Tailwind 4's palette colors used by Button.tsx, converted from the oklch
+// values in tailwindcss/theme.css to sRGB.
 private extension Color {
-    static let yellow300 = Color(hex: 0xfde047)
-    static let yellow400 = Color(hex: 0xfacc15)
-    static let yellow500 = Color(hex: 0xeab308)
-    static let teal300 = Color(hex: 0x5eead4)
-    static let teal400 = Color(hex: 0x2dd4bf)
-    static let teal500 = Color(hex: 0x14b8a6)
-    static let teal900 = Color(hex: 0x134e4a)
-    static let purple600 = Color(hex: 0x9333ea)
-    static let purple700 = Color(hex: 0x7e22ce)
-    static let purple800 = Color(hex: 0x6b21a8)
-    static let purple900 = Color(hex: 0x581c87)
-    static let violet900 = Color(hex: 0x4c1d95)
-    static let red500 = Color(hex: 0xef4444)
-    static let red600 = Color(hex: 0xdc2626)
-    static let red700 = Color(hex: 0xb91c1c)
-    static let red800 = Color(hex: 0x991b1b)
-    static let red900 = Color(hex: 0x7f1d1d)
+    static let yellow300 = Color(hex: 0xffdf20)
+    static let yellow400 = Color(hex: 0xfdc700)
+    static let yellow500 = Color(hex: 0xf0b100)
+    static let teal300 = Color(hex: 0x46ecd5)
+    static let teal400 = Color(hex: 0x00d5be)
+    static let teal500 = Color(hex: 0x00bba7)
+    static let teal900 = Color(hex: 0x0b4f4a)
+    static let purple800 = Color(hex: 0x6e11b0)
+    static let purple900 = Color(hex: 0x59168b)
+    static let violet900 = Color(hex: 0x4d179a)
+    static let blue600 = Color(hex: 0x155dfc)
+    static let blue700 = Color(hex: 0x1447e6)
+    static let blue800 = Color(hex: 0x193cb8)
+    static let blue900 = Color(hex: 0x1c398e)
+    static let red500 = Color(hex: 0xfb2c36)
+    static let red600 = Color(hex: 0xe7000b)
+    static let red700 = Color(hex: 0xc10007)
+    static let red800 = Color(hex: 0x9f0712)
+    static let red900 = Color(hex: 0x82181a)
 }
 
 private extension TrackerButtonStyle.Variant {
@@ -160,11 +163,11 @@ private extension TrackerButtonStyle.Variant {
             )
         case .tertiary:
             ButtonColors(
-                gradient: [.purple600, .purple700, .purple800],
+                gradient: [.blue600, .blue700, .blue800],
                 text: Theme.Colors.gray,
                 pressedText: .white,
-                border: .purple600,
-                pressedBorder: .purple900
+                border: .blue600,
+                pressedBorder: .blue900
             )
         case .destructive:
             ButtonColors(

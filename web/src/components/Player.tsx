@@ -46,7 +46,7 @@ export default function Player() {
       <Button
         label='Add New Character'
         variant='tertiary'
-        size='small'
+        size='large'
         link='/characters/new'
       />
     </>

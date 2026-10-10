@@ -34,7 +34,7 @@ export default function Button({
       variant === 'primary',
     'text-dh-purple from-teal-300 via-teal-400 to-teal-500 hover:text-teal-900 active:text-teal-900 border border-purple-800 hover:border-purple-900 active:border-purple-900':
       variant === 'secondary',
-    'text-dh-gray from-purple-600 via-purple-700 to-purple-800 border border-purple-600 hover:text-white active:text-white hover:border-purple-900 active:border-purple-900':
+    'text-dh-gray from-blue-600 via-blue-700 to-blue-800 border border-blue-600 hover:text-white active:text-white hover:border-blue-900 active:border-blue-900':
       variant === 'tertiary',
     'text-dh-gray from-red-500 via-red-600 to-red-700 border border-red-800 hover:text-white active:text-white hover:border-red-900 active:border-red-900':
       variant === 'destructive',
