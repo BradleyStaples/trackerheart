@@ -26,7 +26,7 @@ compare it to `request.time`). Integers must be stored as integers, not doubles.
 
 | Field            | Type      | Rule                                   | Editable |
 | ---------------- | --------- | -------------------------------------- | -------- |
-| `name`           | string    | at most 100 characters                 | yes      |
+| `name`           | string    | 1–100 characters                       | yes      |
 | `gameMasterName` | string    | 1–100 characters                       | yes      |
 | `fear`           | int       | 0–12                                   | yes      |
 | `shareCode`      | string    | `^[0-9A-Z]{6}$`, claimed in ShareCodes | no       |
@@ -62,7 +62,7 @@ The document ID is the share code. It maps a code to its Game.
 
 | Field            | Type      | Rule                   | Editable |
 | ---------------- | --------- | ---------------------- | -------- |
-| `name`           | string    | at most 100 characters | yes      |
+| `name`           | string    | 1–100 characters       | yes      |
 | `playerName`     | string    | 1–100 characters       | yes      |
 | `hope`           | int       | 0–6                    | yes      |
 | `maxHitPoints`   | int       | 0–12                   | yes      |

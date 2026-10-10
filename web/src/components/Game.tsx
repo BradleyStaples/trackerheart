@@ -8,6 +8,7 @@ import useDataStore from '../hooks/useDataStore';
 import useSavedQueryFlag, {SAVED_QUERY_PARAM} from '../hooks/useSavedQueryFlag';
 import useCharactersInGame from '../hooks/useCharactersInGame';
 import type {Game} from '../utils/types';
+import {MAX_NAME_LENGTH, NOT_BLANK_PATTERN} from '../utils/utils';
 import ConfirmModal from './ConfirmModal';
 import Toast from './Toast';
 
@@ -91,6 +92,9 @@ export default function Game({game}: Props) {
             type='text'
             name='name'
             required
+            maxLength={MAX_NAME_LENGTH}
+            pattern={NOT_BLANK_PATTERN}
+            title='Enter a Game name.'
             className={fieldClasses}
             defaultValue={game?.name ?? ''}
           />
@@ -101,6 +105,9 @@ export default function Game({game}: Props) {
             type='text'
             name='gameMasterName'
             required
+            maxLength={MAX_NAME_LENGTH}
+            pattern={NOT_BLANK_PATTERN}
+            title='Enter a GM name.'
             className={fieldClasses}
             defaultValue={game?.gameMasterName ?? ''}
           />

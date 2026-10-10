@@ -202,6 +202,17 @@ describe('Games', () => {
     await assertFails(createGameBatch(GM, {game: {name: 'x'.repeat(101)}}));
   });
 
+  test('an empty Game name is rejected', async () => {
+    await assertFails(createGameBatch(GM, {game: {name: ''}}));
+    await seedGame();
+    await assertFails(
+      updateDoc(doc(db(GM), 'Games', GAME_ID), {
+        name: '',
+        lastModifiedAt: serverTimestamp(),
+      }),
+    );
+  });
+
   test('an empty GM name is rejected', async () => {
     await assertFails(createGameBatch(GM, {game: {gameMasterName: ''}}));
     await seedGame();
@@ -346,6 +357,15 @@ describe('Characters', () => {
     const ref = doc(db(PLAYER), 'Characters', CHARACTER_ID);
     await assertFails(setDoc(ref, characterData(PLAYER, {extra: true})));
     await assertFails(setDoc(ref, characterData(STRANGER)));
+  });
+
+  test('an empty Character name is rejected', async () => {
+    const ref = doc(db(PLAYER), 'Characters', CHARACTER_ID);
+    await assertFails(setDoc(ref, characterData(PLAYER, {name: ''})));
+    await seedCharacter();
+    await assertFails(
+      updateDoc(ref, {name: '', lastModifiedAt: serverTimestamp()}),
+    );
   });
 
   test('an empty player name is rejected', async () => {

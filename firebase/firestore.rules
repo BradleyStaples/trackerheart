@@ -55,7 +55,7 @@ service cloud.firestore {
 
     match /Games/{gameId} {
       function validGame(data) {
-        return shortString(data.name)
+        return requiredShortString(data.name)
           && requiredShortString(data.gameMasterName)
           && intIn(data.fear, 0, 12)
           && data.lastModifiedAt == request.time;
@@ -108,7 +108,7 @@ service cloud.firestore {
 
     match /Characters/{characterId} {
       function validCharacter(data) {
-        return shortString(data.name)
+        return requiredShortString(data.name)
           && requiredShortString(data.playerName)
           && intIn(data.hope, 0, 6)
           && intIn(data.maxHitPoints, 0, 12)

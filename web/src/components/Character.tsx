@@ -9,6 +9,7 @@ import useDataStore from '../hooks/useDataStore';
 import useSavedQueryFlag, {SAVED_QUERY_PARAM} from '../hooks/useSavedQueryFlag';
 import useGameForCharacter from '../hooks/useGameForCharacter';
 import type {Character} from '../utils/types';
+import {MAX_NAME_LENGTH, NOT_BLANK_PATTERN} from '../utils/utils';
 import ConfirmModal from './ConfirmModal';
 import Toast from './Toast';
 
@@ -87,6 +88,9 @@ export default function Character({character}: Props) {
             type='text'
             name='name'
             required
+            maxLength={MAX_NAME_LENGTH}
+            pattern={NOT_BLANK_PATTERN}
+            title='Enter a Character name.'
             autoComplete='off'
             className={fieldClasses}
             defaultValue={character?.name ?? ''}
@@ -98,6 +102,9 @@ export default function Character({character}: Props) {
             type='text'
             name='playerName'
             required
+            maxLength={MAX_NAME_LENGTH}
+            pattern={NOT_BLANK_PATTERN}
+            title='Enter a Player name.'
             autoComplete='off'
             className={fieldClasses}
             defaultValue={character?.playerName ?? ''}
