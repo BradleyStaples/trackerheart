@@ -28,8 +28,6 @@ struct ContentView: View {
 
     @ViewBuilder
     private func destination(for route: Route) -> some View {
-        // A placeholder until License & Credits is built (docs/ios-tasks.md
-        // task 14).
         switch route {
         case .newGame:
             GameView(gameId: nil)
@@ -46,22 +44,7 @@ struct ContentView: View {
                 // screen with another starts a fresh view model.
                 .id(id)
         case .license:
-            PlaceholderScreen(name: "License & Credits", showsLicenseLink: false)
-        }
-    }
-}
-
-/// Stands in for a screen that isn't built yet.
-private struct PlaceholderScreen: View {
-    let name: String
-    var showsLicenseLink = true
-
-    @Environment(Router.self) private var router
-
-    var body: some View {
-        ScreenContainer(subtitle: name, showsLicenseLink: showsLicenseLink) {
-            Button("Home", action: router.goHome)
-                .buttonStyle(.secondary.size(.large))
+            LicenseView()
         }
     }
 }

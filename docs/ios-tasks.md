@@ -166,7 +166,7 @@ rejects anything else.
   > the Join a Game form with its two error messages, switching to the Game as
   > soon as the join succeeds.
 
-- [ ] **14. License & Credits**
+- [x] **14. License & Credits**
 
   > Build the License & Credits screen from docs/requirements.md, with the
   > Daggerheart banner and logo from web/public, the license text with working
