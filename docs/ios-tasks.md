@@ -172,7 +172,7 @@ rejects anything else.
   > Daggerheart banner and logo from web/public, the license text with working
   > links, and the MIT License.
 
-- [ ] **15. App icon**
+- [x] **15. App icon**
 
   > Create the app icon from docs/trackerheart_logo.webp, as described under
   > "App icons" in docs/requirements.md: convert to PNG, flatten onto white at
