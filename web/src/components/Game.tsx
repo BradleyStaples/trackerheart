@@ -100,6 +100,7 @@ export default function Game({game}: Props) {
           <input
             type='text'
             name='gameMasterName'
+            required
             className={fieldClasses}
             defaultValue={game?.gameMasterName ?? ''}
           />

@@ -25,6 +25,10 @@ service cloud.firestore {
       return value is string && value.size() <= 100;
     }
 
+    function requiredShortString(value) {
+      return shortString(value) && value.size() > 0;
+    }
+
     function exactKeys(data, keys) {
       return data.keys().hasAll(keys) && data.keys().hasOnly(keys);
     }
@@ -52,7 +56,7 @@ service cloud.firestore {
     match /Games/{gameId} {
       function validGame(data) {
         return shortString(data.name)
-          && shortString(data.gameMasterName)
+          && requiredShortString(data.gameMasterName)
           && intIn(data.fear, 0, 12)
           && data.lastModifiedAt == request.time;
       }
@@ -102,7 +106,7 @@ service cloud.firestore {
     match /Characters/{characterId} {
       function validCharacter(data) {
         return shortString(data.name)
-          && shortString(data.playerName)
+          && requiredShortString(data.playerName)
           && intIn(data.hope, 0, 6)
           && intIn(data.maxHitPoints, 0, 12)
           && intIn(data.hitPoints, 0, data.maxHitPoints)

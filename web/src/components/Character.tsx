@@ -97,6 +97,7 @@ export default function Character({character}: Props) {
           <input
             type='text'
             name='playerName'
+            required
             autoComplete='off'
             className={fieldClasses}
             defaultValue={character?.playerName ?? ''}

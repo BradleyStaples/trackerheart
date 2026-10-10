@@ -83,7 +83,7 @@ that screen.
 
 One form serves both creating and editing a Game.
 
-- Fields: **Game name** (required) and **GM name**.
+- Fields: **Game name** and **GM name**, both required.
 - **Invite Code** (existing Games only): read-only, shown with spaces between
   the characters (`A B C 1 2 3`), with a **Copy** button that copies the code
   without spaces. Confirm with "Invite Code copied." or report "Unable to copy,
@@ -106,7 +106,7 @@ One form serves both creating and editing a Game.
 
 One form serves both creating and editing a Character.
 
-- Fields: **Character name** (required) and **Player name**.
+- Fields: **Character name** and **Player name**, both required.
 - **Hope**: 6 tappable heart icons, with **Clear**.
 - **Hit Points** (cross icon), **Stress** (star icon) and **Armor Slots**
   (shield icon): each has a **Max** picker (0 to 12), 12 tappable icons where

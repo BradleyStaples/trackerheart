@@ -195,6 +195,17 @@ describe('Games', () => {
     await assertFails(createGameBatch(GM, {game: {name: 'x'.repeat(101)}}));
   });
 
+  test('an empty GM name is rejected', async () => {
+    await assertFails(createGameBatch(GM, {game: {gameMasterName: ''}}));
+    await seedGame();
+    await assertFails(
+      updateDoc(doc(db(GM), 'Games', GAME_ID), {
+        gameMasterName: '',
+        lastModifiedAt: serverTimestamp(),
+      }),
+    );
+  });
+
   test('client-set timestamps are rejected', async () => {
     await assertFails(
       createGameBatch(GM, {game: {createdAt: Timestamp.now()}}),
@@ -321,6 +332,15 @@ describe('Characters', () => {
     const ref = doc(db(PLAYER), 'Characters', CHARACTER_ID);
     await assertFails(setDoc(ref, characterData(PLAYER, {extra: true})));
     await assertFails(setDoc(ref, characterData(STRANGER)));
+  });
+
+  test('an empty player name is rejected', async () => {
+    const ref = doc(db(PLAYER), 'Characters', CHARACTER_ID);
+    await assertFails(setDoc(ref, characterData(PLAYER, {playerName: ''})));
+    await seedCharacter();
+    await assertFails(
+      updateDoc(ref, {playerName: '', lastModifiedAt: serverTimestamp()}),
+    );
   });
 
   test('the owner gets a Character; strangers and the GM of no Game do not', async () => {

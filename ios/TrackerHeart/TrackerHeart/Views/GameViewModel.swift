@@ -97,9 +97,11 @@ final class GameViewModel {
     /// gone there's nothing to save them to.
     var hasUnsavedChanges: Bool { loadState == .loaded && draft != savedInput }
 
-    /// The Game name is required.
+    /// The Game name and GM name are required.
     var canSave: Bool {
-        !isSaving && !isDeleting && !isCreatePending && !Self.trimmed(draft.name).isEmpty
+        !isSaving && !isDeleting && !isCreatePending
+            && !Self.trimmed(draft.name).isEmpty
+            && !Self.trimmed(draft.gameMasterName).isEmpty
     }
 
     /// The Invite Code with spaces between its characters, for display.

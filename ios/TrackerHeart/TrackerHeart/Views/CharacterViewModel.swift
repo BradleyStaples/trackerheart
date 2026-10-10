@@ -121,9 +121,11 @@ final class CharacterViewModel {
     /// Character is gone there's nothing to save them to.
     var hasUnsavedChanges: Bool { loadState == .loaded && draft != savedInput }
 
-    /// The Character name is required.
+    /// The Character name and player name are required.
     var canSave: Bool {
-        !isSaving && !isDeleting && !isCreatePending && !Self.trimmed(draft.name).isEmpty
+        !isSaving && !isDeleting && !isCreatePending
+            && !Self.trimmed(draft.name).isEmpty
+            && !Self.trimmed(draft.playerName).isEmpty
     }
 
     /// Joining needs a code to try; any other mistake is reported as "No Game
