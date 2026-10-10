@@ -1,4 +1,4 @@
-import {useState, type SyntheticEvent} from 'react';
+import {useRef, useState, type SyntheticEvent} from 'react';
 import {useRouter} from 'next/router';
 import Button from './Button';
 import JoinGame from './JoinGame';
@@ -8,8 +8,10 @@ import ResourceIcons from './ResourceIcons';
 import useDataStore from '../hooks/useDataStore';
 import useSavedQueryFlag, {SAVED_QUERY_PARAM} from '../hooks/useSavedQueryFlag';
 import useGameForCharacter from '../hooks/useGameForCharacter';
-import type {Character} from '../utils/types';
-import {MAX_NAME_LENGTH, NOT_BLANK_PATTERN} from '../utils/utils';
+import useUnsavedChangesGuard from '../hooks/useUnsavedChangesGuard';
+import type {Character, CharacterInput} from '../utils/types';
+import {MAX_NAME_LENGTH, NOT_BLANK_PATTERN, hasChanges} from '../utils/utils';
+import ConfirmDialog from './ConfirmDialog';
 import ConfirmModal from './ConfirmModal';
 import Toast from './Toast';
 
@@ -17,7 +19,42 @@ interface Props {
   character: Character | undefined;
 }
 
+// The values the form would save.
+function readCharacterInput(form: HTMLFormElement): CharacterInput {
+  const formData = new FormData(form);
+  // no radio is checked when a resource's value is 0
+  const getNumber = (field: string) =>
+    parseInt(String(formData.get(field) ?? '0'), 10) || 0;
+
+  return {
+    name: String(formData.get('name') ?? '').trim(),
+    playerName: String(formData.get('playerName') ?? '').trim(),
+    hope: getNumber('hope'),
+    hitPoints: getNumber('hitPoints'),
+    maxHitPoints: getNumber('hitPointsMaxValue'),
+    stress: getNumber('stress'),
+    maxStress: getNumber('stressMaxValue'),
+    armorSlots: getNumber('armorSlots'),
+    maxArmorSlots: getNumber('armorSlotsMaxValue'),
+  };
+}
+
 export default function Character({character}: Props) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const discardDialog = useUnsavedChangesGuard(() => {
+    if (!formRef.current) return false;
+    return hasChanges(readCharacterInput(formRef.current), {
+      name: character?.name ?? '',
+      playerName: character?.playerName ?? '',
+      hope: character?.hope ?? 0,
+      hitPoints: character?.hitPoints ?? 0,
+      maxHitPoints: character?.maxHitPoints ?? 0,
+      stress: character?.stress ?? 0,
+      maxStress: character?.maxStress ?? 0,
+      armorSlots: character?.armorSlots ?? 0,
+      maxArmorSlots: character?.maxArmorSlots ?? 0,
+    });
+  });
   // undefined while loading, null when the Character isn't in a Game
   const game = useGameForCharacter(character?.id);
   const router = useRouter();
@@ -32,25 +69,11 @@ export default function Character({character}: Props) {
 
   const handleSubmit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    // no radio is checked when a resource's value is 0
-    const getNumber = (field: string) =>
-      parseInt(String(formData.get(field) ?? '0'), 10) || 0;
+    const input = readCharacterInput(event.currentTarget);
 
     setSaveStatus('saving');
     try {
-      const id = await saveCharacter({
-        id: character?.id,
-        name: String(formData.get('name') ?? '').trim(),
-        playerName: String(formData.get('playerName') ?? '').trim(),
-        hope: getNumber('hope'),
-        hitPoints: getNumber('hitPoints'),
-        maxHitPoints: getNumber('hitPointsMaxValue'),
-        stress: getNumber('stress'),
-        maxStress: getNumber('stressMaxValue'),
-        armorSlots: getNumber('armorSlots'),
-        maxArmorSlots: getNumber('armorSlotsMaxValue'),
-      });
+      const id = await saveCharacter({id: character?.id, ...input});
       if (character?.id) {
         // the page follows the Character in real time, so it shows the saved
         // data
@@ -81,7 +104,7 @@ export default function Character({character}: Props) {
 
   return (
     <>
-      <form className='mx-auto w-68' onSubmit={handleSubmit}>
+      <form ref={formRef} className='mx-auto w-68' onSubmit={handleSubmit}>
         <label>
           <span className='font-bold'>Character name:</span>
           <input
@@ -191,6 +214,11 @@ export default function Character({character}: Props) {
           />
         </div>
       </form>
+      <ConfirmDialog
+        message='Discard changes?'
+        confirmLabel='Discard'
+        {...discardDialog}
+      />
       <div className='border-dh-teal my-4 w-full border-t-2' />
       {game && (
         <h3 className='text-dh-teal mbe-4 text-center text-xl font-semibold tracking-tight'>

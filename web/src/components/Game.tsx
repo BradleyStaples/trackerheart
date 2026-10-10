@@ -1,4 +1,4 @@
-import {SyntheticEvent, useState} from 'react';
+import {SyntheticEvent, useRef, useState} from 'react';
 import {useRouter} from 'next/router';
 import Button from './Button';
 import ResourceIconsManager from './ResourceIconsManager';
@@ -7,8 +7,10 @@ import LeaveGame from './LeaveGame';
 import useDataStore from '../hooks/useDataStore';
 import useSavedQueryFlag, {SAVED_QUERY_PARAM} from '../hooks/useSavedQueryFlag';
 import useCharactersInGame from '../hooks/useCharactersInGame';
-import type {Game} from '../utils/types';
-import {MAX_NAME_LENGTH, NOT_BLANK_PATTERN} from '../utils/utils';
+import useUnsavedChangesGuard from '../hooks/useUnsavedChangesGuard';
+import type {Game, GameInput} from '../utils/types';
+import {MAX_NAME_LENGTH, NOT_BLANK_PATTERN, hasChanges} from '../utils/utils';
+import ConfirmDialog from './ConfirmDialog';
 import ConfirmModal from './ConfirmModal';
 import Toast from './Toast';
 
@@ -16,7 +18,27 @@ interface Props {
   game: Game | undefined;
 }
 
+// The values the form would save.
+function readGameInput(form: HTMLFormElement): GameInput {
+  const formData = new FormData(form);
+  return {
+    name: String(formData.get('name') ?? '').trim(),
+    gameMasterName: String(formData.get('gameMasterName') ?? '').trim(),
+    // no fear radio is checked when the value is 0
+    fear: parseInt(String(formData.get('fear') ?? '0'), 10),
+  };
+}
+
 export default function Game({game}: Props) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const discardDialog = useUnsavedChangesGuard(() => {
+    if (!formRef.current) return false;
+    return hasChanges(readGameInput(formRef.current), {
+      name: game?.name ?? '',
+      gameMasterName: game?.gameMasterName ?? '',
+      fear: game?.fear ?? 0,
+    });
+  });
   const characters = useCharactersInGame(game?.id);
   const router = useRouter();
   const {saveGame, deleteGame} = useDataStore();
@@ -44,18 +66,11 @@ export default function Game({game}: Props) {
 
   const handleSubmit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    // no fear radio is checked when the value is 0
-    const fear = parseInt(String(formData.get('fear') ?? '0'), 10);
+    const input = readGameInput(event.currentTarget);
 
     setSaveStatus('saving');
     try {
-      const id = await saveGame({
-        id: game?.id,
-        name: String(formData.get('name') ?? '').trim(),
-        gameMasterName: String(formData.get('gameMasterName') ?? '').trim(),
-        fear,
-      });
+      const id = await saveGame({id: game?.id, ...input});
       if (game?.id) {
         // the page follows the Game in real time, so it shows the saved data
         setSaveStatus('saved');
@@ -85,7 +100,7 @@ export default function Game({game}: Props) {
 
   return (
     <>
-      <form className='mx-auto w-68' onSubmit={handleSubmit}>
+      <form ref={formRef} className='mx-auto w-68' onSubmit={handleSubmit}>
         <label>
           <span className='font-bold'>Game name:</span>
           <input
@@ -203,6 +218,11 @@ export default function Game({game}: Props) {
           />
         </div>
       </form>
+      <ConfirmDialog
+        message='Discard changes?'
+        confirmLabel='Discard'
+        {...discardDialog}
+      />
       {characters.length > 0 && (
         <>
           <div className='border-dh-teal my-4 w-full border-t-2' />

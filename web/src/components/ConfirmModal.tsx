@@ -1,8 +1,8 @@
 'use client';
 
-import {Modal, ModalBody, ModalHeader} from 'flowbite-react';
 import {useState} from 'react';
 import Button, {type ButtonSize, type ButtonVariant} from './Button';
+import ConfirmDialog from './ConfirmDialog';
 
 interface Props {
   buttonLabel: string;
@@ -35,36 +35,15 @@ export default function ConfirmModal({
         className={buttonClasses}
         style={buttonStyle}
       />
-      <Modal
+      <ConfirmDialog
         show={openModal}
-        size='md'
-        onClose={() => setOpenModal(false)}
-        popup
-      >
-        <ModalHeader />
-        <ModalBody>
-          <div className='text-center'>
-            <h3 className='mb-5 text-lg font-normal text-gray-500'>
-              {message}
-            </h3>
-            <div className='flex justify-center gap-4'>
-              <Button
-                variant='destructive'
-                label='Confirm'
-                onClick={() => {
-                  setOpenModal(false);
-                  onConfirm();
-                }}
-              />
-              <Button
-                variant='secondary'
-                label='Cancel'
-                onClick={() => setOpenModal(false)}
-              />
-            </div>
-          </div>
-        </ModalBody>
-      </Modal>
+        message={message}
+        onConfirm={() => {
+          setOpenModal(false);
+          onConfirm();
+        }}
+        onCancel={() => setOpenModal(false)}
+      />
     </>
   );
 }

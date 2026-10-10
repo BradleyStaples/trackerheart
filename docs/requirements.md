@@ -97,6 +97,9 @@ One form serves both creating and editing a Game.
   - Delete asks "Are you sure you want to delete <name>? This cannot be undone."
     It deletes the Game, frees its Invite Code, and removes every Character from
     it, then returns Home. On failure show "Error deleting, please try again."
+  - Leaving the screen with unsaved edits, by Home, Back or any link, asks
+    "Discard changes?" with **Discard** and **Cancel**. On the web, reloading or
+    closing the tab shows the browser's own prompt instead.
 - **"Characters in game: <count>"** (only when there are any): each joined
   Character's name and player name, with Hope, Hit Points, Stress and Armor
   Slots shown read-only and updating whenever the player saves. Each has a
