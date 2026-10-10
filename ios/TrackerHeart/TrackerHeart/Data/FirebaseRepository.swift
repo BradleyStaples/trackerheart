@@ -88,7 +88,12 @@ nonisolated final class FirebaseRepository: Sendable {
                 let batch = db.batch()
                 try batch.setData(from: game, forDocument: gameRef)
                 batch.setData(
-                    ["gameId": gameRef.documentID, "ownerUid": uid],
+                    [
+                        "gameId": gameRef.documentID,
+                        "ownerUid": uid,
+                        "createdAt": FieldValue.serverTimestamp(),
+                        "lastModifiedAt": FieldValue.serverTimestamp(),
+                    ],
                     forDocument: shareCodeRef
                 )
                 do {

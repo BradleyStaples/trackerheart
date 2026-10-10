@@ -141,7 +141,12 @@ export async function createGame(input: GameInput): Promise<string> {
         createdAt: serverTimestamp(),
         lastModifiedAt: serverTimestamp(),
       });
-      batch.set(shareCodeRef, {gameId: gameRef.id, ownerUid: uid});
+      batch.set(shareCodeRef, {
+        gameId: gameRef.id,
+        ownerUid: uid,
+        createdAt: serverTimestamp(),
+        lastModifiedAt: serverTimestamp(),
+      });
       try {
         await batch.commit();
         return gameRef.id;

@@ -43,10 +43,12 @@ compare it to `request.time`). Integers must be stored as integers, not doubles.
 
 The document ID is the share code. It maps a code to its Game.
 
-| Field      | Type   | Rule                       |
-| ---------- | ------ | -------------------------- |
-| `gameId`   | string | the Game holding this code |
-| `ownerUid` | string | the GM's uid               |
+| Field            | Type      | Rule                       |
+| ---------------- | --------- | -------------------------- |
+| `gameId`         | string    | the Game holding this code |
+| `ownerUid`       | string    | the GM's uid               |
+| `createdAt`      | timestamp | server, on create          |
+| `lastModifiedAt` | timestamp | server, on create          |
 
 - **get:** any signed-in user. **list** and **update:** never, so codes can't be
   enumerated or taken over.
@@ -123,7 +125,7 @@ must match exactly.
    another.
 2. In **one batch**:
    - set `Games/{new id}` with all Game fields
-   - set `ShareCodes/{code}` to `{gameId, ownerUid}`
+   - set `ShareCodes/{code}` to `{gameId, ownerUid, createdAt, lastModifiedAt}`
 3. If the batch fails with permission denied, another GM probably took the code
    at the same moment: start again from step 1, up to 5 attempts in all.
 

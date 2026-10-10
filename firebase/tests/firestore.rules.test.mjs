@@ -119,6 +119,8 @@ function createGameBatch(
   batch.set(doc(firestore, 'ShareCodes', code), {
     gameId,
     ownerUid: uid,
+    createdAt: serverTimestamp(),
+    lastModifiedAt: serverTimestamp(),
     ...shareCode,
   });
   return batch.commit();
@@ -137,7 +139,12 @@ function seedGame({gameId = GAME_ID, code = SHARE_CODE, ownerUid = GM} = {}) {
       doc(firestore, 'Games', gameId),
       gameData(ownerUid, {shareCode: code}),
     );
-    await setDoc(doc(firestore, 'ShareCodes', code), {gameId, ownerUid});
+    await setDoc(doc(firestore, 'ShareCodes', code), {
+      gameId,
+      ownerUid,
+      createdAt: serverTimestamp(),
+      lastModifiedAt: serverTimestamp(),
+    });
   });
 }
 
@@ -210,10 +217,17 @@ describe('Games', () => {
     await assertFails(
       createGameBatch(GM, {game: {createdAt: Timestamp.now()}}),
     );
+    await assertFails(
+      createGameBatch(GM, {shareCode: {createdAt: Timestamp.now()}}),
+    );
+    await assertFails(
+      createGameBatch(GM, {shareCode: {lastModifiedAt: Timestamp.now()}}),
+    );
   });
 
   test('extra fields are rejected', async () => {
     await assertFails(createGameBatch(GM, {game: {extra: true}}));
+    await assertFails(createGameBatch(GM, {shareCode: {extra: true}}));
   });
 
   test('any signed-in user can get a Game by ID', async () => {

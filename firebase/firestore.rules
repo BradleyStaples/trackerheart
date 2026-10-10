@@ -96,8 +96,11 @@ service cloud.firestore {
 
       allow create: if signedIn()
         && code.matches('^[0-9A-Z]{6}$')
-        && exactKeys(request.resource.data, ['gameId', 'ownerUid'])
+        && exactKeys(request.resource.data, ['gameId', 'ownerUid', 'createdAt',
+             'lastModifiedAt'])
         && request.resource.data.ownerUid == uid()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.lastModifiedAt == request.time
         && getAfter(gamePath(request.resource.data.gameId)).data.ownerUid == uid();
 
       allow delete: if owns(resource.data);
