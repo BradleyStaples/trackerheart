@@ -55,9 +55,9 @@ changes appear for everyone right away.
 - **No accounts:** every user is signed in silently with Firebase Anonymous
   Auth. What they create belongs to that browser or app install. There is no
   sign-up, login or account screen.
-- **Layout:** works on phones and larger screens. Web is fully responsive;
-  native apps support all device sizes and both light and dark system
-  appearance, keeping the brand colors in both.
+- **Layout:** web is fully responsive and works on phones and larger screens.
+  Native apps are phone-sized and portrait only (see Mobile layout), and support
+  both light and dark system appearance, keeping the brand colors in both.
 - **Accessibility:** every control has an accessible label. Read-only resource
   displays announce their value, for example "Fear: 5 of 12".
 
@@ -180,6 +180,24 @@ and an outline layer and tint each one.
 
 Fonts: **TikTok Sans** for headings and **Geist** for body text, both from
 Google Fonts.
+
+### Mobile layout
+
+The iOS and Android apps are for phones only, in portrait only.
+
+- **Phones only:** there are no tablet layouts. On iOS, target iPhone only
+  (`TARGETED_DEVICE_FAMILY = 1`), so iPads run the app at iPhone size in
+  compatibility mode. On Android, exclude tablets from distribution in the Play
+  Console device catalog.
+- **Portrait only:** no landscape or upside-down portrait. On iOS, set
+  `UISupportedInterfaceOrientations` to `UIInterfaceOrientationPortrait` only.
+  On Android, set `android:screenOrientation="portrait"` on the activity.
+  Android 16 and later ignore this on large screens, so layouts must still work
+  if stretched wider.
+- **Full width:** don't copy the web's fixed 340px content column
+  (`web/src/components/Wrapper.tsx`). Content fills the screen width inside the
+  safe area (iOS) or system bar insets (Android), with 16pt (iOS) or 16dp
+  (Android) of horizontal padding.
 
 ### App icons
 

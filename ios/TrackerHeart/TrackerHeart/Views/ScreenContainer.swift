@@ -20,9 +20,6 @@ struct ScreenContainer<Content: View>: View {
     private let showsLicenseLink: Bool
     private let content: Content
 
-    /// The web app's 340-point column, widened as the text size grows.
-    @ScaledMetric(relativeTo: .body) private var contentWidth: CGFloat = 340
-
     @Environment(\.screenTopInset) private var screenTopInset
 
     /// - Parameter showsLicenseLink: pass `false` only on the License &
@@ -46,8 +43,8 @@ struct ScreenContainer<Content: View>: View {
                 VStack(spacing: 16) {
                     header
 
+                    // Full screen width, unlike the web's fixed 340px column.
                     content
-                        .frame(maxWidth: contentWidth)
                         .padding(.horizontal, 16)
                         .frame(maxWidth: .infinity)
 
