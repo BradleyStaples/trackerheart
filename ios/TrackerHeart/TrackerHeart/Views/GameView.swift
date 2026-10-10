@@ -14,6 +14,9 @@ struct GameView: View {
     @State private var model: GameViewModel
     /// Where to go once the user confirms discarding unsaved edits.
     @State private var pendingExit: Exit?
+    /// False once the user leaves the screen, so a save that finishes late
+    /// doesn't navigate from wherever they are now.
+    @State private var isShowing = false
 
     @Environment(Router.self) private var router
 
@@ -36,13 +39,13 @@ struct GameView: View {
         ScreenContainer {
             switch model.loadState {
             case .loading:
-                Text("Loading...")
+                LoadStateMessage.loading(isSlow: model.isSlowToLoad)
             case .notFound:
-                VStack(spacing: 16) {
-                    Text("Game not found.")
-                    Button("Home") { router.goHome() }
-                        .buttonStyle(.secondary.size(.full))
-                }
+                LoadStateMessage.unavailable("Game not found.")
+            case .deleted:
+                LoadStateMessage.unavailable("This Game has been deleted.")
+            case .failed:
+                LoadStateMessage.unavailable("Unable to load this Game. Please try again.")
             case .loaded:
                 VStack(alignment: .leading, spacing: 16) {
                     form
@@ -81,6 +84,8 @@ struct GameView: View {
         .task {
             await model.follow()
         }
+        .onAppear { isShowing = true }
+        .onDisappear { isShowing = false }
     }
 
     // MARK: - Form
@@ -160,7 +165,11 @@ struct GameView: View {
 
     @ViewBuilder
     private var charactersInGame: some View {
-        if let game = model.game, !model.characters.isEmpty {
+        if model.game != nil, !model.hasLoadedCharacters {
+            Text("Loading Characters...")
+                .frame(maxWidth: .infinity)
+                .padding(.top, 16)
+        } else if let game = model.game, !model.characters.isEmpty {
             Rectangle()
                 .fill(Theme.Colors.teal)
                 .frame(height: 2)
@@ -229,7 +238,7 @@ struct GameView: View {
     // MARK: - Navigation
 
     private func save() async {
-        if let newGameId = await model.save() {
+        if let newGameId = await model.save(), isShowing {
             // Back from the new Game's screen goes Home, not to New Game.
             router.replaceTop(with: .game(id: newGameId, showsSavedMessage: true))
         }

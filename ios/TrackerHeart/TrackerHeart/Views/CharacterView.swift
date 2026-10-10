@@ -15,6 +15,9 @@ struct CharacterView: View {
     @State private var model: CharacterViewModel
     /// Where to go once the user confirms discarding unsaved edits.
     @State private var pendingExit: Exit?
+    /// False once the user leaves the screen, so a save that finishes late
+    /// doesn't navigate from wherever they are now.
+    @State private var isShowing = false
 
     @Environment(Router.self) private var router
 
@@ -37,13 +40,13 @@ struct CharacterView: View {
         ScreenContainer {
             switch model.loadState {
             case .loading:
-                Text("Loading...")
+                LoadStateMessage.loading(isSlow: model.isSlowToLoad)
             case .notFound:
-                VStack(spacing: 16) {
-                    Text("Character not found.")
-                    Button("Home") { router.goHome() }
-                        .buttonStyle(.secondary.size(.full))
-                }
+                LoadStateMessage.unavailable("Character not found.")
+            case .deleted:
+                LoadStateMessage.unavailable("This Character has been deleted.")
+            case .failed:
+                LoadStateMessage.unavailable("Unable to load this Character. Please try again.")
             case .loaded:
                 VStack(alignment: .leading, spacing: 16) {
                     form
@@ -82,6 +85,8 @@ struct CharacterView: View {
         .task {
             await model.follow()
         }
+        .onAppear { isShowing = true }
+        .onDisappear { isShowing = false }
     }
 
     // MARK: - Form
@@ -141,12 +146,16 @@ struct CharacterView: View {
     // MARK: - Game
 
     /// Only saved Characters can join or leave Games, so New Character shows
-    /// nothing here, and neither does a Character whose Game hasn't arrived.
+    /// nothing here.
     @ViewBuilder
     private var gameSection: some View {
         switch model.membership {
         case .unknown:
-            EmptyView()
+            if !model.isNew {
+                divider
+                Text("Loading...")
+                    .frame(maxWidth: .infinity)
+            }
         case .joined(let game):
             divider
             joinedGame(game)
@@ -205,6 +214,12 @@ struct CharacterView: View {
 
     private var joinGameForm: some View {
         VStack(alignment: .leading, spacing: 16) {
+            if let lostGame = model.lostGame {
+                Text("This character is no longer part of \(Text(lostGame.name).foregroundStyle(Theme.Colors.gold)).")
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+            }
+
             Text("Join a Game")
                 .font(Theme.Fonts.sectionHeading)
                 .foregroundStyle(Theme.Colors.gold)
@@ -240,7 +255,7 @@ struct CharacterView: View {
     // MARK: - Navigation
 
     private func save() async {
-        if let newCharacterId = await model.save() {
+        if let newCharacterId = await model.save(), isShowing {
             // Back from the new Character's screen goes Home, not to New
             // Character.
             router.replaceTop(with: .character(id: newCharacterId, showsSavedMessage: true))

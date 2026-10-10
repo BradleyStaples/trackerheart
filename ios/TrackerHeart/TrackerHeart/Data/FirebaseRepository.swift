@@ -19,6 +19,11 @@ nonisolated final class FirebaseRepository: Sendable {
     /// batch before giving up.
     static let maxShareCodeAttempts = 5
 
+    /// How long a write waits for the server to confirm it before reporting
+    /// failure. Offline, Firestore queues writes instead of failing them, so
+    /// without this a save would wait until the device reconnects.
+    static let serverTimeout: Duration = .seconds(10)
+
     private let signIn: SignIn
     private let logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "TrackerHeart",
@@ -64,8 +69,10 @@ nonisolated final class FirebaseRepository: Sendable {
     ///
     /// `createdAt` and `lastModifiedAt` are server timestamps, so devices with
     /// wrong or skewed clocks can't corrupt them.
+    ///
+    /// Throws `ServerTimeout` if the server doesn't confirm the Game in time.
     func createGame(_ input: GameInput) async throws -> String {
-        try await logging("creating Game") {
+        try await write("creating Game") { [self] in
             let uid = try await signIn.ensureSignedIn()
             // As in the web app, skipped codes count as attempts, but only a
             // rejected batch ends the loop.
@@ -100,7 +107,7 @@ nonisolated final class FirebaseRepository: Sendable {
     /// Updates the editable fields. `ownerUid` and `shareCode` are deliberately
     /// not editable after creation.
     func updateGame(id gameId: String, _ input: GameInput) async throws {
-        try await logging("updating Game") {
+        try await write("updating Game") { [self] in
             _ = try await signIn.ensureSignedIn()
             try await db.collection("Games").document(gameId)
                 .updateData(Self.updateFields(input))
@@ -111,7 +118,7 @@ nonisolated final class FirebaseRepository: Sendable {
     /// it, all in one batch, so its Characters aren't left pointing at a Game
     /// that no longer exists.
     func deleteGame(id gameId: String) async throws {
-        try await logging("deleting Game") {
+        try await write("deleting Game") { [self] in
             let uid = try await signIn.ensureSignedIn()
             let gameRef = db.collection("Games").document(gameId)
             let gameSnapshot = try await gameRef.getDocument()
@@ -141,8 +148,11 @@ nonisolated final class FirebaseRepository: Sendable {
     /// Creates a Character, returning its ID. `createdAt` and `lastModifiedAt`
     /// are server timestamps, so devices with wrong or skewed clocks can't
     /// corrupt them.
+    ///
+    /// Throws `ServerTimeout` if the server doesn't confirm the Character in
+    /// time.
     func createCharacter(_ input: CharacterInput) async throws -> String {
-        try await logging("creating Character") {
+        try await write("creating Character") { [self] in
             let uid = try await signIn.ensureSignedIn()
             let characterRef = db.collection("Characters").document()
             let character = Character(input: input, ownerUid: uid)
@@ -156,7 +166,7 @@ nonisolated final class FirebaseRepository: Sendable {
     /// Updates the editable fields. `ownerUid` is deliberately not editable
     /// after creation.
     func updateCharacter(id characterId: String, _ input: CharacterInput) async throws {
-        try await logging("updating Character") {
+        try await write("updating Character") { [self] in
             _ = try await signIn.ensureSignedIn()
             try await db.collection("Characters").document(characterId)
                 .updateData(Self.updateFields(input))
@@ -167,7 +177,7 @@ nonisolated final class FirebaseRepository: Sendable {
     /// doesn't linger in a Game's character list. The mapping is found by
     /// query because the rules reject deleting one that doesn't exist.
     func deleteCharacter(id characterId: String) async throws {
-        try await logging("deleting Character") {
+        try await write("deleting Character") { [self] in
             let uid = try await signIn.ensureSignedIn()
             let mappings = try await db.collection("GameCharacters")
                 .whereField("characterId", isEqualTo: characterId)
@@ -194,7 +204,7 @@ nonisolated final class FirebaseRepository: Sendable {
     /// so `createdAt` and `lastModifiedAt` are reset each time. The share code
     /// is stored so the rules can confirm the player was invited.
     func joinGame(characterId: String, shareCode: String) async throws -> Game? {
-        try await logging("joining Game") {
+        try await write("joining Game") { [self] in
             let uid = try await signIn.ensureSignedIn()
             guard let shareCode = ShareCode.normalize(shareCode) else { return nil }
 
@@ -228,7 +238,7 @@ nonisolated final class FirebaseRepository: Sendable {
     /// Removes the Character from its Game. Used both by the player leaving
     /// and by the GM removing the Character.
     func removeCharacterFromGame(characterId: String) async throws {
-        try await logging("removing Character from Game") {
+        try await write("removing Character from Game") { [self] in
             _ = try await signIn.ensureSignedIn()
             try await db.collection("GameCharacters").document(characterId).delete()
         }
@@ -245,6 +255,10 @@ nonisolated final class FirebaseRepository: Sendable {
     //
     // Firestore calls listeners one at a time on the main queue, so the state
     // each stream keeps between callbacks is only touched from there.
+    //
+    // Offline, Firestore reports a document it hasn't cached as missing, so a
+    // stream only reports that something doesn't exist once the server
+    // confirms it. Until then, and so while offline, it waits.
 
     /// Follows the Game, yielding `nil` when it doesn't exist or belongs to
     /// another user.
@@ -252,6 +266,7 @@ nonisolated final class FirebaseRepository: Sendable {
         listen("following Game") { uid, group in
             let gameRef = self.db.collection("Games").document(gameId)
             group.add(gameRef.addSnapshotListener { snapshot, error in
+                if Self.isUnconfirmedAbsence(snapshot) { return }
                 do {
                     let game = try Self.decodeDocument(snapshot, error, as: Game.self)
                     group.yield(game?.ownerUid == uid ? game : nil)
@@ -270,6 +285,7 @@ nonisolated final class FirebaseRepository: Sendable {
         listen("following Character") { uid, group in
             let characterRef = self.db.collection("Characters").document(characterId)
             group.add(characterRef.addSnapshotListener { snapshot, error in
+                if Self.isUnconfirmedAbsence(snapshot) { return }
                 do {
                     let character = try Self.decodeDocument(snapshot, error, as: Character.self)
                     group.yield(character?.ownerUid == uid ? character : nil)
@@ -303,7 +319,9 @@ nonisolated final class FirebaseRepository: Sendable {
                     group.finish(throwing: error)
                     return
                 }
-                guard let snapshot else { return }
+                guard let snapshot,
+                      !(snapshot.metadata.isFromCache && snapshot.documents.isEmpty)
+                else { return }
                 let gameId = snapshot.documents.first?.get("gameId") as? String
                 if hasMappingSnapshot && gameId == currentGameId { return }
                 hasMappingSnapshot = true
@@ -316,6 +334,7 @@ nonisolated final class FirebaseRepository: Sendable {
                 }
                 // Replaces, and so removes, the previous Game's listener.
                 group.add(self.db.collection("Games").document(gameId).addSnapshotListener { snapshot, error in
+                    if Self.isUnconfirmedAbsence(snapshot) { return }
                     do {
                         group.yield(try Self.decodeDocument(snapshot, error, as: Game.self))
                     } catch {
@@ -420,6 +439,13 @@ nonisolated final class FirebaseRepository: Sendable {
         return stream
     }
 
+    /// Whether the snapshot says the document doesn't exist, but only from the
+    /// local cache, as when offline.
+    private static func isUnconfirmedAbsence(_ snapshot: DocumentSnapshot?) -> Bool {
+        guard let snapshot else { return false }
+        return !snapshot.exists && snapshot.metadata.isFromCache
+    }
+
     /// The document a listener received, decoded, or `nil` when it doesn't
     /// exist. Throws the listener's error.
     private static func decodeDocument<T: Decodable>(
@@ -449,6 +475,48 @@ nonisolated final class FirebaseRepository: Sendable {
         var fields = try Firestore.Encoder().encode(input)
         fields["lastModifiedAt"] = FieldValue.serverTimestamp()
         return fields
+    }
+
+    /// Runs a write, logging any failure, and throws `ServerTimeout` if the
+    /// server hasn't confirmed it within `serverTimeout`.
+    ///
+    /// Offline, Firestore applies writes to its local cache, so listeners see
+    /// them straight away, and keeps them queued until it reconnects; their
+    /// `await` doesn't return until then. A queued write can't be cancelled,
+    /// so after the timeout it carries on, and `ServerTimeout.completion`
+    /// finishes when it does.
+    private func write<T: Sendable>(
+        _ action: String,
+        _ operation: @escaping @Sendable () async throws -> T
+    ) async throws -> T {
+        try await logging(action) {
+            let completion = Task { try await operation() }
+            return try await withCheckedThrowingContinuation { continuation in
+                // Whichever finishes first, the write or the timer, resumes
+                // the caller; the other is ignored.
+                let caller = OSAllocatedUnfairLock<CheckedContinuation<T, any Error>?>(
+                    initialState: continuation
+                )
+                @Sendable func resume(with result: Result<T, any Error>) {
+                    caller.withLock { pending in
+                        defer { pending = nil }
+                        return pending
+                    }?.resume(with: result)
+                }
+                let timer = Task {
+                    guard (try? await Task.sleep(for: Self.serverTimeout)) != nil else { return }
+                    resume(with: .failure(ServerTimeout(completion: completion)))
+                }
+                Task {
+                    do {
+                        resume(with: .success(try await completion.value))
+                    } catch {
+                        resume(with: .failure(error))
+                    }
+                    timer.cancel()
+                }
+            }
+        }
     }
 
     /// Logs a failed operation before passing its error on, like the web app.
@@ -538,4 +606,11 @@ nonisolated private final class ListenerGroup<Element: Sendable>: @unchecked Sen
 nonisolated enum RepositoryError: Error, Equatable {
     /// The Game doesn't exist or belongs to another user.
     case gameNotFound
+}
+
+/// The server didn't confirm a write in time, usually because the device is
+/// offline. Firestore keeps the write queued and sends it once it reconnects;
+/// `completion` finishes then, with the write's result.
+nonisolated struct ServerTimeout<Value: Sendable>: Error {
+    let completion: Task<Value, any Error>
 }

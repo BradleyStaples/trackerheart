@@ -18,13 +18,22 @@ final class GameViewModel {
     enum LoadState {
         case loading
         case loaded
-        /// The Game doesn't exist or belongs to another user.
+        /// The Game doesn't exist or belongs to another user, as when it's
+        /// opened from a Home list loaded before it was deleted.
         case notFound
+        /// The Game was deleted while it was showing, perhaps on another
+        /// device.
+        case deleted
+        /// The Game couldn't be loaded.
+        case failed
     }
 
     /// `nil` for a new Game.
     let gameId: String?
     private(set) var loadState: LoadState
+    /// True once loading has taken long enough to suggest the device is
+    /// offline.
+    private(set) var isSlowToLoad = false
     /// The Game as last received from Firestore; `nil` for a new Game or while
     /// loading.
     private(set) var game: Game?
@@ -32,9 +41,15 @@ final class GameViewModel {
     var draft: GameInput
     /// The Characters in the Game, updated whenever one joins, leaves or saves.
     private(set) var characters: [Character] = []
+    /// False until the Characters in the Game first arrive.
+    private(set) var hasLoadedCharacters = false
 
     private(set) var isSaving = false
     private(set) var isDeleting = false
+    /// True while a new Game the server didn't confirm in time is still
+    /// queued, usually because the device is offline. Saving again would
+    /// create a second Game.
+    private(set) var isCreatePending = false
     /// Characters whose removal from the Game is in progress.
     private(set) var removingCharacterIds: Set<String> = []
 
@@ -78,10 +93,14 @@ final class GameViewModel {
 
     var isNew: Bool { gameId == nil }
 
-    var hasUnsavedChanges: Bool { draft != savedInput }
+    /// Only a form that's showing can have unsaved changes; once the Game is
+    /// gone there's nothing to save them to.
+    var hasUnsavedChanges: Bool { loadState == .loaded && draft != savedInput }
 
     /// The Game name is required.
-    var canSave: Bool { !isSaving && !isDeleting && !Self.trimmed(draft.name).isEmpty }
+    var canSave: Bool {
+        !isSaving && !isDeleting && !isCreatePending && !Self.trimmed(draft.name).isEmpty
+    }
 
     /// The Invite Code with spaces between its characters, for display.
     var formattedInviteCode: String? {
@@ -96,7 +115,13 @@ final class GameViewModel {
         guard let gameId else { return }
         async let game: Void = followGame(id: gameId)
         async let characters: Void = followCharacters(gameId: gameId)
-        _ = await (game, characters)
+        async let slowLoad: Void = noteSlowLoad()
+        _ = await (game, characters, slowLoad)
+    }
+
+    private func noteSlowLoad() async {
+        guard (try? await Task.sleep(for: FirebaseRepository.serverTimeout)) != nil else { return }
+        isSlowToLoad = loadState == .loading
     }
 
     private func followGame(id gameId: String) async {
@@ -107,15 +132,19 @@ final class GameViewModel {
                 } else if !isDeleting {
                     // While deleting, the Game disappears just before the
                     // screen goes Home; keep showing it until then.
+                    switch loadState {
+                    case .loading: loadState = .notFound
+                    case .loaded: loadState = .deleted
+                    case .notFound, .deleted, .failed: break
+                    }
                     self.game = nil
-                    loadState = .notFound
                 }
             }
         } catch {
             // Already logged by the repository. Keep showing a Game that has
             // loaded; otherwise there's nothing to show.
             if game == nil, !Task.isCancelled {
-                loadState = .notFound
+                loadState = .failed
             }
         }
     }
@@ -133,6 +162,7 @@ final class GameViewModel {
         do {
             for try await characters in repository.charactersInGameUpdates(gameId: gameId) {
                 self.characters = characters
+                hasLoadedCharacters = true
             }
         } catch {
             // Already logged by the repository; keep the last list shown.
@@ -143,6 +173,9 @@ final class GameViewModel {
 
     /// Saves the draft, trimming the names as the web app does. Returns the new
     /// Game's ID when this created it, so the screen can open it.
+    ///
+    /// If the server doesn't confirm a new Game in time, shows the error but
+    /// keeps waiting for the queued write, returning its ID once it lands.
     func save() async -> String? {
         guard canSave else { return nil }
         let submitted = draft
@@ -166,6 +199,15 @@ final class GameViewModel {
             }
             savedInput = input
             saveMessage = .success("Game saved.")
+        } catch let timeout as ServerTimeout<String> {
+            saveMessage = .error("Error saving, please try again.")
+            isSaving = false
+            isCreatePending = true
+            defer { isCreatePending = false }
+            if let newGameId = try? await timeout.completion.value {
+                return newGameId
+            }
+            saveMessage = .error("Error saving, please try again.")
         } catch {
             saveMessage = .error("Error saving, please try again.")
         }
