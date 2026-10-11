@@ -94,6 +94,13 @@ One form serves both creating and editing a Game.
   - Save on a new Game creates it and opens its Game screen showing "Game
     saved." Save on an existing Game shows "Game saved." On failure show "Error
     saving, please try again."
+  - On an existing Game, Save is disabled until the form differs from the saved
+    Game, so an unchanged form never writes to Firestore. Spaces added around
+    the names don't count as a change, since saving trims them. Save is also
+    disabled while a save is in progress.
+  - If the saved Game changes while the form is open (on the web, from another
+    tab of the same browser), the form shows the new values unless it has
+    unsaved edits, which it keeps.
   - Delete asks "Are you sure you want to delete <name>? This cannot be undone."
     It deletes the Game, frees its Invite Code, and removes every Character from
     it, then returns Home. On failure show "Error deleting, please try again."

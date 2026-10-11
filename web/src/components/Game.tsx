@@ -1,4 +1,4 @@
-import {SyntheticEvent, useRef, useState} from 'react';
+import {SyntheticEvent, useState} from 'react';
 import {useRouter} from 'next/router';
 import Button from './Button';
 import ResourceIconsManager from './ResourceIconsManager';
@@ -7,6 +7,7 @@ import LeaveGame from './LeaveGame';
 import useDataStore from '../hooks/useDataStore';
 import useSavedQueryFlag, {SAVED_QUERY_PARAM} from '../hooks/useSavedQueryFlag';
 import useCharactersInGame from '../hooks/useCharactersInGame';
+import useDraft from '../hooks/useDraft';
 import useUnsavedChangesGuard from '../hooks/useUnsavedChangesGuard';
 import type {Game, GameInput} from '../utils/types';
 import {MAX_NAME_LENGTH, NOT_BLANK_PATTERN, hasChanges} from '../utils/utils';
@@ -19,26 +20,25 @@ interface Props {
 }
 
 // The values the form would save.
-function readGameInput(form: HTMLFormElement): GameInput {
-  const formData = new FormData(form);
+function toGameInput(draft: GameInput): GameInput {
   return {
-    name: String(formData.get('name') ?? '').trim(),
-    gameMasterName: String(formData.get('gameMasterName') ?? '').trim(),
-    // no fear radio is checked when the value is 0
-    fear: parseInt(String(formData.get('fear') ?? '0'), 10),
+    ...draft,
+    name: draft.name.trim(),
+    gameMasterName: draft.gameMasterName.trim(),
   };
 }
 
 export default function Game({game}: Props) {
-  const formRef = useRef<HTMLFormElement>(null);
-  const discardDialog = useUnsavedChangesGuard(() => {
-    if (!formRef.current) return false;
-    return hasChanges(readGameInput(formRef.current), {
+  const {draft, setDraft, update, isDirty} = useDraft<GameInput>(
+    {
       name: game?.name ?? '',
       gameMasterName: game?.gameMasterName ?? '',
+      // a new Game starts at 0 Fear; the GM sets it once the table is ready
       fear: game?.fear ?? 0,
-    });
-  });
+    },
+    toGameInput,
+  );
+  const discardDialog = useUnsavedChangesGuard(() => isDirty);
   const characters = useCharactersInGame(game?.id);
   const router = useRouter();
   const {saveGame, deleteGame} = useDataStore();
@@ -66,13 +66,19 @@ export default function Game({game}: Props) {
 
   const handleSubmit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const input = readGameInput(event.currentTarget);
+    // an unchanged Game has nothing to write
+    if (saveStatus === 'saving' || (game?.id && !isDirty)) return;
+    const submitted = draft;
+    const input = toGameInput(submitted);
 
     setSaveStatus('saving');
     try {
       const id = await saveGame({id: game?.id, ...input});
       if (game?.id) {
-        // the page follows the Game in real time, so it shows the saved data
+        // show the trimmed names, unless the user kept editing while saving
+        setDraft((current) =>
+          hasChanges(current, submitted) ? current : input,
+        );
         setSaveStatus('saved');
       } else {
         await router.push(`/games/${id}?${SAVED_QUERY_PARAM}=1`);
@@ -100,7 +106,7 @@ export default function Game({game}: Props) {
 
   return (
     <>
-      <form ref={formRef} className='mx-auto w-68' onSubmit={handleSubmit}>
+      <form className='mx-auto w-68' onSubmit={handleSubmit}>
         <label>
           <span className='font-bold'>Game name:</span>
           <input
@@ -111,7 +117,8 @@ export default function Game({game}: Props) {
             pattern={NOT_BLANK_PATTERN}
             title='Enter a Game name.'
             className={fieldClasses}
-            defaultValue={game?.name ?? ''}
+            value={draft.name}
+            onChange={(event) => update({name: event.target.value})}
           />
         </label>
         <label>
@@ -124,7 +131,8 @@ export default function Game({game}: Props) {
             pattern={NOT_BLANK_PATTERN}
             title='Enter a GM name.'
             className={fieldClasses}
-            defaultValue={game?.gameMasterName ?? ''}
+            value={draft.gameMasterName}
+            onChange={(event) => update({gameMasterName: event.target.value})}
           />
         </label>
         {game?.id && (
@@ -152,10 +160,11 @@ export default function Game({game}: Props) {
         <ResourceIconsManager
           attribute='fear'
           label='Fear'
-          value={game?.fear ?? 0}
+          value={draft.fear}
           maxValue={12}
           maxLimit={12}
           icon='skull'
+          onChange={(fear) => update({fear})}
         />
         <div className='relative mt-8 h-12'>
           <div className='absolute left-[-24] grid w-80 grid-cols-3 gap-4'>
@@ -177,6 +186,7 @@ export default function Game({game}: Props) {
               label={saveStatus === 'saving' ? 'Saving...' : 'Save'}
               variant='primary'
               size='full'
+              disabled={saveStatus === 'saving' || (!!game?.id && !isDirty)}
             />
           </div>
         </div>

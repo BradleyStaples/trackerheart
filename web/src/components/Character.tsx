@@ -1,4 +1,4 @@
-import {useRef, useState, type SyntheticEvent} from 'react';
+import {useState, type SyntheticEvent} from 'react';
 import {useRouter} from 'next/router';
 import Button from './Button';
 import JoinGame from './JoinGame';
@@ -7,6 +7,7 @@ import ResourceIconsManager from './ResourceIconsManager';
 import ResourceIcons from './ResourceIcons';
 import useDataStore from '../hooks/useDataStore';
 import useSavedQueryFlag, {SAVED_QUERY_PARAM} from '../hooks/useSavedQueryFlag';
+import useDraft from '../hooks/useDraft';
 import useGameForCharacter from '../hooks/useGameForCharacter';
 import useUnsavedChangesGuard from '../hooks/useUnsavedChangesGuard';
 import type {Character, CharacterInput} from '../utils/types';
@@ -20,30 +21,17 @@ interface Props {
 }
 
 // The values the form would save.
-function readCharacterInput(form: HTMLFormElement): CharacterInput {
-  const formData = new FormData(form);
-  // no radio is checked when a resource's value is 0
-  const getNumber = (field: string) =>
-    parseInt(String(formData.get(field) ?? '0'), 10) || 0;
-
+function toCharacterInput(draft: CharacterInput): CharacterInput {
   return {
-    name: String(formData.get('name') ?? '').trim(),
-    playerName: String(formData.get('playerName') ?? '').trim(),
-    hope: getNumber('hope'),
-    hitPoints: getNumber('hitPoints'),
-    maxHitPoints: getNumber('hitPointsMaxValue'),
-    stress: getNumber('stress'),
-    maxStress: getNumber('stressMaxValue'),
-    armorSlots: getNumber('armorSlots'),
-    maxArmorSlots: getNumber('armorSlotsMaxValue'),
+    ...draft,
+    name: draft.name.trim(),
+    playerName: draft.playerName.trim(),
   };
 }
 
 export default function Character({character}: Props) {
-  const formRef = useRef<HTMLFormElement>(null);
-  const discardDialog = useUnsavedChangesGuard(() => {
-    if (!formRef.current) return false;
-    return hasChanges(readCharacterInput(formRef.current), {
+  const {draft, setDraft, update, isDirty} = useDraft<CharacterInput>(
+    {
       name: character?.name ?? '',
       playerName: character?.playerName ?? '',
       hope: character?.hope ?? 0,
@@ -53,8 +41,10 @@ export default function Character({character}: Props) {
       maxStress: character?.maxStress ?? 0,
       armorSlots: character?.armorSlots ?? 0,
       maxArmorSlots: character?.maxArmorSlots ?? 0,
-    });
-  });
+    },
+    toCharacterInput,
+  );
+  const discardDialog = useUnsavedChangesGuard(() => isDirty);
   // undefined while loading, null when the Character isn't in a Game
   const game = useGameForCharacter(character?.id);
   const router = useRouter();
@@ -69,14 +59,19 @@ export default function Character({character}: Props) {
 
   const handleSubmit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const input = readCharacterInput(event.currentTarget);
+    // an unchanged Character has nothing to write
+    if (saveStatus === 'saving' || (character?.id && !isDirty)) return;
+    const submitted = draft;
+    const input = toCharacterInput(submitted);
 
     setSaveStatus('saving');
     try {
       const id = await saveCharacter({id: character?.id, ...input});
       if (character?.id) {
-        // the page follows the Character in real time, so it shows the saved
-        // data
+        // show the trimmed names, unless the user kept editing while saving
+        setDraft((current) =>
+          hasChanges(current, submitted) ? current : input,
+        );
         setSaveStatus('saved');
       } else {
         await router.push(`/characters/${id}?${SAVED_QUERY_PARAM}=1`);
@@ -104,7 +99,7 @@ export default function Character({character}: Props) {
 
   return (
     <>
-      <form ref={formRef} className='mx-auto w-68' onSubmit={handleSubmit}>
+      <form className='mx-auto w-68' onSubmit={handleSubmit}>
         <label>
           <span className='font-bold'>Character name:</span>
           <input
@@ -116,7 +111,8 @@ export default function Character({character}: Props) {
             title='Enter a Character name.'
             autoComplete='off'
             className={fieldClasses}
-            defaultValue={character?.name ?? ''}
+            value={draft.name}
+            onChange={(event) => update({name: event.target.value})}
           />
         </label>
         <label>
@@ -130,43 +126,52 @@ export default function Character({character}: Props) {
             title='Enter a Player name.'
             autoComplete='off'
             className={fieldClasses}
-            defaultValue={character?.playerName ?? ''}
+            value={draft.playerName}
+            onChange={(event) => update({playerName: event.target.value})}
           />
         </label>
         <ResourceIconsManager
           attribute='hope'
           label='Hope'
-          value={character?.hope ?? 0}
+          value={draft.hope}
           maxValue={6}
           maxLimit={6}
           icon='heart'
+          onChange={(hope) => update({hope})}
         />
         <ResourceIconsManager
           attribute='hitPoints'
           label='Hit Points'
-          value={character?.hitPoints ?? 0}
-          maxValue={character?.maxHitPoints ?? 0}
+          value={draft.hitPoints}
+          maxValue={draft.maxHitPoints}
           maxLimit={12}
           showMaxDropdown
           icon='cross'
+          onChange={(hitPoints, maxHitPoints) =>
+            update({hitPoints, maxHitPoints})
+          }
         />
         <ResourceIconsManager
           attribute='stress'
           label='Stress'
-          value={character?.stress ?? 0}
-          maxValue={character?.maxStress ?? 0}
+          value={draft.stress}
+          maxValue={draft.maxStress}
           maxLimit={12}
           showMaxDropdown
           icon='star'
+          onChange={(stress, maxStress) => update({stress, maxStress})}
         />
         <ResourceIconsManager
           attribute='armorSlots'
           label='Armor Slots'
-          value={character?.armorSlots ?? 0}
-          maxValue={character?.maxArmorSlots ?? 0}
+          value={draft.armorSlots}
+          maxValue={draft.maxArmorSlots}
           maxLimit={12}
           showMaxDropdown
           icon='shield'
+          onChange={(armorSlots, maxArmorSlots) =>
+            update({armorSlots, maxArmorSlots})
+          }
         />
         <div className='relative mt-8 h-12'>
           <div className='absolute left-[-24] grid w-80 grid-cols-3 gap-4'>
@@ -188,6 +193,9 @@ export default function Character({character}: Props) {
               label={saveStatus === 'saving' ? 'Saving...' : 'Save'}
               variant='primary'
               size='full'
+              disabled={
+                saveStatus === 'saving' || (!!character?.id && !isDirty)
+              }
             />
           </div>
         </div>

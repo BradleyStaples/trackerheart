@@ -1,4 +1,4 @@
-import {useState, type ChangeEvent} from 'react';
+import type {ChangeEvent} from 'react';
 import Button from './Button';
 import ResourceIcons from './ResourceIcons';
 
@@ -10,53 +10,34 @@ interface Props {
   attribute: string;
   label: string;
   icon: string;
+  onChange: (value: number, maxValue: number) => void;
 }
 
 export default function ResourceIconsManager({
-  value: initialValue,
-  maxValue: initialMaxValue,
+  value,
+  maxValue,
   maxLimit,
   showMaxDropdown,
   attribute,
   label,
   icon,
+  onChange,
 }: Props) {
-  const [value, setValue] = useState(initialValue);
-  const [maxValue, setMaxValue] = useState(initialMaxValue);
-  const [previousProps, setPreviousProps] = useState({
-    value: initialValue,
-    maxValue: initialMaxValue,
-  });
   // +1 to maxLimit to allow for a "0" option in the dropdown
   const array = new Array<string>(maxLimit + 1).fill('');
 
-  // Reset to the new values when the props change (for example when data
-  // arrives after the first render). Compare against the previous props, not
-  // the current state, or the user's own edits would be treated as a change.
-  if (
-    previousProps.value !== initialValue ||
-    previousProps.maxValue !== initialMaxValue
-  ) {
-    setPreviousProps({value: initialValue, maxValue: initialMaxValue});
-    setValue(initialValue);
-    setMaxValue(initialMaxValue);
-  }
-
   const handleRadio = (event: ChangeEvent<HTMLInputElement>) => {
-    const newValue = parseInt(event.target.value, 10);
-    setValue(newValue);
+    onChange(parseInt(event.target.value, 10), maxValue);
   };
 
+  // lowering Max below the marked count lowers the count to match
   const handleSelect = (event: ChangeEvent<HTMLSelectElement>) => {
     const newMaxValue = parseInt(event.target.value, 10);
-    setMaxValue(newMaxValue);
-    if (value > newMaxValue) {
-      setValue(newMaxValue);
-    }
+    onChange(Math.min(value, newMaxValue), newMaxValue);
   };
 
   const handleClear = () => {
-    setValue(0);
+    onChange(0, maxValue);
   };
 
   return (
