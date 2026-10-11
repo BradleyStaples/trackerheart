@@ -115,11 +115,25 @@ final class CharacterViewModel {
     /// Character is gone there's nothing to save them to.
     var hasUnsavedChanges: Bool { loadState == .loaded && draft != savedInput }
 
-    /// The Character name and player name are required.
+    /// The Character name and player name are required. A saved Character
+    /// also needs an edit, so an unchanged form doesn't write to Firestore;
+    /// edits that only add spaces around the names don't count, since saving
+    /// trims them off.
     var canSave: Bool {
-        !isSaving && !isDeleting && !isCreatePending
-            && !Self.trimmed(draft.name).isEmpty
-            && !Self.trimmed(draft.playerName).isEmpty
+        let input = trimmedDraft
+        return !isSaving && !isDeleting && !isCreatePending
+            && !input.name.isEmpty
+            && !input.playerName.isEmpty
+            && (isNew || input != savedInput)
+    }
+
+    /// The draft as Save writes it, with the names trimmed as the web app
+    /// does.
+    private var trimmedDraft: CharacterInput {
+        var input = draft
+        input.name = Self.trimmed(draft.name)
+        input.playerName = Self.trimmed(draft.playerName)
+        return input
     }
 
     /// Joining needs a well-formed code: 6 letters or digits in any case, with
@@ -205,9 +219,7 @@ final class CharacterViewModel {
     func save() async -> String? {
         guard canSave else { return nil }
         let submitted = draft
-        var input = submitted
-        input.name = Self.trimmed(submitted.name)
-        input.playerName = Self.trimmed(submitted.playerName)
+        let input = trimmedDraft
 
         isSaving = true
         defer { isSaving = false }

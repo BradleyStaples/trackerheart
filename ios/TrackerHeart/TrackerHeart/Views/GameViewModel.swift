@@ -91,11 +91,25 @@ final class GameViewModel {
     /// gone there's nothing to save them to.
     var hasUnsavedChanges: Bool { loadState == .loaded && draft != savedInput }
 
-    /// The Game name and GM name are required.
+    /// The Game name and GM name are required. A saved Game also needs an
+    /// edit, so an unchanged form doesn't write to Firestore; edits that only
+    /// add spaces around the names don't count, since saving trims them off.
     var canSave: Bool {
-        !isSaving && !isDeleting && !isCreatePending
-            && !Self.trimmed(draft.name).isEmpty
-            && !Self.trimmed(draft.gameMasterName).isEmpty
+        let input = trimmedDraft
+        return !isSaving && !isDeleting && !isCreatePending
+            && !input.name.isEmpty
+            && !input.gameMasterName.isEmpty
+            && (isNew || input != savedInput)
+    }
+
+    /// The draft as Save writes it, with the names trimmed as the web app
+    /// does.
+    private var trimmedDraft: GameInput {
+        GameInput(
+            name: Self.trimmed(draft.name),
+            gameMasterName: Self.trimmed(draft.gameMasterName),
+            fear: draft.fear
+        )
     }
 
     /// The Invite Code with spaces between its characters, for display.
@@ -175,11 +189,7 @@ final class GameViewModel {
     func save() async -> String? {
         guard canSave else { return nil }
         let submitted = draft
-        let input = GameInput(
-            name: Self.trimmed(submitted.name),
-            gameMasterName: Self.trimmed(submitted.gameMasterName),
-            fear: submitted.fear
-        )
+        let input = trimmedDraft
 
         isSaving = true
         defer { isSaving = false }

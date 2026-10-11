@@ -27,7 +27,9 @@ struct FormTextField: View {
             Text("\(label):")
                 .font(Theme.Fonts.fieldLabel)
                 .accessibilityHidden(true)
-            TextField(label, text: limitedText)
+            // No placeholder: the visible label above already names the field.
+            TextField("", text: limitedText)
+                .accessibilityLabel(label)
                 .textInputAutocapitalization(.words)
                 .formFieldStyle()
         }
