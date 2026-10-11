@@ -69,6 +69,16 @@ Names below are the screen names used in the porting map in
 Every screen except License & Credits ends with a "License & Credits" link to
 that screen.
 
+Every screen except Home has a **Back** arrow at the leading edge of the header
+that returns to the previous screen:
+
+- **Web:** a circular button with a left chevron, to the left of the
+  "Trackerheart" title. It goes back in the browser's history when the previous
+  page is part of the app, and otherwise goes Home, so it never leaves the site.
+- **iOS:** the navigation bar's system Back button.
+- **Android:** the top app bar's navigation (Up) icon. The system Back gesture
+  does the same.
+
 ### Home
 
 - App title "Trackerheart" and subtitle "An app to track GM & Player resources
@@ -90,9 +100,12 @@ One form serves both creating and editing a Game.
   please try again."
 - **Fear**: 12 tappable skull icons, 0 to 12, starting at 0 for a new Game, with
   a **Clear** button that sets it to 0.
-- Buttons: **Home**, **Delete** (existing Games only), **Save**.
+- Buttons: **Delete** (existing Games only) and **Save**, side by side and
+  equally wide, with Delete on the left and Save on the right. A new Game has
+  only Save, at the same width and centered.
   - Save on a new Game creates it and opens its Game screen showing "Game
-    saved." Save on an existing Game shows "Game saved." On failure show "Error
+    saved." The Game screen replaces New Game, so Back from it skips the empty
+    form. Save on an existing Game shows "Game saved." On failure show "Error
     saving, please try again."
   - On an existing Game, Save is disabled until the form differs from the saved
     Game, so an unchanged form never writes to Firestore. Spaces added around
@@ -103,10 +116,11 @@ One form serves both creating and editing a Game.
     unsaved edits, which it keeps.
   - Delete asks "Are you sure you want to delete <name>? This cannot be undone."
     It deletes the Game, frees its Invite Code, and removes every Character from
-    it, then returns Home. On failure show "Error deleting, please try again."
-  - Leaving the screen with unsaved edits, by Home, Back or any link, asks
-    "Discard changes?" with **Discard** and **Cancel**. On the web, reloading or
-    closing the tab shows the browser's own prompt instead.
+    it, then returns Home, so Back can't return to the deleted Game. On failure
+    show "Error deleting, please try again."
+  - Leaving the screen with unsaved edits, by Back or any link, asks "Discard
+    changes?" with **Discard** and **Cancel**. On the web, reloading or closing
+    the tab shows the browser's own prompt instead.
 - **"Characters in game: <count>"** (only when there are any): each joined
   Character's name and player name, with Hope, Hit Points, Stress and Armor
   Slots shown read-only and updating whenever the player saves. Each has a
@@ -122,8 +136,8 @@ One form serves both creating and editing a Character.
   (shield icon): each has a **Max** picker (0 to 12), 12 tappable icons where
   icons beyond Max are shown disabled, and **Clear**. Lowering Max below the
   marked count lowers the marked count to match.
-- Buttons: **Home**, **Delete** (existing Characters only), **Save**, with the
-  same behavior and messages as the Game form ("Character saved."). Delete also
+- Buttons: **Delete** (existing Characters only) and **Save**, with the same
+  behavior and messages as the Game form ("Character saved."). Delete also
   removes the Character from its Game.
 - **When the Character is in a Game:** "This character is part of <game> by
   <GM name>", the GM's **Fear** shown read-only and updating whenever the GM

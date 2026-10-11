@@ -81,7 +81,9 @@ export default function Game({game}: Props) {
         );
         setSaveStatus('saved');
       } else {
-        await router.push(`/games/${id}?${SAVED_QUERY_PARAM}=1`);
+        // Back from the new page goes where New was opened from, not to an
+        // empty form
+        await router.replace(`/games/${id}?${SAVED_QUERY_PARAM}=1`);
       }
     } catch (error) {
       console.error('Unable to save Game', {error});
@@ -94,7 +96,8 @@ export default function Game({game}: Props) {
     setDeleteStatus('deleting');
     try {
       await deleteGame(game.id);
-      await router.push('/');
+      // Back from Home shouldn't return to the deleted page
+      await router.replace('/');
     } catch (error) {
       console.error('Unable to delete Game', {error});
       setDeleteStatus('error');
@@ -166,21 +169,22 @@ export default function Game({game}: Props) {
           icon='skull'
           onChange={(fear) => update({fear})}
         />
-        <div className='relative mt-8 h-12'>
-          <div className='absolute left-[-24] grid w-80 grid-cols-3 gap-4'>
-            <Button label='Home' variant='secondary' link='/' size='full' />
-            <div>
-              {game?.id && (
-                <ConfirmModal
-                  buttonLabel={
-                    deleteStatus === 'deleting' ? 'Deleting...' : 'Delete'
-                  }
-                  message={`Are you sure you want to delete ${game.name}? This cannot be undone.`}
-                  onConfirm={handleDelete}
-                  buttonSize='full'
-                />
-              )}
+        {/* four columns, so each button spans two: Delete on the left and Save on
+            the right, or Save alone in the middle columns on a new form */}
+        <div className='mt-8 grid grid-cols-4 gap-4'>
+          {game?.id && (
+            <div className='col-span-2'>
+              <ConfirmModal
+                buttonLabel={
+                  deleteStatus === 'deleting' ? 'Deleting...' : 'Delete'
+                }
+                message={`Are you sure you want to delete ${game.name}? This cannot be undone.`}
+                onConfirm={handleDelete}
+                buttonSize='full'
+              />
             </div>
+          )}
+          <div className={game?.id ? 'col-span-2' : 'col-span-2 col-start-2'}>
             <Button
               type='submit'
               label={saveStatus === 'saving' ? 'Saving...' : 'Save'}
