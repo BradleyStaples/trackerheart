@@ -58,20 +58,17 @@ export default function JoinGame({characterId}: Props) {
         label={status === 'joining' ? 'Joining...' : 'Join Game'}
         variant='primary'
         size='large'
-        style={{anchorName: '--join-button-anchor'}}
       />
       <Toast
         message='No Game found with that Share Code.'
         show={status === 'notFound'}
         onHide={() => setStatus('idle')}
-        anchorName='--join-button-anchor'
         tone='error'
       />
       <Toast
         message='Unable to join this Game. Please try again.'
         show={status === 'error'}
         onHide={() => setStatus('idle')}
-        anchorName='--join-button-anchor'
         tone='error'
       />
     </form>

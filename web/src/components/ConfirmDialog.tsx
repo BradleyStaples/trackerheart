@@ -26,7 +26,7 @@ export default function ConfirmDialog({
       <ModalHeader />
       <ModalBody>
         <div className='text-center'>
-          <h3 className='mb-5 text-lg font-normal text-gray-500'>{message}</h3>
+          <p className='mb-5 text-lg font-normal text-gray-500'>{message}</p>
           <div className='flex justify-center gap-4'>
             <Button
               variant='destructive'

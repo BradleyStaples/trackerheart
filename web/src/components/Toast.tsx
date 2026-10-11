@@ -8,7 +8,6 @@ const DISPLAY_DURATION = 3000;
 
 interface Props {
   message: string;
-  anchorName: string;
   show: boolean;
   onHide?: () => void;
   tone?: Tone;
@@ -16,7 +15,6 @@ interface Props {
 
 export default function ToastComponent({
   message,
-  anchorName,
   show,
   onHide,
   tone = 'info',
@@ -52,7 +50,8 @@ export default function ToastComponent({
   if (!show || expired) return null;
 
   const toastClasses = classnames({
-    'fixed z-50 min-w-48': true,
+    // always the same spot in the viewport, wherever the page is scrolled
+    'fixed top-[100px] left-1/2 z-50 min-w-48 -translate-x-1/2': true,
     'bg-blue-200': tone === 'success',
     'bg-red-200': tone === 'error',
   });
@@ -64,19 +63,9 @@ export default function ToastComponent({
   });
 
   return (
-    <span className='relative'>
-      <Toast
-        className={toastClasses}
-        style={{
-          positionAnchor: anchorName,
-          insetBlockStart: 'anchor(center)',
-          insetInlineStart: 'anchor(center)',
-          translate: '-50% -50%',
-        }}
-      >
-        <div className={textClasses}>{message}</div>
-        <ToastToggle onDismiss={hide} />
-      </Toast>
-    </span>
+    <Toast className={toastClasses}>
+      <div className={textClasses}>{message}</div>
+      <ToastToggle onDismiss={hide} />
+    </Toast>
   );
 }

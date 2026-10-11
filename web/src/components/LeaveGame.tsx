@@ -18,9 +18,6 @@ export default function LeaveGame({
 }: Props) {
   const {leaveGame} = useDataStore();
   const [status, setStatus] = useState<'idle' | 'leaving' | 'error'>('idle');
-  // the Game screen shows one of these per Character, so each needs its own
-  // anchor; Firestore IDs are letters and digits, valid in a CSS name
-  const anchorName = `--leave-button-anchor-${characterId}`;
 
   const handleClick = async () => {
     setStatus('leaving');
@@ -41,14 +38,12 @@ export default function LeaveGame({
         buttonVariant='tertiary'
         buttonSize='small'
         message={confirmMessage}
-        buttonStyle={{anchorName}}
         onConfirm={handleClick}
       />
       <Toast
         message='Unable to remove this Character. Please try again.'
         show={status === 'error'}
         onHide={() => setStatus('idle')}
-        anchorName={anchorName}
         tone='error'
       />
     </div>

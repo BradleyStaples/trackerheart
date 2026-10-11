@@ -134,8 +134,10 @@ rejects anything else.
 
   > Build the reusable pieces the screens share: primary, secondary and
   > tertiary button styles matching the web app; a confirmation dialog; a
-  > short-lived status message for "saved", error and "copied"; and a screen
-  > container with the app title and optional subtitle.
+  > short-lived status message for "saved", error and "copied", shown at the
+  > top of the screen as described under "Status messages" in
+  > docs/requirements.md; and a screen container with the app title and
+  > optional subtitle.
 
 ## Phase 4: Screens
 

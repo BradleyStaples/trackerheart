@@ -9,7 +9,6 @@ interface Props {
   buttonClasses?: string;
   buttonVariant?: ButtonVariant;
   buttonSize?: ButtonSize;
-  buttonStyle?: React.CSSProperties;
   message: string;
   onConfirm: () => void;
 }
@@ -19,7 +18,6 @@ export default function ConfirmModal({
   buttonClasses,
   buttonVariant = 'destructive',
   buttonSize = 'large',
-  buttonStyle,
   message,
   onConfirm,
 }: Props) {
@@ -33,7 +31,6 @@ export default function ConfirmModal({
         label={buttonLabel}
         onClick={() => setOpenModal(true)}
         className={buttonClasses}
-        style={buttonStyle}
       />
       <ConfirmDialog
         show={openModal}

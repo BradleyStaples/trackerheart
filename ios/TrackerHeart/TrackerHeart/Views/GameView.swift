@@ -53,6 +53,7 @@ struct GameView: View {
                 }
             }
         }
+        .statusMessage($model.statusMessage)
         // With unsaved edits, Back asks before discarding them. Hiding the
         // system Back button also turns off the swipe back, which would skip
         // the question.
@@ -117,7 +118,6 @@ struct GameView: View {
                 Button("Copy") { model.copyInviteCode() }
                     .buttonStyle(.secondary.size(.small))
                     .accessibilityLabel("Copy Invite Code")
-                    .statusMessage($model.copyMessage)
             }
             .formFieldStyle()
         }
@@ -145,7 +145,6 @@ struct GameView: View {
                         }
                     }
                     .disabled(model.isDeleting || model.isSaving)
-                    .statusMessage($model.deleteMessage)
                 } else {
                     Color.clear.frame(height: 0)
                 }
@@ -157,7 +156,6 @@ struct GameView: View {
             }
             .buttonStyle(.primary.size(.full))
             .disabled(!model.canSave)
-            .statusMessage($model.saveMessage)
         }
     }
 
@@ -227,10 +225,6 @@ struct GameView: View {
             }
             .disabled(isRemoving)
             .accessibilityLabel("Remove \(character.name) from Game")
-            .statusMessage(Binding(
-                get: { model.removeMessages[characterId] },
-                set: { model.removeMessages[characterId] = $0 }
-            ))
         }
         .frame(maxWidth: .infinity)
     }

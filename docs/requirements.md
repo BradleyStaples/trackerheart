@@ -147,6 +147,31 @@ One form serves both creating and editing a Character.
 - The MIT License for the rest of the software, as in
   `web/src/pages/license.tsx` and the repo's `LICENSE` file.
 
+## Status messages
+
+Short messages such as "Game saved.", "Error saving, please try again." and
+"Invite Code copied." appear briefly as a toast, then hide themselves. A toast
+always shows in the same place on screen, wherever the page is scrolled, rather
+than next to the button that triggered it. Each toast can be dismissed early,
+uses a blue color for success and red for errors, and is announced by screen
+readers.
+
+- **Web:** a Flowbite `Toast` (`web/src/components/Toast.tsx`), fixed to the
+  viewport with its top edge 100px below the top of the viewport and centered
+  horizontally. It shows for 3 seconds.
+- **iOS:** SwiftUI has no system toast, so show a small rounded banner over the
+  top of the screen: centered horizontally, just below the navigation bar, with
+  8pt of spacing from it. This is where iOS shows its own short-lived
+  notifications. Attach it to the screen's content, not to a control, so it
+  stays put while the content scrolls. Show it for 3 seconds, slide or fade it
+  in and out, and post an `AccessibilityNotification.Announcement` with the
+  message.
+- **Android:** use the Material 3 `Snackbar`, shown through a `SnackbarHost` in
+  the screen's `Scaffold`. Keep its default position at the bottom of the
+  screen, above the system bar insets. Use `SnackbarDuration.Short` and
+  `withDismissAction = true`, and set the colors for each tone. TalkBack
+  announces a Snackbar automatically.
+
 ## Resource icons
 
 Every resource is a row of icons. Rows of 12 wrap after the sixth icon.

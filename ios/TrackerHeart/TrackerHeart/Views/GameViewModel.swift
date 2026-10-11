@@ -53,14 +53,8 @@ final class GameViewModel {
     /// Characters whose removal from the Game is in progress.
     private(set) var removingCharacterIds: Set<String> = []
 
-    /// Shown by the Save button.
-    var saveMessage: StatusMessage?
-    /// Shown by the Delete button.
-    var deleteMessage: StatusMessage?
-    /// Shown by the Invite Code's Copy button.
-    var copyMessage: StatusMessage?
-    /// Shown by each Character's Remove from Game button, by Character ID.
-    var removeMessages: [String: StatusMessage] = [:]
+    /// Shown at the top of the screen, such as "Game saved."
+    var statusMessage: StatusMessage?
 
     /// The values the draft is compared with to find unsaved edits: the saved
     /// Game's, or a new Game's defaults.
@@ -87,7 +81,7 @@ final class GameViewModel {
         draft = Self.newGameInput
         savedInput = Self.newGameInput
         if showsSavedMessage {
-            saveMessage = .success("Game saved.")
+            statusMessage = .success("Game saved.")
         }
     }
 
@@ -200,18 +194,18 @@ final class GameViewModel {
                 draft = input
             }
             savedInput = input
-            saveMessage = .success("Game saved.")
+            statusMessage = .success("Game saved.")
         } catch let timeout as ServerTimeout<String> {
-            saveMessage = .error("Error saving, please try again.")
+            statusMessage = .error("Error saving, please try again.")
             isSaving = false
             isCreatePending = true
             defer { isCreatePending = false }
             if let newGameId = try? await timeout.completion.value {
                 return newGameId
             }
-            saveMessage = .error("Error saving, please try again.")
+            statusMessage = .error("Error saving, please try again.")
         } catch {
-            saveMessage = .error("Error saving, please try again.")
+            statusMessage = .error("Error saving, please try again.")
         }
         return nil
     }
@@ -227,7 +221,7 @@ final class GameViewModel {
             return true
         } catch {
             isDeleting = false
-            deleteMessage = .error("Error deleting, please try again.")
+            statusMessage = .error("Error deleting, please try again.")
             return false
         }
     }
@@ -241,7 +235,7 @@ final class GameViewModel {
         // would ask the user for permission to paste.
         let changeCount = pasteboard.changeCount
         pasteboard.string = shareCode
-        copyMessage = pasteboard.changeCount != changeCount
+        statusMessage = pasteboard.changeCount != changeCount
             ? .info("Invite Code copied.")
             : .error("Unable to copy, please try again.")
     }
@@ -257,7 +251,7 @@ final class GameViewModel {
         do {
             try await repository.removeCharacterFromGame(characterId: characterId)
         } catch {
-            removeMessages[characterId] = .error("Unable to remove this Character. Please try again.")
+            statusMessage = .error("Unable to remove this Character. Please try again.")
         }
     }
 

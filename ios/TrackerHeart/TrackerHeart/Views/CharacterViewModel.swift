@@ -68,14 +68,8 @@ final class CharacterViewModel {
     /// create a second Character.
     private(set) var isCreatePending = false
 
-    /// Shown by the Save button.
-    var saveMessage: StatusMessage?
-    /// Shown by the Delete button.
-    var deleteMessage: StatusMessage?
-    /// Shown below the Join a Game form until the next attempt.
-    private(set) var joinError: String?
-    /// Shown below the Leave Game button until the next attempt.
-    private(set) var leaveError: String?
+    /// Shown at the top of the screen, such as "Character saved."
+    var statusMessage: StatusMessage?
 
     /// The values the draft is compared with to find unsaved edits: the saved
     /// Character's, or a new Character's defaults.
@@ -111,7 +105,7 @@ final class CharacterViewModel {
         draft = Self.newCharacterInput
         savedInput = Self.newCharacterInput
         if showsSavedMessage {
-            saveMessage = .success("Character saved.")
+            statusMessage = .success("Character saved.")
         }
     }
 
@@ -194,9 +188,6 @@ final class CharacterViewModel {
                    !isLeaving, !isDeleting {
                     lostGame = oldGame
                 }
-                if newMembership != membership {
-                    leaveError = nil
-                }
                 membership = newMembership
             }
         } catch {
@@ -231,18 +222,18 @@ final class CharacterViewModel {
                 draft = input
             }
             savedInput = input
-            saveMessage = .success("Character saved.")
+            statusMessage = .success("Character saved.")
         } catch let timeout as ServerTimeout<String> {
-            saveMessage = .error("Error saving, please try again.")
+            statusMessage = .error("Error saving, please try again.")
             isSaving = false
             isCreatePending = true
             defer { isCreatePending = false }
             if let newCharacterId = try? await timeout.completion.value {
                 return newCharacterId
             }
-            saveMessage = .error("Error saving, please try again.")
+            statusMessage = .error("Error saving, please try again.")
         } catch {
-            saveMessage = .error("Error saving, please try again.")
+            statusMessage = .error("Error saving, please try again.")
         }
         return nil
     }
@@ -258,7 +249,7 @@ final class CharacterViewModel {
             return true
         } catch {
             isDeleting = false
-            deleteMessage = .error("Error deleting, please try again.")
+            statusMessage = .error("Error deleting, please try again.")
             return false
         }
     }
@@ -269,21 +260,20 @@ final class CharacterViewModel {
     func join() async {
         guard let characterId, canJoin else { return }
         isJoining = true
-        joinError = nil
         defer { isJoining = false }
         do {
             guard let game = try await repository.joinGame(
                 characterId: characterId,
                 shareCode: inviteCode
             ) else {
-                showJoinError("No Game found with that Share Code.")
+                statusMessage = .error("No Game found with that Share Code.")
                 return
             }
             membership = .joined(game)
             lostGame = nil
             inviteCode = ""
         } catch {
-            showJoinError("Unable to join this Game. Please try again.")
+            statusMessage = .error("Unable to join this Game. Please try again.")
         }
     }
 
@@ -292,27 +282,13 @@ final class CharacterViewModel {
     func leave() async {
         guard let characterId, !isLeaving else { return }
         isLeaving = true
-        leaveError = nil
         defer { isLeaving = false }
         do {
             try await repository.removeCharacterFromGame(characterId: characterId)
             membership = .none
         } catch {
-            let message = "Unable to remove this Character. Please try again."
-            leaveError = message
-            announce(message)
+            statusMessage = .error("Unable to remove this Character. Please try again.")
         }
-    }
-
-    private func showJoinError(_ message: String) {
-        joinError = message
-        announce(message)
-    }
-
-    /// The web app marks the join and leave errors as alerts; VoiceOver reads
-    /// them out the same way here.
-    private func announce(_ message: String) {
-        AccessibilityNotification.Announcement(message).post()
     }
 
     private static func trimmed(_ text: String) -> String {

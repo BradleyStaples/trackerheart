@@ -54,6 +54,7 @@ struct CharacterView: View {
                 }
             }
         }
+        .statusMessage($model.statusMessage)
         // With unsaved edits, Back asks before discarding them. Hiding the
         // system Back button also turns off the swipe back, which would skip
         // the question.
@@ -127,7 +128,6 @@ struct CharacterView: View {
                         }
                     }
                     .disabled(model.isDeleting || model.isSaving)
-                    .statusMessage($model.deleteMessage)
                 } else {
                     Color.clear.frame(height: 0)
                 }
@@ -139,7 +139,6 @@ struct CharacterView: View {
             }
             .buttonStyle(.primary.size(.full))
             .disabled(!model.canSave)
-            .statusMessage($model.saveMessage)
         }
     }
 
@@ -183,21 +182,14 @@ struct CharacterView: View {
 
             ResourceIconsRow(.fear, value: game.fear, max: Resource.fear.slots)
 
-            VStack(spacing: 8) {
-                ConfirmButton(
-                    model.isLeaving ? "Removing..." : "Leave Game",
-                    message: "Leave \(game.name)?",
-                    style: .tertiary.size(.small)
-                ) {
-                    Task { await model.leave() }
-                }
-                .disabled(model.isLeaving)
-
-                if let leaveError = model.leaveError {
-                    Text(leaveError)
-                        .multilineTextAlignment(.center)
-                }
+            ConfirmButton(
+                model.isLeaving ? "Removing..." : "Leave Game",
+                message: "Leave \(game.name)?",
+                style: .tertiary.size(.small)
+            ) {
+                Task { await model.leave() }
             }
+            .disabled(model.isLeaving)
         }
         .frame(maxWidth: .infinity)
     }
@@ -244,10 +236,6 @@ struct CharacterView: View {
             }
             .buttonStyle(.primary.size(.large))
             .disabled(!model.canJoin)
-
-            if let joinError = model.joinError {
-                Text(joinError)
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

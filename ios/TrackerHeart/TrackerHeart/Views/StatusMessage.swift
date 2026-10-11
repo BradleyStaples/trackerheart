@@ -36,33 +36,35 @@ struct StatusMessage: Equatable, Identifiable {
 }
 
 extension View {
-    /// Shows `message` over this view for a few seconds, then sets it to `nil`.
-    /// Apply it to the control the message is about, such as the Save button,
-    /// as the web app anchors its toasts.
-    func statusMessage(_ message: Binding<StatusMessage?>, alignment: Alignment = .center) -> some View {
-        modifier(StatusMessageModifier(message: message, alignment: alignment))
+    /// Shows `message` over the top of this view for a few seconds, then sets
+    /// it to `nil`. Apply it once to a whole screen, outside its scroll view,
+    /// so the message stays put while the content scrolls.
+    func statusMessage(_ message: Binding<StatusMessage?>) -> some View {
+        modifier(StatusMessageModifier(message: message))
     }
 }
 
 private struct StatusMessageModifier: ViewModifier {
     @Binding var message: StatusMessage?
-    let alignment: Alignment
 
     /// The web app's DISPLAY_DURATION.
     private static let displayDuration: Duration = .seconds(3)
 
     func body(content: Content) -> some View {
         content
-            .overlay(alignment: alignment) {
+            // SwiftUI has no system toast, so this follows where iOS shows its
+            // own short-lived banners: centered at the top, just below the
+            // navigation bar, which the overlay's safe area keeps it under.
+            .overlay(alignment: .top) {
                 if let message {
                     StatusMessageView(message: message) {
                         self.message = nil
                     }
-                    .transition(.opacity)
+                    .padding(.top, 8)
+                    .padding(.horizontal, 16)
+                    .transition(.move(edge: .top).combined(with: .opacity))
                 }
             }
-            // Draw over the views that follow this one in a stack.
-            .zIndex(message == nil ? 0 : 1)
             .animation(.easeInOut(duration: 0.2), value: message)
             .task(id: message?.id) {
                 guard let shown = message else { return }
@@ -126,25 +128,27 @@ private extension StatusMessage.Tone {
 #Preview {
     @Previewable @State var message: StatusMessage?
 
-    VStack(spacing: 24) {
-        Button("Save") {
-            message = .success("Game saved.")
+    NavigationStack {
+        ScreenContainer {
+            VStack(spacing: 24) {
+                Button("Save") {
+                    message = .success("Game saved.")
+                }
+                .buttonStyle(.primary.size(.large))
+
+                Button("Fail") {
+                    message = .error("Error saving, please try again.")
+                }
+                .buttonStyle(.destructive)
+
+                Button("Copy") {
+                    message = .info("Invite Code copied.")
+                }
+                .buttonStyle(.tertiary.size(.small))
+            }
         }
-        .buttonStyle(.primary.size(.large))
         .statusMessage($message)
-
-        Button("Fail") {
-            message = .error("Error saving, please try again.")
-        }
-        .buttonStyle(.destructive)
-
-        Button("Copy") {
-            message = .info("Invite Code copied.")
-        }
-        .buttonStyle(.tertiary.size(.small))
     }
-    .padding()
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(Theme.Colors.purple)
+    .providesScreenTopInset()
     .onAppear { FontRegistration.registerBundledFonts() }
 }

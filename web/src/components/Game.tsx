@@ -142,7 +142,6 @@ export default function Game({game}: Props) {
               <button
                 type='button'
                 onClick={handleCopy}
-                style={{anchorName: '--copy-button-anchor'}}
                 className='text-dh-purple ring-dh-gold absolute inset-e-0.5 top-0.5 bottom-0.5 mbe-4 cursor-pointer rounded-xs bg-linear-to-r from-teal-300 via-teal-400 to-teal-500 px-2 text-sm font-bold hover:bg-linear-to-br hover:text-teal-900 focus:ring-3 focus:outline-none active:text-teal-900'
               >
                 Copy
@@ -167,7 +166,6 @@ export default function Game({game}: Props) {
                   buttonLabel={
                     deleteStatus === 'deleting' ? 'Deleting...' : 'Delete'
                   }
-                  buttonStyle={{anchorName: '--delete-button-anchor'}}
                   message={`Are you sure you want to delete ${game.name}? This cannot be undone.`}
                   onConfirm={handleDelete}
                   buttonSize='full'
@@ -175,7 +173,6 @@ export default function Game({game}: Props) {
               )}
             </div>
             <Button
-              style={{anchorName: '--save-button-anchor'}}
               type='submit'
               label={saveStatus === 'saving' ? 'Saving...' : 'Save'}
               variant='primary'
@@ -187,33 +184,28 @@ export default function Game({game}: Props) {
           <Toast
             message='Game saved.'
             show={saveStatus === 'saved'}
-            anchorName='--save-button-anchor'
             tone='success'
           />
           <Toast
             message='Error saving, please try again.'
             show={saveStatus === 'error'}
-            anchorName='--save-button-anchor'
             tone='error'
           />
           <Toast
             message='Error deleting, please try again.'
             show={deleteStatus === 'error'}
-            anchorName='--delete-button-anchor'
             tone='error'
           />
           <Toast
             message='Invite Code copied.'
             show={copyStatus === 'copied'}
             onHide={() => setCopyStatus('idle')}
-            anchorName='--copy-button-anchor'
             tone='info'
           />
           <Toast
             message='Unable to copy, please try again.'
             show={copyStatus === 'error'}
             onHide={() => setCopyStatus('idle')}
-            anchorName='--copy-button-anchor'
             tone='error'
           />
         </div>

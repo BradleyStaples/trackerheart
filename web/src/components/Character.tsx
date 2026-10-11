@@ -177,7 +177,6 @@ export default function Character({character}: Props) {
                   buttonLabel={
                     deleteStatus === 'deleting' ? 'Deleting...' : 'Delete'
                   }
-                  buttonStyle={{anchorName: '--delete-button-anchor'}}
                   buttonSize='full'
                   message={`Are you sure you want to delete ${character.name}? This cannot be undone.`}
                   onConfirm={handleDelete}
@@ -185,7 +184,6 @@ export default function Character({character}: Props) {
               )}
             </div>
             <Button
-              style={{anchorName: '--save-button-anchor'}}
               type='submit'
               label={saveStatus === 'saving' ? 'Saving...' : 'Save'}
               variant='primary'
@@ -198,19 +196,16 @@ export default function Character({character}: Props) {
             message='Character saved.'
             tone='success'
             show={saveStatus === 'saved'}
-            anchorName='--save-button-anchor'
           />
           <Toast
             message='Error saving, please try again.'
             tone='error'
             show={saveStatus === 'error'}
-            anchorName='--save-button-anchor'
           />
           <Toast
             message='Error deleting, please try again.'
             tone='error'
             show={deleteStatus === 'error'}
-            anchorName='--delete-button-anchor'
           />
         </div>
       </form>
