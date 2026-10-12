@@ -14,22 +14,35 @@ struct FormTextField: View {
     private let label: String
     @Binding private var text: String
     private let maxLength: Int
+    private let isRequired: Bool
 
-    /// - Parameter maxLength: longer text is cut to this length as it's typed.
-    init(_ label: String, text: Binding<String>, maxLength: Int = FormTextField.maxNameLength) {
+    @FocusState private var isFocused: Bool
+
+    /// - Parameters:
+    ///   - maxLength: longer text is cut to this length as it's typed.
+    ///   - isRequired: marks the field "(required)".
+    init(
+        _ label: String,
+        text: Binding<String>,
+        maxLength: Int = FormTextField.maxNameLength,
+        isRequired: Bool = false
+    ) {
         self.label = label
         self._text = text
         self.maxLength = maxLength
+        self.isRequired = isRequired
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("\(label):")
-                .font(Theme.Fonts.fieldLabel)
-                .accessibilityHidden(true)
+            FormFieldLabel(label, isRequired: isRequired)
             // No placeholder: the visible label above already names the field.
-            TextField("", text: limitedText)
-                .accessibilityLabel(label)
+            // Vertical, so long names wrap at large text sizes rather than
+            // being cut off.
+            TextField("", text: limitedText, axis: .vertical)
+                .focused($isFocused)
+                .submitLabel(.done)
+                .accessibilityLabel(FormFieldLabel.accessibilityLabel(label, isRequired: isRequired))
                 .textInputAutocapitalization(.words)
                 .formFieldStyle()
         }
@@ -39,18 +52,60 @@ struct FormTextField: View {
         Binding(
             get: { text },
             set: { newValue in
-                text = newValue.count > maxLength ? String(newValue.prefix(maxLength)) : newValue
+                // A vertical field takes Return as a newline. Names are one
+                // line, so Return ends editing instead, and pasted line breaks
+                // are dropped.
+                var value = newValue
+                if value.contains(where: \.isNewline) {
+                    value.removeAll(where: \.isNewline)
+                    isFocused = false
+                }
+                text = value.count > maxLength ? String(value.prefix(maxLength)) : value
             }
         )
     }
 }
 
+/// The bold "Name:" label above a form field, followed by "(required)" for
+/// required fields. Ported from web/src/components/RequiredTag.tsx.
+///
+/// VoiceOver skips it, so label the field itself with
+/// `FormFieldLabel.accessibilityLabel(_:isRequired:)`. iOS has no required
+/// trait for text fields, so that label says "required" in place of the web's
+/// `required` attribute.
+struct FormFieldLabel: View {
+    private let label: String
+    private let isRequired: Bool
+
+    init(_ label: String, isRequired: Bool = false) {
+        self.label = label
+        self.isRequired = isRequired
+    }
+
+    var body: some View {
+        Group {
+            if isRequired {
+                Text("\(label): \(Text("(required)").font(Theme.Fonts.requiredTag))")
+            } else {
+                Text("\(label):")
+            }
+        }
+        .font(Theme.Fonts.fieldLabel)
+        .accessibilityHidden(true)
+    }
+
+    /// The field's VoiceOver label, such as "Game name, required".
+    static func accessibilityLabel(_ label: String, isRequired: Bool) -> String {
+        isRequired ? "\(label), required" : label
+    }
+}
+
 extension View {
-    /// The web app's input style: white, with a teal border and blue text.
+    /// The web app's input style: white, with a teal border and dark blue text.
     func formFieldStyle() -> some View {
         font(Theme.Fonts.bodyText)
-            .foregroundStyle(Theme.Colors.blue)
-            .tint(Theme.Colors.blue)
+            .foregroundStyle(Theme.Colors.blueDark)
+            .tint(Theme.Colors.blueDark)
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -67,8 +122,8 @@ extension View {
     @Previewable @State var gameMasterName = ""
 
     VStack(spacing: 12) {
-        FormTextField("Game name", text: $name)
-        FormTextField("GM name", text: $gameMasterName)
+        FormTextField("Game name", text: $name, isRequired: true)
+        FormTextField("GM name", text: $gameMasterName, isRequired: true)
     }
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)

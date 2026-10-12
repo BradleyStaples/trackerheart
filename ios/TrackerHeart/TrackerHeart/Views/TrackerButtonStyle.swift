@@ -7,7 +7,8 @@ import SwiftUI
 
 /// The app's button styles, ported from web/src/components/Button.tsx: a
 /// left-to-right gradient with a thin border that, while pressed, turns
-/// diagonal with a darker border, text and a gold ring.
+/// diagonal with a darker border and a gold ring. The text colors meet 4.5:1
+/// contrast across the whole gradient.
 ///
 /// Use the shorthands, optionally with a size:
 /// `.buttonStyle(.primary)`, `.buttonStyle(.secondary.size(.full))`.
@@ -148,7 +149,7 @@ private extension TrackerButtonStyle.Variant {
         case .primary:
             ButtonColors(
                 gradient: [.yellow300, .yellow400, .yellow500],
-                text: Theme.Colors.purple,
+                text: .violet900,
                 pressedText: .violet900,
                 border: .purple800,
                 pressedBorder: .purple900
@@ -156,7 +157,7 @@ private extension TrackerButtonStyle.Variant {
         case .secondary:
             ButtonColors(
                 gradient: [.teal300, .teal400, .teal500],
-                text: Theme.Colors.purple,
+                text: .teal900,
                 pressedText: .teal900,
                 border: .purple800,
                 pressedBorder: .purple900
@@ -172,7 +173,7 @@ private extension TrackerButtonStyle.Variant {
         case .destructive:
             ButtonColors(
                 gradient: [.red500, .red600, .red700],
-                text: Theme.Colors.gray,
+                text: .white,
                 pressedText: .white,
                 border: .red800,
                 pressedBorder: .red900

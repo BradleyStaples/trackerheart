@@ -23,6 +23,7 @@ struct GameView: View {
     private static let actionSpacing: CGFloat = 12
 
     @Environment(Router.self) private var router
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// - Parameters:
     ///   - gameId: the Game to show, or `nil` for New Game.
@@ -35,8 +36,14 @@ struct GameView: View {
         ))
     }
 
+    /// Names the screen under the app title: the saved Game's name, "New
+    /// Game", or "Game" while there's no Game to name.
+    private var subtitle: String {
+        if let game = model.game { game.name } else if model.isNew { "New Game" } else { "Game" }
+    }
+
     var body: some View {
-        ScreenContainer {
+        ScreenContainer(subtitle: subtitle) {
             switch model.loadState {
             case .loading:
                 LoadStateMessage.loading(isSlow: model.isSlowToLoad)
@@ -89,8 +96,8 @@ struct GameView: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 16) {
-            FormTextField("Game name", text: $model.draft.name)
-            FormTextField("GM name", text: $model.draft.gameMasterName)
+            FormTextField("Game name", text: $model.draft.name, isRequired: true)
+            FormTextField("GM name", text: $model.draft.gameMasterName, isRequired: true)
             if let inviteCode = model.formattedInviteCode {
                 inviteCodeField(inviteCode)
             }
@@ -102,25 +109,48 @@ struct GameView: View {
 
     private func inviteCodeField(_ inviteCode: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Invite Code:")
-                .font(Theme.Fonts.fieldLabel)
-                .accessibilityHidden(true)
-            HStack {
-                Text(inviteCode)
-                    .textSelection(.enabled)
-                    .accessibilityLabel("Invite Code")
-                    .accessibilityValue(inviteCode)
-                Spacer()
-                Button("Copy") { model.copyInviteCode() }
-                    .buttonStyle(.secondary.size(.small))
-                    .accessibilityLabel("Copy Invite Code")
+            FormFieldLabel("Invite Code")
+            // Copy moves under the code when both don't fit on one line, so
+            // the code itself never wraps.
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    inviteCodeText(inviteCode)
+                    Spacer()
+                    copyButton
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    inviteCodeText(inviteCode)
+                        .minimumScaleFactor(0.5)
+                    copyButton
+                }
             }
             .formFieldStyle()
         }
     }
 
+    private func inviteCodeText(_ inviteCode: String) -> some View {
+        Text(inviteCode)
+            .lineLimit(1)
+            .textSelection(.enabled)
+            .accessibilityLabel("Invite Code")
+            .accessibilityValue(inviteCode)
+    }
+
+    private var copyButton: some View {
+        Button("Copy") { model.copyInviteCode() }
+            .buttonStyle(.secondary.size(.small))
+            .accessibilityLabel("Copy Invite Code")
+    }
+
     private var actionButtons: some View {
-        HStack(alignment: .top, spacing: Self.actionSpacing) {
+        // At accessibility text sizes, side-by-side buttons are too narrow
+        // for "Deleting..." or "Saving...", so they stack.
+        let isStacked = dynamicTypeSize.isAccessibilitySize
+        let layout = isStacked
+            ? AnyLayout(VStackLayout(spacing: Self.actionSpacing))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Self.actionSpacing))
+
+        return layout {
             if let game = model.game {
                 ConfirmButton(
                     model.isDeleting ? "Deleting..." : "Delete",
@@ -143,7 +173,7 @@ struct GameView: View {
             .disabled(!model.canSave)
             // New Game has no Delete, so Save sits in the middle at the
             // width it has beside Delete.
-            .frame(width: model.isNew ? max(0, (actionRowWidth - Self.actionSpacing) / 2) : nil)
+            .frame(width: model.isNew && !isStacked ? max(0, (actionRowWidth - Self.actionSpacing) / 2) : nil)
         }
         .frame(maxWidth: .infinity)
         .onGeometryChange(for: CGFloat.self) { geometry in
@@ -170,7 +200,8 @@ struct GameView: View {
 
             Text("Characters in game: \(model.characters.count)")
                 .font(Theme.Fonts.sectionHeading)
-                .foregroundStyle(Theme.Colors.gold)
+                .foregroundStyle(Theme.Colors.goldLight)
+                .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .accessibilityAddTraits(.isHeader)
 
@@ -190,6 +221,8 @@ struct GameView: View {
         let characterId = character.id ?? ""
         let isRemoving = model.removingCharacterIds.contains(characterId)
 
+        let removeLabel = isRemoving ? "Removing..." : "Remove from Game"
+
         return VStack(spacing: 12) {
             Group {
                 if character.playerName.isEmpty {
@@ -199,7 +232,7 @@ struct GameView: View {
                     Text("\(Text(character.name).font(Theme.Fonts.fieldLabel)) (\(character.playerName))")
                 }
             }
-            .foregroundStyle(Theme.Colors.gold)
+            .foregroundStyle(Theme.Colors.goldLight)
             .multilineTextAlignment(.center)
             .accessibilityAddTraits(.isHeader)
 
@@ -211,14 +244,18 @@ struct GameView: View {
             }
 
             ConfirmButton(
-                isRemoving ? "Removing..." : "Remove from Game",
+                removeLabel,
                 message: "Remove \(character.name) from \(game.name)?",
                 style: .tertiary.size(.small)
             ) {
                 Task { await model.remove(character) }
             }
             .disabled(isRemoving)
-            .accessibilityLabel("Remove \(character.name) from Game")
+            // Each Character has one of these buttons, so VoiceOver adds the
+            // name. It goes after the visible text, so Voice Control still
+            // matches "Remove from Game".
+            .accessibilityLabel("\(removeLabel), \(character.name)")
+            .accessibilityInputLabels([removeLabel, "\(removeLabel) \(character.name)"])
         }
         .frame(maxWidth: .infinity)
     }
@@ -238,7 +275,7 @@ struct GameView: View {
         GameView(gameId: nil)
     }
     .environment(Router())
-    .tint(Theme.Colors.teal)
+    .tint(Theme.Colors.tealLight)
     .providesScreenTopInset()
     .onAppear { FontRegistration.registerBundledFonts() }
 }

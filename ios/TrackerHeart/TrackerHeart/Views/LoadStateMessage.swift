@@ -41,7 +41,7 @@ struct LoadStateMessage: View {
             Text(text)
             if let detail {
                 Text(detail)
-                    .foregroundStyle(Theme.Colors.teal)
+                    .foregroundStyle(Theme.Colors.tealLight)
             }
             if showsHomeButton {
                 Button("Home") { router.goHome() }

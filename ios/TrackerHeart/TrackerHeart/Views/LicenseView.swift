@@ -11,6 +11,7 @@ import SwiftUI
 struct LicenseView: View {
     /// The logo's width in the web app, widened as the text size grows.
     @ScaledMetric(relativeTo: .body) private var logoWidth: CGFloat = 50
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         ScreenContainer(subtitle: "License & Credits", showsLicenseLink: false) {
@@ -19,10 +20,16 @@ struct LicenseView: View {
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: .infinity)
-                    .accessibilityLabel("Daggerheart Compatible banner")
+                    .accessibilityLabel("Daggerheart Compatible")
                     .padding(.bottom, 16)
 
-                HStack(alignment: .center, spacing: 16) {
+                // At accessibility text sizes the logo goes above the text,
+                // which would otherwise be squeezed into a column too narrow
+                // for whole words.
+                let creditLayout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+                    : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+                creditLayout {
                     Image(.daggerheartLogo)
                         .resizable()
                         .scaledToFit()
@@ -33,7 +40,7 @@ struct LicenseView: View {
                         Text(Self.sourceCredit)
                         Text(Self.moreInformation)
                     }
-                    .foregroundStyle(Theme.Colors.teal)
+                    .foregroundStyle(Theme.Colors.tealLight)
                 }
 
                 Rectangle()
@@ -50,7 +57,7 @@ struct LicenseView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // Links open in Safari through the default `openURL` action.
-            .tint(Theme.Colors.teal)
+            .tint(Theme.Colors.tealLight)
         }
     }
 

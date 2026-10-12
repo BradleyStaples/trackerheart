@@ -21,7 +21,7 @@ struct ContentView: View {
                 }
         }
         // The Back button, in the brand's link color.
-        .tint(Theme.Colors.teal)
+        .tint(Theme.Colors.tealLight)
         .environment(router)
         .providesScreenTopInset()
     }

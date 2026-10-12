@@ -164,6 +164,13 @@ struct ResourceIconsRow<Accessory: View>: View {
         }
         .buttonStyle(IconButtonStyle())
         .disabled(isDisabled)
+        // The icons stop growing so seven fit across the screen, so at
+        // accessibility text sizes a long press shows what each one sets.
+        // Text only: the white icons would vanish on the viewer's light
+        // background.
+        .accessibilityShowsLargeContentViewer {
+            Text(resource.count(number))
+        }
         .accessibilityLabel("\(number)")
         .accessibilityAddTraits(number == value ? .isSelected : [])
 

@@ -88,7 +88,7 @@ private struct HomeSection: View {
         VStack(alignment: .leading, spacing: 16) {
             Text(heading)
                 .font(Theme.Fonts.sectionHeading)
-                .foregroundStyle(Theme.Colors.gold)
+                .foregroundStyle(Theme.Colors.goldLight)
                 .accessibilityAddTraits(.isHeader)
 
             if let items {

@@ -319,7 +319,12 @@ nonisolated final class FirebaseRepository: Sendable {
             let mappingQuery = self.db.collection("GameCharacters")
                 .whereField("characterId", isEqualTo: characterId)
                 .whereField("playerUid", isEqualTo: uid)
-            group.add(mappingQuery.addSnapshotListener { snapshot, error in
+            // With metadata changes, so the server confirming an empty cached
+            // result arrives as its own snapshot; without them, Firestore
+            // sends nothing when the server agrees with the cache, and a
+            // Character that isn't in a Game would never be reported. The
+            // check against `currentGameId` drops the repeats.
+            group.add(mappingQuery.addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
                 if let error {
                     group.finish(throwing: error)
                     return

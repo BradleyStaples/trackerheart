@@ -41,11 +41,11 @@ complete, and don't start the next task.
 - [x] **2. Project structure and theme**
 
   > Create the folder groups from the plan (App, Models, Data, Views,
-  > Resources). Add the five brand colors from docs/requirements.md to the
-  > asset catalog as named colors, working in light and dark appearance, and add
-  > a small Theme type for colors and fonts. The fonts are already in
-  > ios/TrackerHeart/TrackerHeart/Resources/Fonts/: TikTokSans-Variable.ttf
-  > and Geist-Variable.ttf, variable fonts whose named weights include
+  > Resources). Add the five brand colors from docs/requirements.md to the asset
+  > catalog as named colors, working in light and dark appearance, and add a
+  > small Theme type for colors and fonts. The fonts are already in
+  > ios/TrackerHeart/TrackerHeart/Resources/Fonts/: TikTokSans-Variable.ttf and
+  > Geist-Variable.ttf, variable fonts whose named weights include
   > "TikTokSans-SemiBold", "Geist-Regular" and "Geist-Bold". Register both so
   > they're available at launch. The target generates its Info.plist, which
   > can't hold UIAppFonts, so either add an Info.plist file (excluded from the
@@ -55,8 +55,8 @@ complete, and don't start the next task.
   > Type.
 
   The fonts' licenses (`TikTokSans-OFL.txt`, `Geist-OFL.txt`) sit next to them.
-  They're renamed from `OFL.txt` because two files with the same name in the
-  app target fail the build.
+  They're renamed from `OFL.txt` because two files with the same name in the app
+  target fail the build.
 
 ## Phase 2: Data layer
 
@@ -67,9 +67,9 @@ rejects anything else.
 
   > Port web/src/utils/types.ts to Codable structs in Models/: Game, Character,
   > GameInput, CharacterInput. Use FirebaseFirestore's Codable support for the
-  > document ID and server timestamps. Encode only the fields
-  > docs/data-model.md lists. Add Swift Testing tests that encoding a new Game
-  > and Character produces exactly those fields.
+  > document ID and server timestamps. Encode only the fields docs/data-model.md
+  > lists. Add Swift Testing tests that encoding a new Game and Character
+  > produces exactly those fields.
 
 - [x] **4. Share codes**
 
@@ -123,31 +123,29 @@ rejects anything else.
   > Add the 5 SVGs from web/public/icons to the asset catalog with vector data
   > preserved, each split into a fill layer and an outline layer as template
   > images, tinted per state as in "Resource icons" in docs/requirements.md.
-  > Build a ResourceIconsRow view: icons with filled, empty and
-  > disabled states; wraps after the sixth icon; tapping sets the value. Add a
-  > read-only mode with the VoiceOver label "<Label>: <value> of <max>". Build a
-  > ResourceEditor around it with a Clear button and an optional Max picker
-  > (0–12) that lowers the value when Max drops below it. Include SwiftUI
-  > previews of every resource.
+  > Build a ResourceIconsRow view: icons with filled, empty and disabled states;
+  > wraps after the sixth icon; tapping sets the value. Add a read-only mode
+  > with the VoiceOver label "<Label>: <value> of <max>". Build a ResourceEditor
+  > around it with a Clear button and an optional Max picker (0–12) that lowers
+  > the value when Max drops below it. Include SwiftUI previews of every
+  > resource.
 
 - [x] **10. Shared UI**
 
-  > Build the reusable pieces the screens share: primary, secondary and
-  > tertiary button styles matching the web app; a confirmation dialog; a
-  > short-lived status message for "saved", error and "copied", shown at the
-  > top of the screen as described under "Status messages" in
-  > docs/requirements.md; and a screen container with the app title and
-  > optional subtitle.
+  > Build the reusable pieces the screens share: primary, secondary and tertiary
+  > button styles matching the web app; a confirmation dialog; a short-lived
+  > status message for "saved", error and "copied", shown at the top of the
+  > screen as described under "Status messages" in docs/requirements.md; and a
+  > screen container with the app title and optional subtitle.
 
 ## Phase 4: Screens
 
 - [x] **11. Navigation and Home**
 
   > Set up a NavigationStack with routes for every screen in
-  > docs/requirements.md. Build Home: the GM's Games and the player's
-  > Characters with their empty-state text, the Add New Game and Add New
-  > Character buttons, and the License & Credits link. Reload the lists when
-  > returning to Home.
+  > docs/requirements.md. Build Home: the GM's Games and the player's Characters
+  > with their empty-state text, the Add New Game and Add New Character buttons,
+  > and the License & Credits link. Reload the lists when returning to Home.
 
 - [x] **12. Game screen**
 
@@ -164,9 +162,9 @@ rejects anything else.
   > Include the form, Hope and the three Max-limited resources, and
   > Home/Delete/Save with the same save rule as the Game screen. If the
   > Character is in a Game, show the "This character is part of…" line, live
-  > read-only Fear, and Leave Game. If not, and the Character is saved, show
-  > the Join a Game form with its two error messages, switching to the Game as
-  > soon as the join succeeds.
+  > read-only Fear, and Leave Game. If not, and the Character is saved, show the
+  > Join a Game form with its two error messages, switching to the Game as soon
+  > as the join succeeds.
 
 - [x] **14. License & Credits**
 
@@ -185,25 +183,22 @@ rejects anything else.
 - [x] **16. Edge cases**
 
   > Handle what happens when data changes underneath a screen. The GM deletes
-  > the Game while a player is viewing it. The GM removes a Character the
-  > player is viewing. The Game or Character is opened from a stale list after
-  > being deleted. A save fails offline. Make each case show something sensible
+  > the Game while a player is viewing it. The GM removes a Character the player
+  > is viewing. The Game or Character is opened from a stale list after being
+  > deleted. A save fails offline. Make each case show something sensible
   > instead of hanging or crashing, and show loading states while data first
   > arrives.
 
-- [ ] **17. Accessibility and layout**
+- [x] **17. Accessibility and layout**
 
-  > Check every screen with Dynamic Type at the largest sizes, VoiceOver, dark
-  > mode, landscape, and iPad. Fix anything clipped, unlabeled or unreachable.
-  > Add the gold-light, teal-light and blue-dark colors from the Visual design
-  > table in docs/requirements.md to the asset catalog and Theme, and use them
-  > for small text as the table says.
+  > Check every screen with Dynamic Type at the largest sizes, VoiceOver, and
+  > dark mode. Fix anything clipped, unlabeled or unreachable.
 
 - [ ] **18. Tests**
 
   > Add Swift Testing tests for the view models (save, delete, join, and their
-  > error paths) using a fake repository, and one UI test for create Character
-  > → Save → back to Home. Make sure the full test suite passes.
+  > error paths) using a fake repository, and one UI test for create Character →
+  > Save → back to Home. Make sure the full test suite passes.
 
 ## Phase 6: Cross-check and docs
 

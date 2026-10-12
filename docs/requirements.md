@@ -269,9 +269,8 @@ teal (3.79:1) only pass as large text, so smaller gold or teal text uses its
 `-light` token. Blue (3.72:1 on white) fails for input text, so inputs use
 blue-dark (6.83:1).
 
-The web app follows this table. The iOS app still uses gold, teal and blue for
-small text and adopts the `-light` and `-dark` tokens in task 17 of
-`docs/ios-tasks.md`. The Android app should use them from the start.
+The web and iOS apps follow this table. The Android app should use it from the
+start.
 
 Fonts: **TikTok Sans** for headings and **Geist** for body text, both from
 Google Fonts.

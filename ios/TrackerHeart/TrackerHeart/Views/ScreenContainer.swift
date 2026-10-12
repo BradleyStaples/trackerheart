@@ -52,7 +52,7 @@ struct ScreenContainer<Content: View>: View {
                         Spacer(minLength: 32)
                         NavigationLink("License & Credits", value: Route.license)
                             .font(Theme.Fonts.fieldLabel)
-                            .foregroundStyle(Theme.Colors.teal)
+                            .foregroundStyle(Theme.Colors.tealLight)
                     }
                 }
                 .padding(.top, 32 + (screenTopInset ?? 0))
@@ -60,6 +60,16 @@ struct ScreenContainer<Content: View>: View {
                 .frame(minHeight: geometry.size.height, alignment: .top)
             }
             .scrollDismissesKeyboard(.interactively)
+        }
+        // Content scrolled up would otherwise show through behind the status
+        // bar's clock and icons. Inside `ignoresSafeArea`, so it starts at the
+        // top of the screen.
+        .overlay(alignment: .top) {
+            if let screenTopInset {
+                Theme.Colors.purple
+                    .frame(height: screenTopInset)
+                    .accessibilityHidden(true)
+            }
         }
         // Lay out from the top of the screen, ignoring the status and
         // navigation bars, then pad back down by the status bar alone.
@@ -74,6 +84,11 @@ struct ScreenContainer<Content: View>: View {
             Text("Trackerheart")
                 .font(Theme.Fonts.appTitle)
                 .foregroundStyle(Theme.Colors.gold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                // Clear of the Back button on either side, so the title stays
+                // centered.
+                .padding(.horizontal, 48)
                 .accessibilityAddTraits(.isHeader)
             if let subtitle {
                 Text(subtitle)
@@ -83,6 +98,11 @@ struct ScreenContainer<Content: View>: View {
             }
         }
         .multilineTextAlignment(.center)
+        // Gold and teal only pass contrast as large text, so the header never
+        // shrinks below the default size. It's large already, so it stops
+        // growing at the first accessibility size rather than filling the
+        // screen.
+        .dynamicTypeSize(.large ... .accessibility1)
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
         .frame(maxWidth: .infinity)
@@ -130,7 +150,7 @@ private struct ScreenTopInsetReader: ViewModifier {
             VStack(alignment: .leading, spacing: 12) {
                 Text("As GM, Your Games:")
                     .font(Theme.Fonts.sectionHeading)
-                    .foregroundStyle(Theme.Colors.gold)
+                    .foregroundStyle(Theme.Colors.goldLight)
                 Text("You do not have any Games.")
                 Button("Add New Game") {}
                     .buttonStyle(.tertiary.size(.small))
@@ -187,7 +207,7 @@ private struct ScreenTopInsetReader: ViewModifier {
             }
         }
     }
-    .tint(Theme.Colors.teal)
+    .tint(Theme.Colors.tealLight)
     .providesScreenTopInset()
     .onAppear { FontRegistration.registerBundledFonts() }
 }

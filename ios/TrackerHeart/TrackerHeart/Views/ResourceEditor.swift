@@ -49,17 +49,20 @@ struct ResourceEditor: View {
         )
 
         return HStack(spacing: 8) {
+            // The picker's own label names the resource, since every Max
+            // picker shares this visible text.
             Text("Max")
                 .font(Theme.Fonts.bodyText)
                 .foregroundStyle(Theme.Colors.gray)
-            Picker("\(resource.label) Max", selection: clampingMax) {
+                .accessibilityHidden(true)
+            Picker("Max \(resource.label)", selection: clampingMax) {
                 ForEach(0...resource.slots, id: \.self) { number in
                     Text("\(number)").tag(number)
                 }
             }
             .pickerStyle(.menu)
             .labelsHidden()
-            .tint(Theme.Colors.blue)
+            .tint(Theme.Colors.blueDark)
             .background(.white, in: .rect(cornerRadius: 6))
         }
     }

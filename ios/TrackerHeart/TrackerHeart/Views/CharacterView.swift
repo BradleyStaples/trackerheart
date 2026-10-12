@@ -24,6 +24,7 @@ struct CharacterView: View {
     private static let actionSpacing: CGFloat = 12
 
     @Environment(Router.self) private var router
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// - Parameters:
     ///   - characterId: the Character to show, or `nil` for New Character.
@@ -36,8 +37,20 @@ struct CharacterView: View {
         ))
     }
 
+    /// Names the screen under the app title: the saved Character's name, "New
+    /// Character", or "Character" while there's no Character to name.
+    private var subtitle: String {
+        if let character = model.character {
+            character.name
+        } else if model.isNew {
+            "New Character"
+        } else {
+            "Character"
+        }
+    }
+
     var body: some View {
-        ScreenContainer {
+        ScreenContainer(subtitle: subtitle) {
             switch model.loadState {
             case .loading:
                 LoadStateMessage.loading(isSlow: model.isSlowToLoad)
@@ -90,8 +103,8 @@ struct CharacterView: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 16) {
-            FormTextField("Character name", text: $model.draft.name)
-            FormTextField("Player name", text: $model.draft.playerName)
+            FormTextField("Character name", text: $model.draft.name, isRequired: true)
+            FormTextField("Player name", text: $model.draft.playerName, isRequired: true)
             ResourceEditor(.hope, value: $model.draft.hope)
             ResourceEditor(.hitPoints, value: $model.draft.hitPoints, max: $model.draft.maxHitPoints)
             ResourceEditor(.stress, value: $model.draft.stress, max: $model.draft.maxStress)
@@ -102,7 +115,14 @@ struct CharacterView: View {
     }
 
     private var actionButtons: some View {
-        HStack(alignment: .top, spacing: Self.actionSpacing) {
+        // At accessibility text sizes, side-by-side buttons are too narrow
+        // for "Deleting..." or "Saving...", so they stack.
+        let isStacked = dynamicTypeSize.isAccessibilitySize
+        let layout = isStacked
+            ? AnyLayout(VStackLayout(spacing: Self.actionSpacing))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Self.actionSpacing))
+
+        return layout {
             if let character = model.character {
                 ConfirmButton(
                     model.isDeleting ? "Deleting..." : "Delete",
@@ -125,7 +145,7 @@ struct CharacterView: View {
             .disabled(!model.canSave)
             // New Character has no Delete, so Save sits in the middle at the
             // width it has beside Delete.
-            .frame(width: model.isNew ? max(0, (actionRowWidth - Self.actionSpacing) / 2) : nil)
+            .frame(width: model.isNew && !isStacked ? max(0, (actionRowWidth - Self.actionSpacing) / 2) : nil)
         }
         .frame(maxWidth: .infinity)
         .onGeometryChange(for: CGFloat.self) { geometry in
@@ -169,7 +189,7 @@ struct CharacterView: View {
         VStack(spacing: 16) {
             partOfGameText(game)
                 .font(Theme.Fonts.sectionHeading)
-                .foregroundStyle(Theme.Colors.teal)
+                .foregroundStyle(Theme.Colors.tealLight)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
 
@@ -190,7 +210,7 @@ struct CharacterView: View {
     /// "This character is part of <game> by <GM name>", with the Game's name
     /// in gold. Leaves out "by" when the GM didn't give a name.
     private func partOfGameText(_ game: Game) -> Text {
-        let gameName = Text(game.name).foregroundStyle(Theme.Colors.gold)
+        let gameName = Text(game.name).foregroundStyle(Theme.Colors.goldLight)
         if game.gameMasterName.isEmpty {
             return Text("This character is part of \(gameName)")
         }
@@ -200,21 +220,22 @@ struct CharacterView: View {
     private var joinGameForm: some View {
         VStack(alignment: .leading, spacing: 16) {
             if let lostGame = model.lostGame {
-                Text("This character is no longer part of \(Text(lostGame.name).foregroundStyle(Theme.Colors.gold)).")
+                Text("This character is no longer part of \(Text(lostGame.name).foregroundStyle(Theme.Colors.goldLight)).")
                     .frame(maxWidth: .infinity)
                     .multilineTextAlignment(.center)
             }
 
             Text("Join a Game")
                 .font(Theme.Fonts.sectionHeading)
-                .foregroundStyle(Theme.Colors.gold)
+                .foregroundStyle(Theme.Colors.goldLight)
                 .accessibilityAddTraits(.isHeader)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("Invite Code:")
-                    .font(Theme.Fonts.fieldLabel)
-                    .accessibilityHidden(true)
-                TextField("Invite Code", text: $model.inviteCode)
+                FormFieldLabel("Invite Code", isRequired: true)
+                // No placeholder: the visible label above already names the
+                // field, and placeholder gray is too faint on white.
+                TextField("", text: $model.inviteCode)
+                    .accessibilityLabel(FormFieldLabel.accessibilityLabel("Invite Code", isRequired: true))
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .submitLabel(.join)
@@ -249,7 +270,7 @@ struct CharacterView: View {
         CharacterView(characterId: nil)
     }
     .environment(Router())
-    .tint(Theme.Colors.teal)
+    .tint(Theme.Colors.tealLight)
     .providesScreenTopInset()
     .onAppear { FontRegistration.registerBundledFonts() }
 }

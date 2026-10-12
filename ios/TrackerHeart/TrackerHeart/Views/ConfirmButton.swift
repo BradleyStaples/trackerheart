@@ -52,9 +52,18 @@ extension View {
         cancelLabel: String = "Cancel",
         onConfirm: @escaping () -> Void
     ) -> some View {
-        alert(message, isPresented: isPresented) {
-            Button(confirmLabel, role: .destructive, action: onConfirm)
-            Button(cancelLabel, role: .cancel) {}
+        // The alert's buttons take the tint where it's attached. The app's
+        // teal-light tint, there for the Back button, is unreadable on the
+        // alert's light background, so the alert hangs off a background view
+        // with the system blue instead. (`Color.accentColor` would pick up
+        // the teal-light tint.)
+        background {
+            Color.clear
+                .alert(message, isPresented: isPresented) {
+                    Button(confirmLabel, role: .destructive, action: onConfirm)
+                    Button(cancelLabel, role: .cancel) {}
+                }
+                .tint(.blue)
         }
     }
 }
