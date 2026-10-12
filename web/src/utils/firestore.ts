@@ -1,4 +1,4 @@
-import {initializeApp, getApp, getApps} from 'firebase/app';
+import {initializeApp, getApp, getApps, FirebaseError} from 'firebase/app';
 import {getAuth, signInAnonymously} from 'firebase/auth';
 import {
   getFirestore,
@@ -15,7 +15,6 @@ import {
   onSnapshot,
   serverTimestamp,
   Timestamp,
-  FirestoreError,
   type DocumentData,
   type Unsubscribe,
 } from 'firebase/firestore';
@@ -74,8 +73,11 @@ function mapDocumentData<T>(id: string, data: DocumentData): T {
   return result as T;
 }
 
+// Checks FirebaseError rather than FirestoreError: FirebaseError's
+// constructor resets the prototype, so instanceof FirestoreError is always
+// false.
 function isPermissionDenied(error: unknown) {
-  return error instanceof FirestoreError && error.code === 'permission-denied';
+  return error instanceof FirebaseError && error.code === 'permission-denied';
 }
 
 // Share codes are shown to players with spaces between the characters, so

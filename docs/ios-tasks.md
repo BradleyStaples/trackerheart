@@ -203,7 +203,7 @@ rejects anything else.
 
 ## Phase 6: Cross-check and docs
 
-- [ ] **19. Test with the web app**
+- [x] **19. Test with the web app**
 
   > Help me run the end-to-end check from docs/monorepo-plan.md: create a Game
   > on the web, join it from iOS with the Invite Code, change Fear on the web
