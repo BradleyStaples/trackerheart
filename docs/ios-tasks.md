@@ -151,16 +151,16 @@ rejects anything else.
 
   > Build the New Game / Game screen from docs/requirements.md, with an
   > @Observable view model. Include the form, the Invite Code with spaces and a
-  > Copy button, the Fear editor (a new Game starts at 0), and Home/Delete/Save
-  > with the exact messages. Saving a new Game opens its screen showing "Game
+  > Copy button, the Fear editor (a new Game starts at 0), and Delete/Save with
+  > the exact messages. Saving a new Game opens its screen showing "Game
   > saved." Edits apply only on Save. Below the form, list Characters in the
   > Game, updating live, each with Remove from Game.
 
 - [x] **13. Character screen**
 
   > Build the New Character / Character screen from docs/requirements.md.
-  > Include the form, Hope and the three Max-limited resources, and
-  > Home/Delete/Save with the same save rule as the Game screen. If the
+  > Include the form, Hope and the three Max-limited resources, and Delete/Save
+  > with the same save rule as the Game screen. If the
   > Character is in a Game, show the "This character is part of…" line, live
   > read-only Fear, and Leave Game. If not, and the Character is saved, show the
   > Join a Game form with its two error messages, switching to the Game as soon
@@ -205,12 +205,12 @@ rejects anything else.
 
 - [x] **19. Test with the web app**
 
-  > Help me run the end-to-end check from docs/monorepo-plan.md: create a Game
-  > on the web, join it from iOS with the Invite Code, change Fear on the web
-  > and confirm it appears on iOS after saving, then change HP on iOS and
-  > confirm the GM's web page updates.
+  > Help me run an end-to-end check against the web app: create a Game on the
+  > web, join it from iOS with the Invite Code, change Fear on the web and
+  > confirm it appears on iOS after saving, then change HP on iOS and confirm
+  > the GM's web page updates.
 
-- [ ] **20. Update the docs**
+- [x] **20. Update the docs**
 
   > Update docs/monorepo-plan.md: mark step 4 done, and correct the porting map
   > to the file names you actually used. If anything in docs/requirements.md

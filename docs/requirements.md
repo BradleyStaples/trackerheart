@@ -89,14 +89,19 @@ that returns to the previous screen:
 - **"As a Player, Your Characters:"**: the user's Characters, each opening its
   Character screen, or "You do not have any Characters." Then an "Add New
   Character" button.
-- There is no separate loading state: each list shows its empty message until
-  its documents arrive.
+- **Loading:**
+  - **Web:** there is no separate loading state. Each list shows its empty
+    message until its documents arrive.
+  - **iOS and Android:** each list shows "Loading..." until its first fetch
+    finishes, then its items or its empty message. A failed fetch shows the
+    empty message, as on the web.
 
 ### New Game and Game
 
 One form serves both creating and editing a Game.
 
-- Fields: **Game name** and **GM name**, both required.
+- Fields: **Game name** and **GM name**, both required and at most 100
+  characters (see Name fields).
 - **Invite Code** (existing Games only): read-only, shown with spaces between
   the characters (`A B C 1 2 3`), with a **Copy** button that copies the code
   without spaces. Confirm with "Invite Code copied." or report "Unable to copy,
@@ -132,7 +137,8 @@ One form serves both creating and editing a Game.
 
 One form serves both creating and editing a Character.
 
-- Fields: **Character name** and **Player name**, both required.
+- Fields: **Character name** and **Player name**, both required and at most
+  100 characters (see Name fields).
 - **Hope**: tappable heart icons, 0 to 6.
 - **Hit Points** (cross icon), **Stress** (star icon) and **Armor Slots**
   (shield icon): each has a **Max** picker (0 to 12) and tappable icons from 0
@@ -170,6 +176,17 @@ One form serves both creating and editing a Character.
   https://www.daggerheart.com".
 - The MIT License for the rest of the software, as in
   `web/src/pages/license.tsx` and the repo's `LICENSE` file.
+
+## Name fields
+
+The four name fields (Game name, GM name, Character name, Player name) accept
+at most 100 characters, because `firebase/firestore.rules` rejects longer
+names (see `docs/data-model.md`). Each field stops accepting text at the
+limit, including pasted text, so a save never fails on length.
+
+- **Web:** `maxLength` on the input, from `MAX_NAME_LENGTH` in
+  `web/src/utils/utils.ts`.
+- **iOS and Android:** cut the text to 100 characters as it's entered.
 
 ## Status messages
 

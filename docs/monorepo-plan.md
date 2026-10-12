@@ -93,14 +93,21 @@ can't compute colors, so color contrast isn't covered; check it by hand against
    - `ui/`: one Compose screen per page, Navigation Compose, a ViewModel per
      screen
 
-### 4. iOS app (`ios/`) — in progress
+### 4. iOS app (`ios/`) — done
 
-Project setup (items 1–3 below) is done: the Xcode project is in
-`ios/TrackerHeart/` (bundle ID `com.trackerheart.TrackerHeart`, deployment
-target iOS 17.6), with `GoogleService-Info.plist`, the `FirebaseAuth` and
-`FirebaseFirestore` packages, and `FirebaseApp.configure()` at launch. The
-remaining work (item 4) is tracked in `docs/ios-tasks.md`, one task per Claude
-conversation in Xcode.
+The Xcode project is in `ios/TrackerHeart/` (bundle ID
+`com.trackerheart.TrackerHeart`, deployment target iOS 17.6), with
+`GoogleService-Info.plist`, the `FirebaseAuth` and `FirebaseFirestore`
+packages, and `FirebaseApp.configure()` at launch. The app was built through
+the tasks in `docs/ios-tasks.md`, one per Claude conversation in Xcode, ending
+with an end-to-end check against the web app. The porting map below lists the
+files it uses.
+
+The unit tests use Swift Testing in `TrackerHeartTests/`, testing the view
+models against `FakeRepository`. The UI tests in `TrackerHeartUITests/` launch
+the app with `-useInMemoryRepository`, so they run on
+`Data/InMemoryRepository.swift` (debug builds only) instead of Firebase. No
+test talks to the real Firebase project. Run them with ⌘U in Xcode.
 
 1. In Xcode, create an **App** project named `TrackerHeart` (SwiftUI interface,
    Swift language) and save it in this repo's `ios/` folder, with "Create Git
@@ -115,7 +122,7 @@ conversation in Xcode.
 4. Build it in the layers below (see "Porting map").
    - `Models/`: `Codable` structs
    - `Data/FirebaseRepository.swift`: async/await, listeners exposed as
-     `AsyncStream`s
+     `AsyncThrowingStream`s
    - `Views/`: one SwiftUI view per page, `NavigationStack`, an `@Observable`
      view model per screen
 
@@ -135,17 +142,40 @@ GitHub Actions workflows filtered by path:
 The web app is the reference implementation. Its behavior, including the
 comments that explain why, is the spec for the native apps.
 
-| Web (`web/src/`)                       | iOS                                    | Android                                 |
-| -------------------------------------- | -------------------------------------- | --------------------------------------- |
-| `utils/types.ts`                       | `Models/Game.swift`, `Character.swift` | `model/Game.kt`, `Character.kt`         |
-| `utils/firestore.ts`                   | `Data/FirebaseRepository.swift`        | `data/FirebaseRepository.kt`            |
-| `utils/utils.ts` (`createShareCode`)   | `Data/ShareCode.swift`                 | `data/ShareCode.kt`                     |
-| `hooks/use*.ts`                        | `@Observable` view models              | ViewModels with `StateFlow`             |
-| `pages/index.tsx`                      | `Views/HomeView.swift`                 | `ui/HomeScreen.kt`                      |
-| `pages/games/new.tsx`, `[id].tsx`      | `NewGameView`, `GameView`              | `NewGameScreen`, `GameScreen`           |
-| `pages/characters/new.tsx`, `[id].tsx` | `NewCharacterView`, `CharacterView`    | `NewCharacterScreen`, `CharacterScreen` |
-| `components/JoinGame.tsx`              | `JoinGameView`                         | `JoinGameScreen`                        |
-| `pages/license.tsx`                    | `LicenseView`                          | `LicenseScreen`                         |
+| Web (`web/src/`)                       | iOS                                             | Android                                 |
+| -------------------------------------- | ----------------------------------------------- | --------------------------------------- |
+| `utils/types.ts`                       | `Models/Game.swift`, `Models/Character.swift`   | `model/Game.kt`, `Character.kt`         |
+| `utils/firestore.ts`                   | `Data/FirebaseRepository.swift`, `SignIn.swift` | `data/FirebaseRepository.kt`            |
+| `utils/utils.ts` (`createShareCode`)   | `Data/ShareCode.swift`                          | `data/ShareCode.kt`                     |
+| `hooks/use*.ts`                        | `Views/<Screen>ViewModel.swift`                 | ViewModels with `StateFlow`             |
+| `pages/index.tsx`                      | `Views/HomeView.swift`                          | `ui/HomeScreen.kt`                      |
+| `pages/games/new.tsx`, `[id].tsx`      | `Views/GameView.swift` (both)                   | `NewGameScreen`, `GameScreen`           |
+| `pages/characters/new.tsx`, `[id].tsx` | `Views/CharacterView.swift` (both)              | `NewCharacterScreen`, `CharacterScreen` |
+| `components/JoinGame.tsx`              | `Views/CharacterView.swift` (`joinGameForm`)    | `JoinGameScreen`                        |
+| `pages/license.tsx`                    | `Views/LicenseView.swift`                       | `LicenseScreen`                         |
+
+Notes on the iOS column:
+
+- `Data/SignIn.swift` holds `ensureSignedIn`. `Data/Repository.swift` is the
+  protocol the view models use, so tests can swap in a fake.
+- The view models are `HomeViewModel`, `GameViewModel` and
+  `CharacterViewModel`.
+- There are no separate New Game, New Character or Join Game views. One view
+  serves both new and existing (`Route.newGame` and `Route.game`, and the same
+  for Characters), and the Join a Game form is part of the Character screen.
+  Routes are in `Views/Route.swift`; the `NavigationStack` is in
+  `Views/ContentView.swift`.
+
+The shared web components map to these iOS files:
+
+| Web (`web/src/components/`)  | iOS (`Views/`)                                    |
+| ---------------------------- | ------------------------------------------------- |
+| `Button.tsx`                 | `TrackerButtonStyle.swift`                        |
+| `ConfirmDialog.tsx`          | `ConfirmButton.swift`                             |
+| `Toast.tsx`                  | `StatusMessage.swift`                             |
+| `Layout.tsx`, `Wrapper.tsx`  | `ScreenContainer.swift`                           |
+| `ResourceIcons.tsx`          | `ResourceIconsRow.swift`, `Resource.swift`        |
+| `ResourceIconsManager.tsx`   | `ResourceEditor.swift`                            |
 
 ### Functions the repository must mirror
 
