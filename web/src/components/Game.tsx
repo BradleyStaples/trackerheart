@@ -251,7 +251,7 @@ export default function Game({game}: Props) {
                   <span className='pe-2 font-bold'>{character.name}</span>(
                   {character.playerName})
                 </h4>
-                <div className='mx-auto w-48'>
+                <div className='mx-auto w-54'>
                   <ResourceIcons
                     attribute='hope'
                     label='Hope'

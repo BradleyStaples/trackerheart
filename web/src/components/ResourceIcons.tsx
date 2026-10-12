@@ -1,4 +1,4 @@
-import {Fragment, type ChangeEvent} from 'react';
+import {Fragment, type ChangeEvent, type ReactNode} from 'react';
 import classnames from 'classnames';
 
 interface Props {
@@ -10,6 +10,8 @@ interface Props {
   icon: string;
   handleRadio?: (event: ChangeEvent<HTMLInputElement>) => void;
   readOnly?: boolean;
+  // shown at the far end of the label's row, such as a Max picker
+  children?: ReactNode;
 }
 
 interface ResourceIconProps {
@@ -52,13 +54,18 @@ export default function ResourceIconsManager({
   icon,
   handleRadio,
   readOnly = false,
+  children,
 }: Props) {
   const array = new Array<string>(maxLimit).fill('');
 
   if (readOnly) {
     return (
-      <div role='img' aria-label={`${label}: ${value} of ${maxValue}`}>
-        <div className='font-bold'>{label}:</div>
+      <div
+        className='mb-4'
+        role='img'
+        aria-label={`${label}: ${value} of ${maxValue}`}
+      >
+        <div className='font-bold'>{label}</div>
         {array.map((_, index) => {
           const iconNumber = index + 1;
           const isDisabled = iconNumber > maxValue;
@@ -70,7 +77,7 @@ export default function ResourceIconsManager({
                 icon={icon}
                 isFilled={iconNumber <= value}
                 isDisabled={isDisabled}
-                className='me-2 inline-block h-6 w-6'
+                className='me-2 inline-block h-7 w-7'
               />
             </Fragment>
           );
@@ -79,48 +86,62 @@ export default function ResourceIconsManager({
     );
   }
 
+  const radios = new Array<string>(maxLimit + 1).fill('');
+
+  const singular = /[^s]s$/.test(label) ? label.slice(0, -1) : label;
+  const radioTitle = (radioNumber: number) => {
+    return `${radioNumber} ${radioNumber === 1 ? singular : label}`;
+  };
+
   return (
-    <div>
-      <div className='font-bold'>{label}:</div>
-      {array.map((_, index) => {
-        const radioNumber = index + 1;
-        const isFilled = radioNumber <= value;
-        const isDisabled = radioNumber > maxValue;
+    <div role='radiogroup' aria-label={label} className='w-fit'>
+      <div className='mbe-2 flex items-center justify-between gap-2'>
+        <div className='font-bold'>{label}</div>
+        {children}
+      </div>
+      <div className='grid grid-cols-[repeat(7,max-content)] gap-2'>
+        {radios.map((_, radioNumber) => {
+          // the 0 radio is filled only when 0 is picked, and never disabled
+          const isZero = radioNumber === 0;
+          const isFilled = isZero ? value === 0 : radioNumber <= value;
+          const isDisabled = !isZero && radioNumber > maxValue;
 
-        const radioClasses = classnames({
-          'absolute h-6 w-6 appearance-none focus:outline-none focus:ring-3 focus:ring-dh-gold focus rounded-md': true,
-          'cursor-pointer': !isDisabled,
-        });
+          const radioClasses = classnames({
+            'absolute inset-0 appearance-none focus:outline-none focus:ring-3 focus:ring-dh-gold focus rounded-md': true,
+            'cursor-pointer': !isDisabled,
+          });
 
-        return (
-          <Fragment key={`radio-${attribute}-${radioNumber}`}>
-            {radioNumber === 7 && <div key={`${attribute}-resource-divider`} />}
+          return (
             <label
-              className='relative z-10 me-2 inline-block h-6 w-6'
-              key={attribute + radioNumber}
+              key={`radio-${attribute}-${radioNumber}`}
+              title={isDisabled ? undefined : radioTitle(radioNumber)}
+              className={classnames('relative z-10 block h-7 w-7', {
+                'col-start-2': radioNumber === 7,
+              })}
             >
               <input
                 className={radioClasses}
                 type='radio'
                 name={attribute}
+                aria-label={`${radioNumber}`}
                 checked={radioNumber === value}
                 disabled={isDisabled}
                 onChange={handleRadio}
                 value={radioNumber}
               />
               <ResourceIcon
-                icon={icon}
+                icon={isZero ? 'zero' : icon}
                 isFilled={isFilled}
                 isDisabled={isDisabled}
                 className={classnames({
-                  'ring-dh-gold z-0 block h-6 w-6 focus:ring-3 focus:outline-none': true,
+                  'z-0 block h-7 w-7': true,
                   'cursor-pointer': !isDisabled,
                 })}
               />
             </label>
-          </Fragment>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }

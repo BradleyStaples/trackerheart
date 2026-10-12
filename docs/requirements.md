@@ -98,8 +98,7 @@ One form serves both creating and editing a Game.
   the characters (`A B C 1 2 3`), with a **Copy** button that copies the code
   without spaces. Confirm with "Invite Code copied." or report "Unable to copy,
   please try again."
-- **Fear**: 12 tappable skull icons, 0 to 12, starting at 0 for a new Game, with
-  a **Clear** button that sets it to 0.
+- **Fear**: tappable skull icons, 0 to 12, starting at 0 for a new Game.
 - Buttons: **Delete** (existing Games only) and **Save**, side by side and
   equally wide, with Delete on the left and Save on the right. A new Game has
   only Save, at the same width and centered.
@@ -131,11 +130,12 @@ One form serves both creating and editing a Game.
 One form serves both creating and editing a Character.
 
 - Fields: **Character name** and **Player name**, both required.
-- **Hope**: 6 tappable heart icons, with **Clear**.
+- **Hope**: tappable heart icons, 0 to 6.
 - **Hit Points** (cross icon), **Stress** (star icon) and **Armor Slots**
-  (shield icon): each has a **Max** picker (0 to 12), 12 tappable icons where
-  icons beyond Max are shown disabled, and **Clear**. Lowering Max below the
-  marked count lowers the marked count to match.
+  (shield icon): each has a **Max** picker (0 to 12) and tappable icons from 0
+  to 12, where icons beyond Max are shown disabled. The Max picker sits on the
+  same row as the resource's name, at the far end, above the icons. Lowering Max
+  below the marked count lowers the marked count to match.
 - Buttons: **Delete** (existing Characters only) and **Save**, with the same
   behavior and messages as the Game form ("Character saved."). Delete also
   removes the Character from its Game.
@@ -197,6 +197,15 @@ readers.
 
 Every resource is a row of icons. Rows of 12 wrap after the sixth icon.
 
+Editable rows also start with a 0 icon, the same `zero` icon (a slashed circle)
+for every resource. It is filled when the value is 0 and is never disabled, even
+when Max is 0. Tapping it sets the value to 0, so there is no separate Clear
+button. Their first row holds 0 to 6, and the second row holds 7 to 12, lined up
+under 1 to 6, so nothing sits under the 0. Each editable icon's accessible label
+is its number, and its tooltip (a `title` on the web) says what value it will be
+set to: "1 Hit Point", "2 Hit Points", "3 Stress", and for the 0 icon "0 Hit
+Points". Disabled icons have no tooltip. Read-only rows have no 0 icon.
+
 | Resource    | Icon   | Slots                 |
 | ----------- | ------ | --------------------- |
 | Fear        | skull  | 12                    |
@@ -204,6 +213,7 @@ Every resource is a row of icons. Rows of 12 wrap after the sixth icon.
 | Hit Points  | cross  | 12, enabled up to Max |
 | Stress      | star   | 12, enabled up to Max |
 | Armor Slots | shield | 12, enabled up to Max |
+| (any, 0)    | zero   | 1, editable rows only |
 
 Each icon has three states: **filled** (marked), **empty** (available) and
 **disabled** (beyond Max). Tapping an icon sets the value to that icon's number.

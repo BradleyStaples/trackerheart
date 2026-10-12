@@ -236,7 +236,7 @@ export default function Character({character}: Props) {
           {game.gameMasterName}
         </h3>
       )}
-      <div className='mx-auto w-48'>
+      <div className='mx-auto w-54'>
         {game && (
           <ResourceIcons
             attribute='fear'

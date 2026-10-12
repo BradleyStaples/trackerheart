@@ -1,5 +1,4 @@
 import type {ChangeEvent} from 'react';
-import Button from './Button';
 import ResourceIcons from './ResourceIcons';
 
 interface Props {
@@ -36,56 +35,37 @@ export default function ResourceIconsManager({
     onChange(Math.min(value, newMaxValue), newMaxValue);
   };
 
-  const handleClear = () => {
-    onChange(0, maxValue);
-  };
-
-  return (
-    <div className='mbe-4 flex'>
-      <div className='grow'>
-        <div
-          className={`flex ${showMaxDropdown ? 'items-start' : 'items-center'}`}
-        >
-          <div className='flex w-20 flex-col items-start justify-start'>
-            {showMaxDropdown && (
-              <label className='mbe-2 flex h-full flex-col items-start justify-start'>
-                <div className='font-bold'>Max</div>
-                <select
-                  name={`${attribute}MaxValue`}
-                  className='rounded-base ring-dh-gold inline-block w-16 border bg-white px-3 py-1 text-center text-sm text-gray-700 shadow-xs focus:ring-3 focus:outline-none'
-                  value={maxValue}
-                  onChange={handleSelect}
-                >
-                  {array.map((_, index) => {
-                    return (
-                      <option key={`max-${attribute}-${index}`} value={index}>
-                        {index}
-                      </option>
-                    );
-                  })}
-                </select>
-              </label>
-            )}
-            <Button
-              variant='tertiary'
-              size='small'
-              label='Clear'
-              onClick={handleClear}
-            />
-          </div>
-          <div className='grow'>
-            <ResourceIcons
-              value={value}
-              maxValue={maxValue}
-              maxLimit={maxLimit}
-              attribute={attribute}
-              label={label}
-              icon={icon}
-              handleRadio={handleRadio}
-            />
-          </div>
-        </div>
-      </div>
-    </div>
+  const resourceIcons = (
+    <ResourceIcons
+      value={value}
+      maxValue={maxValue}
+      maxLimit={maxLimit}
+      attribute={attribute}
+      label={label}
+      icon={icon}
+      handleRadio={handleRadio}
+    >
+      {showMaxDropdown && (
+        <label className='flex items-center gap-2'>
+          <span>Max</span>
+          <select
+            name={`${attribute}MaxValue`}
+            className='rounded-base ring-dh-gold inline-block w-12 border bg-white px-1 py-0.5 text-center text-sm text-gray-700 shadow-xs focus:ring-3 focus:outline-none'
+            value={maxValue}
+            onChange={handleSelect}
+          >
+            {array.map((_, index) => {
+              return (
+                <option key={`max-${attribute}-${index}`} value={index}>
+                  {index}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+      )}
+    </ResourceIcons>
   );
+
+  return <div className='mbe-6'>{resourceIcons}</div>;
 }
