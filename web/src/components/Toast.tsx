@@ -38,14 +38,16 @@ export default function ToastComponent({
     onHideRef.current?.();
   };
 
+  // Dismissing early sets expired, which clears the timer, so onHide isn't
+  // called again when it would have run out.
   useEffect(() => {
-    if (!show) return;
+    if (!show || expired) return;
     const timeout = setTimeout(() => {
       setExpired(true);
       onHideRef.current?.();
     }, DISPLAY_DURATION);
     return () => clearTimeout(timeout);
-  }, [show]);
+  }, [show, expired]);
 
   if (!show || expired) return null;
 
