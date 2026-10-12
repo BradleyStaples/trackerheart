@@ -194,11 +194,12 @@ rejects anything else.
   > Check every screen with Dynamic Type at the largest sizes, VoiceOver, and
   > dark mode. Fix anything clipped, unlabeled or unreachable.
 
-- [ ] **18. Tests**
+- [x] **18. Tests**
 
-  > Add Swift Testing tests for the view models (save, delete, join, and their
-  > error paths) using a fake repository, and one UI test for create Character →
-  > Save → back to Home. Make sure the full test suite passes.
+  > Add Swift Testing tests for the view models (save, delete, join, leave, and
+  > their error paths) using a fake repository, and two UI tests: one for create
+  > Character → Save → back to Home, and a second for create Game → Save → back
+  > to Home. Make sure the full test suite passes.
 
 ## Phase 6: Cross-check and docs
 

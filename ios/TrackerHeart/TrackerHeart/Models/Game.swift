@@ -39,9 +39,10 @@ nonisolated struct Game: Codable, Equatable, Sendable {
         case _lastModifiedAt = "lastModifiedAt"
     }
 
-    /// A new, unsaved Game, ready to encode for creation.
-    init(input: GameInput, shareCode: String, ownerUid: String) {
-        _id = DocumentID(wrappedValue: nil)
+    /// A new, unsaved Game, ready to encode for creation. Fakes of the
+    /// repository pass an `id` to stand in for a saved Game.
+    init(input: GameInput, shareCode: String, ownerUid: String, id: String? = nil) {
+        _id = DocumentID(wrappedValue: id)
         name = input.name
         gameMasterName = input.gameMasterName
         fear = input.fear

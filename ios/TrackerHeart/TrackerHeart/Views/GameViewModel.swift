@@ -60,7 +60,7 @@ final class GameViewModel {
     /// Game's, or a new Game's defaults.
     private var savedInput: GameInput
 
-    private let repository: FirebaseRepository
+    private let repository: any Repository
 
     /// A new Game starts with 0 Fear, since the GM sets it once they know how
     /// many players there are.
@@ -73,7 +73,7 @@ final class GameViewModel {
     init(
         gameId: String?,
         showsSavedMessage: Bool = false,
-        repository: FirebaseRepository = .shared
+        repository: any Repository = AppRepository.shared
     ) {
         self.gameId = gameId
         self.repository = repository

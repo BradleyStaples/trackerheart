@@ -14,9 +14,9 @@ final class HomeViewModel {
     /// `nil` until the first load finishes.
     private(set) var characters: [Character]?
 
-    private let repository: FirebaseRepository
+    private let repository: any Repository
 
-    init(repository: FirebaseRepository = .shared) {
+    init(repository: any Repository = AppRepository.shared) {
         self.repository = repository
     }
 

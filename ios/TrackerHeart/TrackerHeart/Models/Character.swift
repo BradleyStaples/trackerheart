@@ -46,9 +46,10 @@ nonisolated struct Character: Codable, Equatable, Sendable {
         case _lastModifiedAt = "lastModifiedAt"
     }
 
-    /// A new, unsaved Character, ready to encode for creation.
-    init(input: CharacterInput, ownerUid: String) {
-        _id = DocumentID(wrappedValue: nil)
+    /// A new, unsaved Character, ready to encode for creation. Fakes of the
+    /// repository pass an `id` to stand in for a saved Character.
+    init(input: CharacterInput, ownerUid: String, id: String? = nil) {
+        _id = DocumentID(wrappedValue: id)
         name = input.name
         playerName = input.playerName
         hope = input.hope

@@ -75,7 +75,7 @@ final class CharacterViewModel {
     /// Character's, or a new Character's defaults.
     private var savedInput: CharacterInput
 
-    private let repository: FirebaseRepository
+    private let repository: any Repository
 
     /// A new Character starts with every resource and Max at 0, as on the web.
     private static let newCharacterInput = CharacterInput(
@@ -97,7 +97,7 @@ final class CharacterViewModel {
     init(
         characterId: String?,
         showsSavedMessage: Bool = false,
-        repository: FirebaseRepository = .shared
+        repository: any Repository = AppRepository.shared
     ) {
         self.characterId = characterId
         self.repository = repository
