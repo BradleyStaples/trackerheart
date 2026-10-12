@@ -12,8 +12,21 @@ export default function CharacterPage() {
   const character = useCharacter(id);
 
   return (
-    <Wrapper>
-      {character === undefined && <p className='text-center'>Loading...</p>}
+    <Wrapper
+      title={
+        character === undefined
+          ? 'Character'
+          : character === null
+            ? 'Character not found'
+            : character.name
+      }
+      subtitle={character ? character.name : 'Character'}
+    >
+      {character === undefined && (
+        <p role='status' className='text-center'>
+          Loading...
+        </p>
+      )}
       {character === null && (
         <>
           <p className='mbe-4 text-center'>Character not found.</p>

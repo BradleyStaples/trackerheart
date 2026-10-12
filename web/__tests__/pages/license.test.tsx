@@ -19,9 +19,9 @@ describe('License & Credits page', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows the Daggerheart Compatible banner and logo', () => {
+  it('shows the Daggerheart Compatible image and potion logo', () => {
     expect(
-      screen.getByRole('img', {name: 'Daggerheart Compatible banner'}),
+      screen.getByRole('img', {name: 'Daggerheart Compatible'}),
     ).toHaveAttribute(
       'src',
       expect.stringContaining('daggerheart-compatible-logo.webp'),
@@ -42,7 +42,7 @@ describe('License & Credits page', () => {
     ).toBeInTheDocument();
 
     const license = screen.getByRole('link', {
-      name: 'Darrington Press Community Gaming License',
+      name: 'Darrington Press Community Gaming License (opens in a new tab)',
     });
     expect(license).toHaveAttribute(
       'href',
@@ -57,7 +57,7 @@ describe('License & Credits page', () => {
     ).toBeInTheDocument();
 
     const site = screen.getByRole('link', {
-      name: 'https://www.daggerheart.com',
+      name: 'https://www.daggerheart.com (opens in a new tab)',
     });
     expect(site).toHaveAttribute('href', 'https://www.daggerheart.com');
     expect(site).toHaveAttribute('target', '_blank');

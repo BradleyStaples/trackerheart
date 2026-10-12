@@ -6,6 +6,8 @@ import useDataStore from '../hooks/useDataStore';
 interface Props {
   characterId: string;
   label: string;
+  // the Character's name, when several of these share a label
+  detail?: string;
   confirmMessage: string;
   className?: string;
 }
@@ -13,6 +15,7 @@ interface Props {
 export default function LeaveGame({
   characterId,
   label,
+  detail,
   confirmMessage,
   className,
 }: Props) {
@@ -35,6 +38,7 @@ export default function LeaveGame({
     <div className={className}>
       <ConfirmModal
         buttonLabel={status === 'leaving' ? 'Leaving...' : label}
+        buttonDetail={detail}
         buttonVariant='tertiary'
         buttonSize='small'
         title={label}

@@ -59,6 +59,12 @@ the Firestore contract is tested in `firebase/`. Component tests mock the hooks
 they use instead. Give `jest.mock` a factory, because automocking loads the real
 module first, and with it Firebase.
 
+`web/__tests__/a11y.test.tsx` runs axe-core against every page in each state it
+can show, including an open dialog and a visible toast, so accessibility
+regressions fail `npm test`. When a page gains a new state, add it there. jsdom
+can't compute colors, so color contrast isn't covered; check it by hand against
+`docs/web-accessibility-audit.md`.
+
 ### 2. Document and test the contract — done
 
 - `docs/data-model.md`: every collection, field and range; server timestamps;

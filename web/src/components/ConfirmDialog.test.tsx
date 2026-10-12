@@ -1,4 +1,10 @@
-import {fireEvent, render, screen, within} from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ConfirmDialog from './ConfirmDialog';
 
@@ -35,6 +41,22 @@ describe('ConfirmDialog', () => {
     expect(within(dialog).getByText('Leave Game')).toHaveClass('sr-only');
   });
 
+  it('is described by its message, so screen readers read the question', () => {
+    renderDialog({});
+
+    expect(screen.getByRole('dialog')).toHaveAccessibleDescription(
+      'Leave The Sunken Keep?',
+    );
+  });
+
+  it('starts with focus on Cancel, so a stray Enter cancels', async () => {
+    renderDialog({cancelLabel: 'Stay'});
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', {name: 'Stay'})).toHaveFocus(),
+    );
+  });
+
   it('asks the message with Confirm and Cancel by default', () => {
     renderDialog({});
     const dialog = screen.getByRole('dialog');
@@ -66,6 +88,14 @@ describe('ConfirmDialog', () => {
     await userEvent.click(screen.getByRole('button', {name: 'Confirm'}));
     expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  it('has a close button dark enough to see on white', () => {
+    renderDialog({});
+
+    const close = screen.getByRole('button', {name: 'Close'});
+    expect(close).toHaveClass('text-gray-500');
+    expect(close).not.toHaveClass('text-gray-400');
   });
 
   describe('cancels', () => {

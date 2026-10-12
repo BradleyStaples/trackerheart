@@ -195,6 +195,9 @@ rejects anything else.
 
   > Check every screen with Dynamic Type at the largest sizes, VoiceOver, dark
   > mode, landscape, and iPad. Fix anything clipped, unlabeled or unreachable.
+  > Add the gold-light, teal-light and blue-dark colors from the Visual design
+  > table in docs/requirements.md to the asset catalog and Theme, and use them
+  > for small text as the table says.
 
 - [ ] **18. Tests**
 

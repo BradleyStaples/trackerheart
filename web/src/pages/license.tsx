@@ -3,12 +3,16 @@ import Image from 'next/image';
 
 export default function LicensePage() {
   return (
-    <Wrapper subtitle='License & Credits' license={false}>
+    <Wrapper
+      title='License & Credits'
+      subtitle='License & Credits'
+      license={false}
+    >
       <div>
         <Image
           className='mb-8'
           src='/daggerheart-compatible-logo.webp'
-          alt='Daggerheart Compatible banner'
+          alt='Daggerheart Compatible'
           width={414}
           height={109}
         />
@@ -20,28 +24,30 @@ export default function LicensePage() {
             height={58}
           />
           <div>
-            <p className='text-dh-teal mb-4'>
+            <p className='text-dh-teal-light mb-4'>
               This product includes material from the Daggerheart System
               Reference Document 1.0, &copy; Critical Role, LLC, under the terms
               of the{' '}
               <a
-                className='hover:text-dh-gold underline'
+                className='hover:text-dh-gold-light underline'
                 target='_blank'
                 href='https://darringtonpress.com/license'
               >
                 Darrington Press Community Gaming License
+                <span className='sr-only'> (opens in a new tab)</span>
               </a>
               .
             </p>
-            <p className='text-dh-teal'>
+            <p className='text-dh-teal-light'>
               More information available at:
               <br />
               <a
-                className='hover:text-dh-gold underline'
+                className='hover:text-dh-gold-light underline'
                 target='_blank'
                 href='https://www.daggerheart.com'
               >
                 https://www.daggerheart.com
+                <span className='sr-only'> (opens in a new tab)</span>
               </a>
             </p>
           </div>

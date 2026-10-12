@@ -1,6 +1,7 @@
 import {useState, type SyntheticEvent} from 'react';
 import Button from './Button';
 import Toast from './Toast';
+import RequiredTag from './RequiredTag';
 import useDataStore from '../hooks/useDataStore';
 
 interface Props {
@@ -14,7 +15,7 @@ export default function JoinGame({characterId}: Props) {
   >('idle');
 
   const fieldClasses =
-    'mbe-4 w-full border-2 border-teal-400 rounded-sm bg-white px-2 py-1 uppercase tracking-widest focus:ring-3 focus:outline-none ring-dh-gold text-dh-blue';
+    'mbe-4 w-full border-2 border-teal-400 rounded-sm bg-white px-2 py-1 uppercase tracking-widest focus:ring-3 focus:outline-none ring-dh-gold text-dh-blue-dark';
 
   const handleSubmit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -38,11 +39,12 @@ export default function JoinGame({characterId}: Props) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <h3 className='text-dh-gold mb-0 pb-0 text-xl font-semibold'>
+      <h3 className='text-dh-gold-light mb-0 pb-0 text-xl font-semibold'>
         Join a Game
       </h3>
       <label>
         <span className='font-bold'>Invite Code:</span>
+        <RequiredTag />
         <input
           type='text'
           name='shareCode'

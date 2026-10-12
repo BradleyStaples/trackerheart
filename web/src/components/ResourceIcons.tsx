@@ -1,4 +1,4 @@
-import {Fragment, type ChangeEvent, type ReactNode} from 'react';
+import {Fragment, useId, type ChangeEvent, type ReactNode} from 'react';
 import classnames from 'classnames';
 
 interface Props {
@@ -56,6 +56,7 @@ export default function ResourceIconsManager({
   readOnly = false,
   children,
 }: Props) {
+  const labelId = useId();
   const array = new Array<string>(maxLimit).fill('');
 
   if (readOnly) {
@@ -94,12 +95,20 @@ export default function ResourceIconsManager({
   };
 
   return (
-    <div role='radiogroup' aria-label={label} className='w-fit'>
+    <div className='w-fit'>
+      {/* the radiogroup holds only the radios; children such as a Max picker
+          sit beside the label, outside it */}
       <div className='mbe-2 flex items-center justify-between gap-2'>
-        <div className='font-bold'>{label}</div>
+        <div id={labelId} className='font-bold'>
+          {label}
+        </div>
         {children}
       </div>
-      <div className='grid grid-cols-[repeat(7,max-content)] gap-2'>
+      <div
+        role='radiogroup'
+        aria-labelledby={labelId}
+        className='grid grid-cols-[repeat(7,max-content)] gap-2'
+      >
         {radios.map((_, radioNumber) => {
           // the 0 radio is filled only when 0 is picked, and never disabled
           const isZero = radioNumber === 0;

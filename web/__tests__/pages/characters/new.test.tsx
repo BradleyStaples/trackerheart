@@ -25,4 +25,12 @@ describe('New Character page', () => {
       screen.getByRole('link', {name: 'License & Credits'}),
     ).toBeInTheDocument();
   });
+
+  it('names the screen in a heading', () => {
+    render(<NewCharacterPage />);
+
+    expect(
+      screen.getByRole('heading', {level: 2, name: 'New Character'}),
+    ).toBeInTheDocument();
+  });
 });

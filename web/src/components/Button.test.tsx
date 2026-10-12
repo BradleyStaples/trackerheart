@@ -1,4 +1,4 @@
-import {render, screen} from '@testing-library/react';
+import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Button from './Button';
 
@@ -52,5 +52,41 @@ describe('Button', () => {
       'href',
       '/games/new',
     );
+  });
+
+  it('uses a gold focus ring, or purple on a light surface', () => {
+    render(
+      <>
+        <Button label='Save' />
+        <Button label='Cancel' onLight />
+      </>,
+    );
+
+    expect(screen.getByRole('button', {name: 'Save'})).toHaveClass(
+      'focus:ring-dh-gold',
+    );
+    const cancel = screen.getByRole('button', {name: 'Cancel'});
+    expect(cancel).toHaveClass('focus:ring-dh-purple');
+    expect(cancel).not.toHaveClass('focus:ring-dh-gold');
+  });
+
+  it('adds a detail for screen readers only', () => {
+    render(<Button label='Remove from Game' detail='Ember' />);
+
+    const button = screen.getByRole('button', {
+      name: 'Remove from Game (Ember)',
+    });
+    expect(within(button).getByText('(Ember)')).toHaveClass('sr-only');
+  });
+
+  it('renders a link on its own, not inside a button', () => {
+    render(
+      <Button label='Add New Game' link='/games/new' className='text-lg' />,
+    );
+
+    const link = screen.getByRole('link', {name: 'Add New Game'});
+    expect(link).toHaveClass('text-lg');
+    expect(link.closest('button')).toBeNull();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

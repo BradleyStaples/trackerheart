@@ -47,7 +47,9 @@ export default function ResourceIconsManager({
     >
       {showMaxDropdown && (
         <label className='flex items-center gap-2'>
-          <span>Max</span>
+          <span>
+            Max<span className='sr-only'> {label}</span>
+          </span>
           <select
             name={`${attribute}MaxValue`}
             className='rounded-base ring-dh-gold inline-block w-12 border bg-white px-1 py-0.5 text-center text-sm text-gray-700 shadow-xs focus:ring-3 focus:outline-none'

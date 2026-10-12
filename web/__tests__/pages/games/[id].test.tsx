@@ -5,6 +5,12 @@ import useGame from '../../../src/hooks/useGame';
 import GamePage from '../../../src/pages/games/[id]';
 import type {Game} from '../../../src/utils/types';
 
+// renders the title in place, and React moves it into document.head
+jest.mock('next/head', () => ({
+  __esModule: true,
+  default: ({children}: {children: React.ReactNode}) => <>{children}</>,
+}));
+
 jest.mock('next/router', () => ({useRouter: jest.fn()}));
 jest.mock('../../../src/hooks/useGame', () => ({
   __esModule: true,
@@ -67,7 +73,7 @@ describe('Game page', () => {
     jest.mocked(useGame).mockReturnValue(undefined);
     render(<GamePage />);
 
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading...');
     expect(screen.queryByText(/Form for/)).not.toBeInTheDocument();
   });
 
@@ -110,6 +116,30 @@ describe('Game page', () => {
     expect(screen.getByRole('link', {name: 'Back'})).toBeInTheDocument();
     expect(
       screen.getByRole('link', {name: 'License & Credits'}),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['its name', game, 'The Sunken Keep | Trackerheart'],
+    ['loading', undefined, 'Game | Trackerheart'],
+    ['not found', null, 'Game not found | Trackerheart'],
+  ])('titles the page when %s', (_, value, title) => {
+    jest.mocked(useGame).mockReturnValue(value);
+    render(<GamePage />);
+
+    expect(document.title).toBe(title);
+  });
+
+  it.each([
+    ['its name', game, 'The Sunken Keep'],
+    ['loading', undefined, 'Game'],
+    ['not found', null, 'Game'],
+  ])('names the screen in a heading when %s', (_, value, heading) => {
+    jest.mocked(useGame).mockReturnValue(value);
+    render(<GamePage />);
+
+    expect(
+      screen.getByRole('heading', {level: 2, name: heading}),
     ).toBeInTheDocument();
   });
 });

@@ -22,7 +22,7 @@ export default function GameMaster() {
 
   return (
     <>
-      <h3 className='text-dh-gold pb-4 text-xl font-semibold'>
+      <h3 className='text-dh-gold-light pb-4 text-xl font-semibold'>
         As GM, Your Games:
       </h3>
       <ul>

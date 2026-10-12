@@ -17,7 +17,7 @@ export default function BackButton() {
       href='/'
       onClick={handleClick}
       aria-label='Back'
-      className='ring-dh-gold text-dh-teal hover:text-dh-purple flex h-10 w-10 items-center justify-center rounded-full bg-white/20 transition-colors duration-300 hover:bg-white/70 focus:ring-3 focus:outline-none'
+      className='ring-dh-gold text-dh-teal-light hover:text-dh-purple flex h-10 w-10 items-center justify-center rounded-full bg-white/20 transition-colors duration-300 hover:bg-white/70 focus:ring-3 focus:outline-none'
     >
       <svg
         viewBox='0 0 24 24'

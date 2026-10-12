@@ -38,15 +38,15 @@ describe('ResourceIconsManager', () => {
   });
 
   it('has no Max picker unless asked', () => {
-    const {group} = renderManager();
+    renderManager();
 
-    expect(group.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
 
   describe('Max picker', () => {
     it('offers 0 to the limit, showing the current Max', () => {
-      const {group} = renderManager({showMaxDropdown: true});
-      const picker = group.getByRole('combobox', {name: 'Max'});
+      renderManager({showMaxDropdown: true});
+      const picker = screen.getByRole('combobox', {name: 'Max Stress'});
 
       expect(picker).toHaveValue('6');
       expect(
@@ -57,49 +57,55 @@ describe('ResourceIconsManager', () => {
     });
 
     it('sits in the label row, above the icons', () => {
-      const {group} = renderManager({showMaxDropdown: true});
+      renderManager({showMaxDropdown: true});
 
       expect(
-        group.getByRole('combobox', {name: 'Max'}).closest('label')!
+        screen.getByRole('combobox', {name: 'Max Stress'}).closest('label')!
           .parentElement,
-      ).toBe(group.getByText('Stress').parentElement);
+      ).toBe(screen.getByText('Stress', {selector: 'div'}).parentElement);
+    });
+
+    it('is outside the icons, which hold only radios', () => {
+      const {group} = renderManager({showMaxDropdown: true});
+
+      expect(group.queryByRole('combobox')).not.toBeInTheDocument();
     });
 
     it('keeps the value when Max is raised', async () => {
-      const {onChange, group} = renderManager({showMaxDropdown: true});
+      const {onChange} = renderManager({showMaxDropdown: true});
 
       await userEvent.selectOptions(
-        group.getByRole('combobox', {name: 'Max'}),
+        screen.getByRole('combobox', {name: 'Max Stress'}),
         '10',
       );
       expect(onChange).toHaveBeenCalledWith(4, 10);
     });
 
     it('keeps the value when Max is lowered to it', async () => {
-      const {onChange, group} = renderManager({showMaxDropdown: true});
+      const {onChange} = renderManager({showMaxDropdown: true});
 
       await userEvent.selectOptions(
-        group.getByRole('combobox', {name: 'Max'}),
+        screen.getByRole('combobox', {name: 'Max Stress'}),
         '4',
       );
       expect(onChange).toHaveBeenCalledWith(4, 4);
     });
 
     it('lowers the value when Max goes below it', async () => {
-      const {onChange, group} = renderManager({showMaxDropdown: true});
+      const {onChange} = renderManager({showMaxDropdown: true});
 
       await userEvent.selectOptions(
-        group.getByRole('combobox', {name: 'Max'}),
+        screen.getByRole('combobox', {name: 'Max Stress'}),
         '2',
       );
       expect(onChange).toHaveBeenCalledWith(2, 2);
     });
 
     it('can lower Max to 0', async () => {
-      const {onChange, group} = renderManager({showMaxDropdown: true});
+      const {onChange} = renderManager({showMaxDropdown: true});
 
       await userEvent.selectOptions(
-        group.getByRole('combobox', {name: 'Max'}),
+        screen.getByRole('combobox', {name: 'Max Stress'}),
         '0',
       );
       expect(onChange).toHaveBeenCalledWith(0, 0);

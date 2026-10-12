@@ -1,6 +1,12 @@
 import {render, screen} from '@testing-library/react';
 import Wrapper from './Wrapper';
 
+// renders the title in place, and React moves it into document.head
+jest.mock('next/head', () => ({
+  __esModule: true,
+  default: ({children}: {children: React.ReactNode}) => <>{children}</>,
+}));
+
 describe('Wrapper', () => {
   it('shows the app title, linking Home', () => {
     render(<Wrapper>content</Wrapper>);
@@ -65,5 +71,11 @@ describe('Wrapper', () => {
     expect(
       screen.queryByRole('link', {name: 'License & Credits'}),
     ).not.toBeInTheDocument();
+  });
+
+  it('titles the page after its name', () => {
+    render(<Wrapper title='New Game'>content</Wrapper>);
+
+    expect(document.title).toBe('New Game | Trackerheart');
   });
 });

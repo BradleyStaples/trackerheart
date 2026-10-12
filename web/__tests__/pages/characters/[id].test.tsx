@@ -5,6 +5,12 @@ import useCharacter from '../../../src/hooks/useCharacter';
 import CharacterPage from '../../../src/pages/characters/[id]';
 import type {Character} from '../../../src/utils/types';
 
+// renders the title in place, and React moves it into document.head
+jest.mock('next/head', () => ({
+  __esModule: true,
+  default: ({children}: {children: React.ReactNode}) => <>{children}</>,
+}));
+
 jest.mock('next/router', () => ({useRouter: jest.fn()}));
 jest.mock('../../../src/hooks/useCharacter', () => ({
   __esModule: true,
@@ -76,7 +82,7 @@ describe('Character page', () => {
     jest.mocked(useCharacter).mockReturnValue(undefined);
     render(<CharacterPage />);
 
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading...');
     expect(screen.queryByText(/Form for/)).not.toBeInTheDocument();
   });
 
@@ -119,6 +125,30 @@ describe('Character page', () => {
     expect(screen.getByRole('link', {name: 'Back'})).toBeInTheDocument();
     expect(
       screen.getByRole('link', {name: 'License & Credits'}),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['its name', character, 'Ember | Trackerheart'],
+    ['loading', undefined, 'Character | Trackerheart'],
+    ['not found', null, 'Character not found | Trackerheart'],
+  ])('titles the page when %s', (_, value, title) => {
+    jest.mocked(useCharacter).mockReturnValue(value);
+    render(<CharacterPage />);
+
+    expect(document.title).toBe(title);
+  });
+
+  it.each([
+    ['its name', character, 'Ember'],
+    ['loading', undefined, 'Character'],
+    ['not found', null, 'Character'],
+  ])('names the screen in a heading when %s', (_, value, heading) => {
+    jest.mocked(useCharacter).mockReturnValue(value);
+    render(<CharacterPage />);
+
+    expect(
+      screen.getByRole('heading', {level: 2, name: heading}),
     ).toBeInTheDocument();
   });
 });

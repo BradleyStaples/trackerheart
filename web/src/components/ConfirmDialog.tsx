@@ -1,11 +1,12 @@
 'use client';
 
+import {useId, useRef} from 'react';
 import {Modal, ModalBody, ModalHeader} from 'flowbite-react';
 import Button from './Button';
 
 interface Props {
   show: boolean;
-  // names the dialog for screen readers; the message is what's shown
+  // title names the dialog for screen readers; message is what's shown
   title: string;
   message: string;
   confirmLabel?: string;
@@ -23,28 +24,42 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }: Props) {
-  // dismissible: Escape, the close button and clicking outside all cancel
+  const messageId = useId();
+  const cancelRef = useRef<HTMLButtonElement>(null);
+
   return (
-    <Modal show={show} size='md' onClose={onCancel} popup dismissible>
-      {/* the Modal labels itself with this heading */}
-      <ModalHeader>
+    <Modal
+      show={show}
+      size='md'
+      onClose={onCancel}
+      popup
+      dismissible
+      aria-describedby={messageId}
+      initialFocus={cancelRef}
+    >
+      <ModalHeader theme={{close: {base: 'text-gray-500'}}}>
         <span className='sr-only'>{title}</span>
       </ModalHeader>
       <ModalBody>
         <div className='text-center'>
-          <p className='mb-5 text-lg font-normal text-gray-500'>{message}</p>
+          <p id={messageId} className='mb-5 text-lg font-normal text-gray-500'>
+            {message}
+          </p>
           <div className='flex justify-center gap-4'>
             <Button
               variant='destructive'
               label={confirmLabel}
               onClick={onConfirm}
               size='large'
+              onLight
             />
             <Button
+              ref={cancelRef}
               variant='tertiary'
               label={cancelLabel}
               onClick={onCancel}
               size='large'
+              onLight
             />
           </div>
         </div>

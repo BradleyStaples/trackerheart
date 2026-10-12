@@ -59,7 +59,8 @@ changes appear for everyone right away.
   Native apps are phone-sized and portrait only (see Mobile layout), and support
   both light and dark system appearance, keeping the brand colors in both.
 - **Accessibility:** every control has an accessible label. Read-only resource
-  displays announce their value, for example "Fear: 5 of 12".
+  displays announce their value, for example "Fear: 5 of 12". Text meets the
+  contrast ratios under Visual design.
 
 ## Screens
 
@@ -251,13 +252,26 @@ and an outline layer and tint each one.
 
 ## Visual design
 
-| Token  | Hex       | Used for                                     |
-| ------ | --------- | -------------------------------------------- |
-| purple | `#6946a6` | screen background                            |
-| gray   | `#f3f5f8` | body text                                    |
-| gold   | `#e7c74b` | app title, section headings, Character names |
-| teal   | `#83cdc2` | subtitles, dividers, links                   |
-| blue   | `#467ff7` | text inside input fields                     |
+| Token      | Hex       | Used for                                                       |
+| ---------- | --------- | -------------------------------------------------------------- |
+| purple     | `#6946a6` | screen background                                              |
+| gray       | `#f3f5f8` | body text                                                      |
+| gold       | `#e7c74b` | large text: app title                                          |
+| gold-light | `#ffdf20` | small text: section headings, Character names, Game names      |
+| teal       | `#83cdc2` | large text: subtitles; dividers                                |
+| teal-light | `#96f7e4` | small text: links, License text, "This character is part of…"  |
+| blue       | `#467ff7` | filled resource icons                                          |
+| blue-dark  | `#1447e6` | text inside input fields                                       |
+
+Text must contrast with its background by at least 4.5:1, or 3:1 for large
+text (24px/pt/sp or larger, or 18.66 and bold). On purple, gold (4.18:1) and
+teal (3.79:1) only pass as large text, so smaller gold or teal text uses its
+`-light` token. Blue (3.72:1 on white) fails for input text, so inputs use
+blue-dark (6.83:1).
+
+The web app follows this table. The iOS app still uses gold, teal and blue for
+small text and adopts the `-light` and `-dark` tokens in task 17 of
+`docs/ios-tasks.md`. The Android app should use them from the start.
 
 Fonts: **TikTok Sans** for headings and **Geist** for body text, both from
 Google Fonts.

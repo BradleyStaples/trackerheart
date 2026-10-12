@@ -22,7 +22,7 @@ export default function Player() {
 
   return (
     <>
-      <h3 className='text-dh-gold mt-12 pb-4 text-xl font-semibold'>
+      <h3 className='text-dh-gold-light mt-12 pb-4 text-xl font-semibold'>
         As a Player, Your Characters:
       </h3>
       <ul>

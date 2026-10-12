@@ -1,4 +1,4 @@
-import {SyntheticEvent, useState} from 'react';
+import {SyntheticEvent, useId, useState} from 'react';
 import {useRouter} from 'next/router';
 import Button from './Button';
 import ResourceIconsManager from './ResourceIconsManager';
@@ -14,6 +14,7 @@ import {MAX_NAME_LENGTH, NOT_BLANK_PATTERN, hasChanges} from '../utils/utils';
 import ConfirmDialog from './ConfirmDialog';
 import ConfirmModal from './ConfirmModal';
 import Toast from './Toast';
+import RequiredTag from './RequiredTag';
 
 interface Props {
   game: Game | undefined;
@@ -40,6 +41,7 @@ export default function Game({game}: Props) {
   );
   const discardDialog = useUnsavedChangesGuard(() => isDirty);
   const characters = useCharactersInGame(game?.id);
+  const shareCodeId = useId();
   const router = useRouter();
   const {saveGame, deleteGame} = useDataStore();
   const savedOnCreate = useSavedQueryFlag();
@@ -105,13 +107,14 @@ export default function Game({game}: Props) {
   };
 
   const fieldClasses =
-    'mbe-4 w-full border-2 border-teal-400 rounded-sm bg-white px-2 py-1 focus:ring-3 focus:outline-none ring-dh-gold text-dh-blue';
+    'mbe-4 w-full border-2 border-teal-400 rounded-sm bg-white px-2 py-1 focus:ring-3 focus:outline-none ring-dh-gold text-dh-blue-dark';
 
   return (
     <>
       <form className='mx-auto w-68' onSubmit={handleSubmit}>
         <label>
           <span className='font-bold'>Game name:</span>
+          <RequiredTag />
           <input
             type='text'
             name='name'
@@ -126,6 +129,7 @@ export default function Game({game}: Props) {
         </label>
         <label>
           <span className='font-bold'>GM name:</span>
+          <RequiredTag />
           <input
             type='text'
             name='gameMasterName'
@@ -139,10 +143,13 @@ export default function Game({game}: Props) {
           />
         </label>
         {game?.id && (
-          <label>
-            <span className='font-bold'>Invite Code:</span>
+          <div>
+            <label htmlFor={shareCodeId} className='font-bold'>
+              Invite Code:
+            </label>
             <div className='relative'>
               <input
+                id={shareCodeId}
                 type='text'
                 readOnly
                 name='shareCode'
@@ -153,12 +160,12 @@ export default function Game({game}: Props) {
               <button
                 type='button'
                 onClick={handleCopy}
-                className='text-dh-purple ring-dh-gold absolute inset-e-0.5 top-0.5 bottom-0.5 mbe-4 cursor-pointer rounded-xs bg-linear-to-r from-teal-300 via-teal-400 to-teal-500 px-2 text-sm font-bold hover:bg-linear-to-br hover:text-teal-900 focus:ring-3 focus:outline-none active:text-teal-900'
+                className='ring-dh-gold absolute inset-e-0.5 top-0.5 bottom-0.5 mbe-4 cursor-pointer rounded-xs bg-linear-to-r from-teal-300 via-teal-400 to-teal-500 px-2 text-sm font-bold text-teal-900 hover:bg-linear-to-br focus:ring-3 focus:outline-none'
               >
-                Copy
+                Copy<span className='sr-only'> Invite Code</span>
               </button>
             </div>
-          </label>
+          </div>
         )}
         <ResourceIconsManager
           attribute='fear'
@@ -251,7 +258,7 @@ export default function Game({game}: Props) {
 
             return (
               <li key={character.id} className={liClasses}>
-                <h4 className='text-dh-gold mbe-4 text-center text-lg'>
+                <h4 className='text-dh-gold-light mbe-4 text-center text-lg'>
                   <span className='pe-2 font-bold'>{character.name}</span>(
                   {character.playerName})
                 </h4>
@@ -296,6 +303,7 @@ export default function Game({game}: Props) {
                     <LeaveGame
                       characterId={character.id}
                       label='Remove from Game'
+                      detail={character.name}
                       confirmMessage={`Remove ${character.name} from ${game.name}?`}
                       className='mbs-2 block w-full text-center'
                     />

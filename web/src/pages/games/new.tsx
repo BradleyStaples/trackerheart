@@ -3,7 +3,7 @@ import Wrapper from '../../components/Wrapper';
 
 export default function NewGamePage() {
   return (
-    <Wrapper>
+    <Wrapper title='New Game' subtitle='New Game'>
       <Game game={undefined} />
     </Wrapper>
   );

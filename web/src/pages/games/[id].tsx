@@ -12,8 +12,21 @@ export default function GamePage() {
   const game = useGame(id);
 
   return (
-    <Wrapper>
-      {game === undefined && <p className='text-center'>Loading...</p>}
+    <Wrapper
+      title={
+        game === undefined
+          ? 'Game'
+          : game === null
+            ? 'Game not found'
+            : game.name
+      }
+      subtitle={game ? game.name : 'Game'}
+    >
+      {game === undefined && (
+        <p role='status' className='text-center'>
+          Loading...
+        </p>
+      )}
       {game === null && (
         <>
           <p className='mbe-4 text-center'>Game not found.</p>

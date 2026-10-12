@@ -207,18 +207,19 @@ describe('ResourceIcons', () => {
       expect(handleRadio).not.toHaveBeenCalled();
     });
 
-    it('shows children beside the label', () => {
+    it('shows children beside the label, outside the radios', () => {
       render(
         <ResourceIcons {...hitPoints} handleRadio={jest.fn()}>
           <button type='button'>Extra</button>
         </ResourceIcons>,
       );
 
-      const group = screen.getByRole('radiogroup', {name: 'Hit Points'});
-      const extra = within(group).getByRole('button', {name: 'Extra'});
+      const extra = screen.getByRole('button', {name: 'Extra'});
       expect(extra.parentElement).toBe(
-        within(group).getByText('Hit Points').parentElement,
+        screen.getByText('Hit Points').parentElement,
       );
+      const group = screen.getByRole('radiogroup', {name: 'Hit Points'});
+      expect(group).not.toContainElement(extra);
     });
   });
 });

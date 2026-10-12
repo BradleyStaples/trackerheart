@@ -15,6 +15,7 @@ import {MAX_NAME_LENGTH, NOT_BLANK_PATTERN, hasChanges} from '../utils/utils';
 import ConfirmDialog from './ConfirmDialog';
 import ConfirmModal from './ConfirmModal';
 import Toast from './Toast';
+import RequiredTag from './RequiredTag';
 
 interface Props {
   character: Character | undefined;
@@ -98,13 +99,14 @@ export default function Character({character}: Props) {
   };
 
   const fieldClasses =
-    'mbe-4 w-full border-2 border-teal-400 rounded-sm bg-white px-2 py-1 focus:ring-3 focus:outline-none ring-dh-gold text-dh-blue';
+    'mbe-4 w-full border-2 border-teal-400 rounded-sm bg-white px-2 py-1 focus:ring-3 focus:outline-none ring-dh-gold text-dh-blue-dark';
 
   return (
     <>
       <form className='mx-auto w-68' onSubmit={handleSubmit}>
         <label>
           <span className='font-bold'>Character name:</span>
+          <RequiredTag />
           <input
             type='text'
             name='name'
@@ -120,6 +122,7 @@ export default function Character({character}: Props) {
         </label>
         <label>
           <span className='font-bold'>Player name:</span>
+          <RequiredTag />
           <input
             type='text'
             name='playerName'
@@ -234,9 +237,9 @@ export default function Character({character}: Props) {
       />
       <div className='border-dh-teal my-4 w-full border-t-2' />
       {game && (
-        <h3 className='text-dh-teal mbe-4 text-center text-xl font-semibold tracking-tight'>
+        <h3 className='text-dh-teal-light mbe-4 text-center text-xl font-semibold tracking-tight'>
           This character is part of{' '}
-          <span className='text-dh-gold font-bold'>{game.name}</span> by{' '}
+          <span className='text-dh-gold-light font-bold'>{game.name}</span> by{' '}
           {game.gameMasterName}
         </h3>
       )}

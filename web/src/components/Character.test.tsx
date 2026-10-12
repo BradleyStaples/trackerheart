@@ -6,6 +6,10 @@ import useGameForCharacter from '../hooks/useGameForCharacter';
 import type {Character as CharacterType, Game} from '../utils/types';
 import Character from './Character';
 
+// A toast's visible text is hidden from screen readers; this finds the copy
+// in its live region, which is what's announced.
+const announced = {ignore: '[aria-hidden="true"]'};
+
 jest.mock('next/router', () => ({useRouter: jest.fn()}));
 jest.mock('../hooks/useDataStore', () => ({
   __esModule: true,
@@ -80,15 +84,15 @@ beforeEach(() => {
   user = userEvent.setup();
 });
 
-const nameField = () => screen.getByLabelText('Character name:');
-const playerField = () => screen.getByLabelText('Player name:');
+const nameField = () => screen.getByRole('textbox', {name: 'Character name:'});
+const playerField = () => screen.getByRole('textbox', {name: 'Player name:'});
 const saveButton = () => screen.getByRole('button', {name: 'Save'});
 const resource = (label: string) =>
   within(screen.getByRole('radiogroup', {name: label}));
 const icon = (label: string, value: number) =>
   resource(label).getByRole('radio', {name: String(value)});
 const maxPicker = (label: string) =>
-  resource(label).getByRole('combobox', {name: 'Max'});
+  screen.getByRole('combobox', {name: `Max ${label}`});
 
 async function replaceText(field: HTMLElement, text: string) {
   await user.clear(field);
@@ -168,7 +172,9 @@ describe('Character', () => {
       router.query = {id: 'char1', saved: '1'};
       render(<Character character={character} />);
 
-      expect(screen.getByText('Character saved.')).toBeInTheDocument();
+      expect(
+        screen.getByText('Character saved.', announced),
+      ).toBeInTheDocument();
     });
 
     describe('resources', () => {
@@ -177,7 +183,7 @@ describe('Character', () => {
 
         expect(resource('Hope').getAllByRole('radio')).toHaveLength(7);
         expect(
-          resource('Hope').queryByRole('combobox'),
+          screen.queryByRole('combobox', {name: 'Max Hope'}),
         ).not.toBeInTheDocument();
       });
 
@@ -246,7 +252,9 @@ describe('Character', () => {
           armorSlots: 3,
           maxArmorSlots: 3,
         });
-        expect(await screen.findByText('Character saved.')).toBeInTheDocument();
+        expect(
+          await screen.findByText('Character saved.', announced),
+        ).toBeInTheDocument();
         expect(playerField()).toHaveValue('Alex');
         expect(router.replace).not.toHaveBeenCalled();
       });
@@ -261,7 +269,7 @@ describe('Character', () => {
         await user.click(icon('Hope', 6));
         await user.click(saveButton());
         expect(
-          await screen.findByText('Error saving, please try again.'),
+          await screen.findByText('Error saving, please try again.', announced),
         ).toBeInTheDocument();
         expect(saveButton()).toBeEnabled();
         consoleError.mockRestore();
@@ -298,7 +306,10 @@ describe('Character', () => {
 
         await confirmDelete();
         expect(
-          await screen.findByText('Error deleting, please try again.'),
+          await screen.findByText(
+            'Error deleting, please try again.',
+            announced,
+          ),
         ).toBeInTheDocument();
         consoleError.mockRestore();
       });

@@ -6,6 +6,7 @@ import ConfirmDialog from './ConfirmDialog';
 
 interface Props {
   buttonLabel: string;
+  buttonDetail?: string;
   buttonClasses?: string;
   buttonVariant?: ButtonVariant;
   buttonSize?: ButtonSize;
@@ -18,6 +19,7 @@ interface Props {
 
 export default function ConfirmModal({
   buttonLabel,
+  buttonDetail,
   buttonClasses,
   buttonVariant = 'destructive',
   buttonSize = 'large',
@@ -35,6 +37,7 @@ export default function ConfirmModal({
         variant={buttonVariant}
         size={buttonSize}
         label={buttonLabel}
+        detail={buttonDetail}
         onClick={() => setOpenModal(true)}
         className={buttonClasses}
       />

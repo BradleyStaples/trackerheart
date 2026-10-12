@@ -4,6 +4,10 @@ import useDataStore from '../hooks/useDataStore';
 import type {Game} from '../utils/types';
 import JoinGame from './JoinGame';
 
+// A toast's visible text is hidden from screen readers; this finds the copy
+// in its live region, which is what's announced.
+const announced = {ignore: '[aria-hidden="true"]'};
+
 jest.mock('../hooks/useDataStore', () => ({
   __esModule: true,
   default: jest.fn(),
@@ -28,7 +32,10 @@ beforeEach(() => {
 });
 
 async function join(code: string) {
-  await userEvent.type(screen.getByLabelText('Invite Code:'), code);
+  await userEvent.type(
+    screen.getByRole('textbox', {name: 'Invite Code:'}),
+    code,
+  );
   await userEvent.click(screen.getByRole('button', {name: 'Join Game'}));
 }
 
@@ -37,23 +44,29 @@ describe('JoinGame', () => {
     it('is required', () => {
       render(<JoinGame characterId='char1' />);
 
-      expect(screen.getByLabelText('Invite Code:')).toBeRequired();
+      expect(
+        screen.getByRole('textbox', {name: 'Invite Code:'}),
+      ).toBeRequired();
+      // marked for sighted users; screen readers hear it from the attribute
+      expect(screen.getByText('(required)')).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      );
     });
 
     it('describes the expected format', () => {
       render(<JoinGame characterId='char1' />);
 
-      expect(screen.getByLabelText('Invite Code:')).toHaveAttribute(
-        'title',
-        'Enter the 6-character Invite Code.',
-      );
+      expect(
+        screen.getByRole('textbox', {name: 'Invite Code:'}),
+      ).toHaveAttribute('title', 'Enter the 6-character Invite Code.');
     });
 
     // Browsers match the pattern against the whole value.
     function matchesPattern(value: string) {
       render(<JoinGame characterId='char1' />);
       const pattern = screen
-        .getByLabelText('Invite Code:')
+        .getByRole('textbox', {name: 'Invite Code:'})
         .getAttribute('pattern');
       return new RegExp(`^(?:${pattern})$`).test(value);
     }
@@ -79,7 +92,9 @@ describe('JoinGame', () => {
 
     await join('abc 123');
     expect(joinGame).toHaveBeenCalledWith('char1', 'abc 123');
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    for (const alert of screen.getAllByRole('alert')) {
+      expect(alert).toBeEmptyDOMElement();
+    }
   });
 
   it('shows that it is joining', async () => {
@@ -98,7 +113,7 @@ describe('JoinGame', () => {
 
     await join('ZZZ999');
     expect(
-      await screen.findByText('No Game found with that Share Code.'),
+      await screen.findByText('No Game found with that Share Code.', announced),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'Join Game'})).toBeInTheDocument();
   });
@@ -112,7 +127,10 @@ describe('JoinGame', () => {
 
     await join('ABC123');
     expect(
-      await screen.findByText('Unable to join this Game. Please try again.'),
+      await screen.findByText(
+        'Unable to join this Game. Please try again.',
+        announced,
+      ),
     ).toBeInTheDocument();
     expect(consoleError).toHaveBeenCalled();
     consoleError.mockRestore();

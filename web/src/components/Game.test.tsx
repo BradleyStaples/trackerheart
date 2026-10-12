@@ -6,6 +6,10 @@ import useDataStore from '../hooks/useDataStore';
 import type {Character, Game as GameType} from '../utils/types';
 import Game from './Game';
 
+// A toast's visible text is hidden from screen readers; this finds the copy
+// in its live region, which is what's announced.
+const announced = {ignore: '[aria-hidden="true"]'};
+
 jest.mock('next/router', () => ({useRouter: jest.fn()}));
 jest.mock('../hooks/useDataStore', () => ({
   __esModule: true,
@@ -70,8 +74,8 @@ beforeEach(() => {
   user = userEvent.setup();
 });
 
-const nameField = () => screen.getByLabelText('Game name:');
-const gmField = () => screen.getByLabelText('GM name:');
+const nameField = () => screen.getByRole('textbox', {name: 'Game name:'});
+const gmField = () => screen.getByRole('textbox', {name: 'GM name:'});
 const saveButton = () => screen.getByRole('button', {name: 'Save'});
 const fear = (value: number) =>
   within(screen.getByRole('radiogroup', {name: 'Fear'})).getByRole('radio', {
@@ -135,7 +139,7 @@ describe('Game', () => {
       await user.click(saveButton());
 
       expect(
-        await screen.findByText('Error saving, please try again.'),
+        await screen.findByText('Error saving, please try again.', announced),
       ).toBeInTheDocument();
       expect(router.replace).not.toHaveBeenCalled();
       consoleError.mockRestore();
@@ -155,7 +159,7 @@ describe('Game', () => {
       router.query = {id: 'game1', saved: '1'};
       render(<Game game={game} />);
 
-      expect(screen.getByText('Game saved.')).toBeInTheDocument();
+      expect(screen.getByText('Game saved.', announced)).toBeInTheDocument();
     });
 
     describe('Invite Code', () => {
@@ -167,14 +171,29 @@ describe('Game', () => {
         expect(field).toHaveAttribute('readonly');
       });
 
+      it('labels only the field, with Copy outside the label', () => {
+        render(<Game game={game} />);
+
+        expect(screen.getByRole('textbox', {name: 'Invite Code:'})).toBe(
+          screen.getByLabelText('Invite Code:'),
+        );
+        expect(
+          screen
+            .getByRole('button', {name: 'Copy Invite Code'})
+            .closest('label'),
+        ).toBeNull();
+      });
+
       it('copies without spaces', async () => {
         render(<Game game={game} />);
         const writeText = jest.spyOn(navigator.clipboard, 'writeText');
 
-        await user.click(screen.getByRole('button', {name: 'Copy'}));
+        await user.click(
+          screen.getByRole('button', {name: 'Copy Invite Code'}),
+        );
         expect(writeText).toHaveBeenCalledWith('ABC123');
         expect(
-          await screen.findByText('Invite Code copied.'),
+          await screen.findByText('Invite Code copied.', announced),
         ).toBeInTheDocument();
       });
 
@@ -187,9 +206,14 @@ describe('Game', () => {
           .spyOn(navigator.clipboard, 'writeText')
           .mockRejectedValue(new Error('denied'));
 
-        await user.click(screen.getByRole('button', {name: 'Copy'}));
+        await user.click(
+          screen.getByRole('button', {name: 'Copy Invite Code'}),
+        );
         expect(
-          await screen.findByText('Unable to copy, please try again.'),
+          await screen.findByText(
+            'Unable to copy, please try again.',
+            announced,
+          ),
         ).toBeInTheDocument();
         consoleError.mockRestore();
       });
@@ -229,7 +253,9 @@ describe('Game', () => {
           gameMasterName: 'Robin',
           fear: 5,
         });
-        expect(await screen.findByText('Game saved.')).toBeInTheDocument();
+        expect(
+          await screen.findByText('Game saved.', announced),
+        ).toBeInTheDocument();
         expect(nameField()).toHaveValue('Ashfall');
         expect(router.replace).not.toHaveBeenCalled();
 
@@ -258,7 +284,7 @@ describe('Game', () => {
         await user.click(fear(5));
         await user.click(saveButton());
         expect(
-          await screen.findByText('Error saving, please try again.'),
+          await screen.findByText('Error saving, please try again.', announced),
         ).toBeInTheDocument();
         expect(saveButton()).toBeEnabled();
         consoleError.mockRestore();
@@ -313,7 +339,10 @@ describe('Game', () => {
 
         await confirmDelete();
         expect(
-          await screen.findByText('Error deleting, please try again.'),
+          await screen.findByText(
+            'Error deleting, please try again.',
+            announced,
+          ),
         ).toBeInTheDocument();
         expect(router.replace).not.toHaveBeenCalled();
         consoleError.mockRestore();
@@ -388,13 +417,29 @@ describe('Game', () => {
       store.leaveGame.mockResolvedValue(undefined);
       render(<Game game={game} />);
 
-      await user.click(screen.getByRole('button', {name: 'Remove from Game'}));
+      await user.click(
+        screen.getByRole('button', {name: 'Remove from Game (Ember)'}),
+      );
       const dialog = screen.getByRole('dialog', {name: 'Remove from Game'});
       expect(
         within(dialog).getByText('Remove Ember from The Sunken Keep?'),
       ).toBeInTheDocument();
       await user.click(within(dialog).getByRole('button', {name: 'Leave'}));
       expect(store.leaveGame).toHaveBeenCalledWith('char1');
+    });
+
+    it('names each Remove from Game button after its Character, for screen readers', () => {
+      jest
+        .mocked(useCharactersInGame)
+        .mockReturnValue([character, {...character, id: 'char2', name: 'Bo'}]);
+      render(<Game game={game} />);
+
+      expect(
+        screen.getByRole('button', {name: 'Remove from Game (Ember)'}),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', {name: 'Remove from Game (Bo)'}),
+      ).toBeInTheDocument();
     });
   });
 });

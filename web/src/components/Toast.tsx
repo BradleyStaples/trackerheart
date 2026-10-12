@@ -49,10 +49,9 @@ export default function ToastComponent({
     return () => clearTimeout(timeout);
   }, [show, expired]);
 
-  if (!show || expired) return null;
+  const visible = show && !expired;
 
   const toastClasses = classnames({
-    // always the same spot in the viewport, wherever the page is scrolled
     'fixed top-[100px] left-1/2 z-50 min-w-48 -translate-x-1/2': true,
     'bg-blue-200': tone === 'success',
     'bg-red-200': tone === 'error',
@@ -64,10 +63,25 @@ export default function ToastComponent({
     'text-red-700': tone === 'error',
   });
 
+  // Screen readers can miss a live region that's added with its text, so this
+  // one stays mounted and only its text changes. The visible toast's text is
+  // hidden from them, so it isn't read twice.
   return (
-    <Toast className={toastClasses}>
-      <div className={textClasses}>{message}</div>
-      <ToastToggle onDismiss={hide} />
-    </Toast>
+    <>
+      <div role={tone === 'error' ? 'alert' : 'status'} className='sr-only'>
+        {visible ? message : ''}
+      </div>
+      {visible && (
+        <Toast role={undefined} className={toastClasses}>
+          <div aria-hidden='true' className={textClasses}>
+            {message}
+          </div>
+          <ToastToggle
+            onDismiss={hide}
+            className='focus:ring-dh-purple text-gray-500'
+          />
+        </Toast>
+      )}
+    </>
   );
 }
