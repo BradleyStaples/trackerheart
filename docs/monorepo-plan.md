@@ -44,6 +44,13 @@ agent instructions live in `web/AGENTS.md`. `ios/` and `android/` each have an
 host (for example Vercel) builds from the repo, its root directory must be
 `web/`.
 
+The web app's unit tests use Jest with React Testing Library, configured
+through `next/jest` in `web/jest.config.mjs`. Run them with
+`cd web && npm test`. Put each test next to the file it tests as
+`<name>.test.ts(x)`, but never under `src/pages/`, where Next.js would treat it
+as a route. Tests mock `utils/firestore.ts` and `next/router` rather than
+running Firebase in jsdom; the Firestore contract is tested in `firebase/`.
+
 ### 2. Document and test the contract — done
 
 - `docs/data-model.md`: every collection, field and range; server timestamps;
@@ -102,12 +109,12 @@ conversation in Xcode.
 
 GitHub Actions workflows filtered by path:
 
-| Path          | Runs                                       |
-| ------------- | ------------------------------------------ |
-| `web/**`      | `npm ci`, `npm run lint`, `npm run build`  |
-| `ios/**`      | `xcodebuild test` on a macOS runner        |
-| `android/**`  | `./gradlew lint test assembleDebug`        |
-| `firebase/**` | rules tests against the Firestore emulator |
+| Path          | Runs                                                  |
+| ------------- | ----------------------------------------------------- |
+| `web/**`      | `npm ci`, `npm run lint`, `npm test`, `npm run build` |
+| `ios/**`      | `xcodebuild test` on a macOS runner                   |
+| `android/**`  | `./gradlew lint test assembleDebug`                   |
+| `firebase/**` | rules tests against the Firestore emulator            |
 
 ## Porting map
 
