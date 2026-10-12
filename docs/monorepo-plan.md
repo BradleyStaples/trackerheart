@@ -51,8 +51,9 @@ installing under an Intel (Rosetta) Node breaks `next dev` on an arm64 one.
 
 The web app's unit tests use Jest with React Testing Library, configured through
 `next/jest` in `web/jest.config.mjs`. Run them with `cd web && npm test`. Put
-each test next to the file it tests as `<name>.test.ts(x)`, but never under
-`src/pages/`, where Next.js would treat it as a route. Tests mock
+each test next to the file it tests as `<name>.test.ts(x)`, except page tests:
+Next.js would treat any file under `src/pages/` as a route, so they go in
+`web/__tests__/pages/`, mirroring `src/pages/`. Tests mock
 `utils/firestore.ts` and `next/router` rather than running Firebase in jsdom;
 the Firestore contract is tested in `firebase/`. Component tests mock the hooks
 they use instead. Give `jest.mock` a factory, because automocking loads the real
