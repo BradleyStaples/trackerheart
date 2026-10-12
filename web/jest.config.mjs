@@ -5,5 +5,7 @@ const createJestConfig = nextJest({dir: './'});
 
 export default createJestConfig({
   testEnvironment: 'jsdom',
+  // so each test's expectations only see its own calls to shared mocks
+  clearMocks: true,
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
 });
