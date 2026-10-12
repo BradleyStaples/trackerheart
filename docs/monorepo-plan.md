@@ -44,6 +44,11 @@ agent instructions live in `web/AGENTS.md`. `ios/` and `android/` each have an
 host (for example Vercel) builds from the repo, its root directory must be
 `web/`.
 
+`web/.nvmrc` pins the Node version; run `nvm use` in `web/` before `npm`
+commands. On Apple silicon, use an arm64 build of Node: npm installs native
+packages (SWC, Tailwind, `oxc-parser`) for the running Node's architecture, so
+installing under an Intel (Rosetta) Node breaks `next dev` on an arm64 one.
+
 The web app's unit tests use Jest with React Testing Library, configured
 through `next/jest` in `web/jest.config.mjs`. Run them with
 `cd web && npm test`. Put each test next to the file it tests as
