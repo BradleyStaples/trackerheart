@@ -9,6 +9,8 @@ interface Props {
   buttonClasses?: string;
   buttonVariant?: ButtonVariant;
   buttonSize?: ButtonSize;
+  confirmLabel?: string;
+  cancelLabel?: string;
   message: string;
   onConfirm: () => void;
 }
@@ -18,6 +20,8 @@ export default function ConfirmModal({
   buttonClasses,
   buttonVariant = 'destructive',
   buttonSize = 'large',
+  confirmLabel,
+  cancelLabel,
   message,
   onConfirm,
 }: Props) {
@@ -39,6 +43,8 @@ export default function ConfirmModal({
           setOpenModal(false);
           onConfirm();
         }}
+        confirmLabel={confirmLabel}
+        cancelLabel={cancelLabel}
         onCancel={() => setOpenModal(false)}
       />
     </>

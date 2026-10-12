@@ -34,14 +34,16 @@ export default function LeaveGame({
   return (
     <div className={className}>
       <ConfirmModal
-        buttonLabel={status === 'leaving' ? 'Removing...' : label}
+        buttonLabel={status === 'leaving' ? 'Leaving...' : label}
         buttonVariant='tertiary'
         buttonSize='small'
         message={confirmMessage}
         onConfirm={handleClick}
+        confirmLabel='Leave'
+        cancelLabel='Stay'
       />
       <Toast
-        message='Unable to remove this Character. Please try again.'
+        message='Unable to leave Game. Please try again.'
         show={status === 'error'}
         onHide={() => setStatus('idle')}
         tone='error'

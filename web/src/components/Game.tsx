@@ -180,6 +180,7 @@ export default function Game({game}: Props) {
                 }
                 message={`Are you sure you want to delete ${game.name}? This cannot be undone.`}
                 onConfirm={handleDelete}
+                confirmLabel='Delete'
                 buttonSize='full'
               />
             </div>
@@ -227,6 +228,7 @@ export default function Game({game}: Props) {
       <ConfirmDialog
         message='Discard changes?'
         confirmLabel='Discard'
+        cancelLabel='Keep Editing'
         {...discardDialog}
       />
       {characters.length > 0 && (

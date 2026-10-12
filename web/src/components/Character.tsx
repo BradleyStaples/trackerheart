@@ -188,6 +188,7 @@ export default function Character({character}: Props) {
                 buttonSize='full'
                 message={`Are you sure you want to delete ${character.name}? This cannot be undone.`}
                 onConfirm={handleDelete}
+                confirmLabel='Delete'
               />
             </div>
           )}
@@ -226,6 +227,7 @@ export default function Character({character}: Props) {
       <ConfirmDialog
         message='Discard changes?'
         confirmLabel='Discard'
+        cancelLabel='Keep Editing'
         {...discardDialog}
       />
       <div className='border-dh-teal my-4 w-full border-t-2' />
