@@ -11,6 +11,9 @@ import SwiftUI
 /// `<icon>-outline` (the stroke of `<icon>.svg`) and `<icon>-fill` (its fill).
 enum ResourceIcon {
     case skull, heart, cross, star, shield
+    /// The slashed circle that starts every editable row and sets the value
+    /// to 0.
+    case zero
 
     /// How an icon is drawn, from "Resource icons" in docs/requirements.md.
     enum State {
@@ -29,6 +32,7 @@ enum ResourceIcon {
         case .cross: .crossOutline
         case .star: .starOutline
         case .shield: .shieldOutline
+        case .zero: .zeroOutline
         }
     }
 
@@ -39,6 +43,7 @@ enum ResourceIcon {
         case .cross: .crossFill
         case .star: .starFill
         case .shield: .shieldFill
+        case .zero: .zeroFill
         }
     }
 
@@ -93,4 +98,12 @@ struct Resource {
     static let armorSlots = Resource(label: "Armor Slots", icon: .shield, slots: 12, hasMax: true)
 
     static let all: [Resource] = [.fear, .hope, .hitPoints, .stress, .armorSlots]
+
+    /// The value with the label, singular for 1: "0 Hit Points", "1 Hit Point",
+    /// "3 Stress". Labels ending in a single "s" are plural.
+    func count(_ value: Int) -> String {
+        let isPlural = label.hasSuffix("s") && !label.hasSuffix("ss")
+        let singular = isPlural ? String(label.dropLast()) : label
+        return "\(value) \(value == 1 ? singular : label)"
+    }
 }

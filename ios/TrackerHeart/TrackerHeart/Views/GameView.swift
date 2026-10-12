@@ -202,7 +202,7 @@ struct GameView: View {
             .multilineTextAlignment(.center)
             .accessibilityAddTraits(.isHeader)
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 16) {
                 ResourceIconsRow(.hope, value: character.hope, max: Resource.hope.slots)
                 ResourceIconsRow(.hitPoints, value: character.hitPoints, max: character.maxHitPoints)
                 ResourceIconsRow(.stress, value: character.stress, max: character.maxStress)

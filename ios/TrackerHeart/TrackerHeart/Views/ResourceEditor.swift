@@ -5,8 +5,9 @@
 
 import SwiftUI
 
-/// An editable resource: its icon row, a Clear button, and for resources with
-/// a Max, a Max picker. Ported from web/src/components/ResourceIconsManager.tsx.
+/// An editable resource: its icon row and, for resources with a Max, a Max
+/// picker at the far end of the label's line. The row's 0 icon clears the
+/// value. Ported from web/src/components/ResourceIconsManager.tsx.
 ///
 /// Edits only change the bindings; saving them is up to the screen.
 struct ResourceEditor: View {
@@ -15,8 +16,6 @@ struct ResourceEditor: View {
     /// `nil` when the resource has no Max picker, in which case every slot is
     /// enabled.
     private let max: Binding<Int>?
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// - Parameter max: the resource's Max, shown as a picker from 0 to the
     ///   resource's slot count. Pass `nil` for resources without one, such as
@@ -30,22 +29,10 @@ struct ResourceEditor: View {
     private var currentMax: Int { max?.wrappedValue ?? resource.slots }
 
     var body: some View {
-        // At accessibility text sizes the controls sit above the icons, so the
-        // row of six still fits across the screen.
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-            : AnyLayout(HStackLayout(alignment: max == nil ? .center : .top, spacing: 8))
-
-        layout {
-            VStack(alignment: .leading, spacing: 8) {
-                if let max {
-                    maxPicker(max)
-                }
-                clearButton
+        ResourceIconsRow(resource, value: $value, max: currentMax) {
+            if let max {
+                maxPicker(max)
             }
-            .frame(minWidth: 72, alignment: .leading)
-
-            ResourceIconsRow(resource, value: $value, max: currentMax)
         }
     }
 
@@ -61,9 +48,9 @@ struct ResourceEditor: View {
             }
         )
 
-        return VStack(alignment: .leading, spacing: 4) {
+        return HStack(spacing: 8) {
             Text("Max")
-                .font(Theme.Fonts.fieldLabel)
+                .font(Theme.Fonts.bodyText)
                 .foregroundStyle(Theme.Colors.gray)
             Picker("\(resource.label) Max", selection: clampingMax) {
                 ForEach(0...resource.slots, id: \.self) { number in
@@ -75,14 +62,6 @@ struct ResourceEditor: View {
             .tint(Theme.Colors.blue)
             .background(.white, in: .rect(cornerRadius: 6))
         }
-    }
-
-    private var clearButton: some View {
-        Button("Clear") {
-            value = 0
-        }
-        .buttonStyle(.tertiary.size(.small))
-        .accessibilityLabel("Clear \(resource.label)")
     }
 }
 
