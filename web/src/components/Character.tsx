@@ -186,6 +186,7 @@ export default function Character({character}: Props) {
                   deleteStatus === 'deleting' ? 'Deleting...' : 'Delete'
                 }
                 buttonSize='full'
+                title='Delete Character'
                 message={`Are you sure you want to delete ${character.name}? This cannot be undone.`}
                 onConfirm={handleDelete}
                 confirmLabel='Delete'
@@ -225,6 +226,7 @@ export default function Character({character}: Props) {
         </div>
       </form>
       <ConfirmDialog
+        title='Unsaved Changes'
         message='Discard changes?'
         confirmLabel='Discard'
         cancelLabel='Keep Editing'

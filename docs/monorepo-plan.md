@@ -49,12 +49,14 @@ commands. On Apple silicon, use an arm64 build of Node: npm installs native
 packages (SWC, Tailwind, `oxc-parser`) for the running Node's architecture, so
 installing under an Intel (Rosetta) Node breaks `next dev` on an arm64 one.
 
-The web app's unit tests use Jest with React Testing Library, configured
-through `next/jest` in `web/jest.config.mjs`. Run them with
-`cd web && npm test`. Put each test next to the file it tests as
-`<name>.test.ts(x)`, but never under `src/pages/`, where Next.js would treat it
-as a route. Tests mock `utils/firestore.ts` and `next/router` rather than
-running Firebase in jsdom; the Firestore contract is tested in `firebase/`.
+The web app's unit tests use Jest with React Testing Library, configured through
+`next/jest` in `web/jest.config.mjs`. Run them with `cd web && npm test`. Put
+each test next to the file it tests as `<name>.test.ts(x)`, but never under
+`src/pages/`, where Next.js would treat it as a route. Tests mock
+`utils/firestore.ts` and `next/router` rather than running Firebase in jsdom;
+the Firestore contract is tested in `firebase/`. Component tests mock the hooks
+they use instead. Give `jest.mock` a factory, because automocking loads the real
+module first, and with it Firebase.
 
 ### 2. Document and test the contract — done
 

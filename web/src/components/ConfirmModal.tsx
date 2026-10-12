@@ -11,6 +11,7 @@ interface Props {
   buttonSize?: ButtonSize;
   confirmLabel?: string;
   cancelLabel?: string;
+  title: string;
   message: string;
   onConfirm: () => void;
 }
@@ -22,6 +23,7 @@ export default function ConfirmModal({
   buttonSize = 'large',
   confirmLabel,
   cancelLabel,
+  title,
   message,
   onConfirm,
 }: Props) {
@@ -38,6 +40,7 @@ export default function ConfirmModal({
       />
       <ConfirmDialog
         show={openModal}
+        title={title}
         message={message}
         onConfirm={() => {
           setOpenModal(false);

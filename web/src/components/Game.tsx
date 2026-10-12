@@ -178,6 +178,7 @@ export default function Game({game}: Props) {
                 buttonLabel={
                   deleteStatus === 'deleting' ? 'Deleting...' : 'Delete'
                 }
+                title='Delete Game'
                 message={`Are you sure you want to delete ${game.name}? This cannot be undone.`}
                 onConfirm={handleDelete}
                 confirmLabel='Delete'
@@ -226,6 +227,7 @@ export default function Game({game}: Props) {
         </div>
       </form>
       <ConfirmDialog
+        title='Unsaved Changes'
         message='Discard changes?'
         confirmLabel='Discard'
         cancelLabel='Keep Editing'

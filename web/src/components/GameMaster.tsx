@@ -26,7 +26,6 @@ export default function GameMaster() {
         As GM, Your Games:
       </h3>
       <ul>
-        {games === undefined && <li className='pb-4'>Loading...</li>}
         {games.length === 0 && (
           <li className='pb-4'>You do not have any Games.</li>
         )}

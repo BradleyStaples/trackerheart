@@ -88,6 +88,8 @@ that returns to the previous screen:
 - **"As a Player, Your Characters:"**: the user's Characters, each opening its
   Character screen, or "You do not have any Characters." Then an "Add New
   Character" button.
+- There is no separate loading state: each list shows its empty message until
+  its documents arrive.
 
 ### New Game and Game
 
@@ -118,8 +120,8 @@ One form serves both creating and editing a Game.
     it, then returns Home, so Back can't return to the deleted Game. On failure
     show "Error deleting, please try again."
   - Leaving the screen with unsaved edits, by Back or any link, asks "Discard
-    changes?" with **Discard** and **Cancel**. On the web, reloading or closing
-    the tab shows the browser's own prompt instead.
+    changes?" with **Discard** and **Keep Editing**. On the web, reloading or
+    closing the tab shows the browser's own prompt instead.
 - **"Characters in game: <count>"** (only when there are any): each joined
   Character's name and player name, with Hope, Hit Points, Stress and Armor
   Slots shown read-only and updating whenever the player saves. Each has a
@@ -192,6 +194,19 @@ readers.
   screen, above the system bar insets. Use `SnackbarDuration.Short` and
   `withDismissAction = true`, and set the colors for each tone. TalkBack
   announces a Snackbar automatically.
+
+## Confirmation dialogs
+
+Delete, Remove from Game, Leave Game and "Discard changes?" each ask in a dialog
+with the question, a confirm button and a cancel button. Dismissing the dialog
+any other way counts as cancel.
+
+- **Web:** `ConfirmDialog` (`web/src/components/ConfirmDialog.tsx`), a Flowbite
+  `Modal`. A visually hidden title names it for screen readers: "Delete Game",
+  "Delete Character", "Remove from Game", "Leave Game" or "Unsaved Changes".
+  Escape, its close (X) button and clicking outside it all cancel.
+- **iOS and Android:** the system alert dialog, which screen readers announce
+  with its text. Dismissing it the platform's usual way cancels.
 
 ## Resource icons
 

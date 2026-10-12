@@ -41,18 +41,20 @@ struct ConfirmButton: View {
 }
 
 extension View {
-    /// Asks `message` with Confirm and Cancel buttons while `isPresented` is
-    /// true, calling `onConfirm` if the user confirms. For confirmations not
-    /// started by a button, such as "Discard changes?" when leaving a screen.
+    /// Asks `message` with confirm and cancel buttons (Confirm and Cancel by
+    /// default) while `isPresented` is true, calling `onConfirm` if the user
+    /// confirms. For confirmations not started by a button, such as "Discard
+    /// changes?" when leaving a screen.
     func confirmation(
         _ message: String,
         isPresented: Binding<Bool>,
         confirmLabel: String = "Confirm",
+        cancelLabel: String = "Cancel",
         onConfirm: @escaping () -> Void
     ) -> some View {
         alert(message, isPresented: isPresented) {
             Button(confirmLabel, role: .destructive, action: onConfirm)
-            Button("Cancel", role: .cancel) {}
+            Button(cancelLabel, role: .cancel) {}
         }
     }
 }

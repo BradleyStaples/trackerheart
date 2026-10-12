@@ -37,6 +37,7 @@ export default function LeaveGame({
         buttonLabel={status === 'leaving' ? 'Leaving...' : label}
         buttonVariant='tertiary'
         buttonSize='small'
+        title={label}
         message={confirmMessage}
         onConfirm={handleClick}
         confirmLabel='Leave'

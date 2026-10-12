@@ -74,7 +74,8 @@ struct CharacterView: View {
         .confirmation(
             "Discard changes?",
             isPresented: $isConfirmingDiscard,
-            confirmLabel: "Discard"
+            confirmLabel: "Discard",
+            cancelLabel: "Keep Editing"
         ) {
             router.goBack()
         }
