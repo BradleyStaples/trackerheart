@@ -1,16 +1,13 @@
 package com.trackerheart.ui.game
 
 import android.content.ClipData
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -19,12 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,15 +46,18 @@ import com.trackerheart.model.Character
 import com.trackerheart.model.Game
 import com.trackerheart.ui.components.ButtonSize
 import com.trackerheart.ui.components.ButtonVariant
+import com.trackerheart.ui.components.CenteredText
 import com.trackerheart.ui.components.ConfirmButton
-import com.trackerheart.ui.components.ConfirmDialog
+import com.trackerheart.ui.components.DiscardChangesGuard
 import com.trackerheart.ui.components.NameTextField
 import com.trackerheart.ui.components.Resource
 import com.trackerheart.ui.components.ResourceEditor
 import com.trackerheart.ui.components.ResourceIconsRow
+import com.trackerheart.ui.components.SaveDeleteButtons
 import com.trackerheart.ui.components.StatusMessage
 import com.trackerheart.ui.components.TrackerButton
 import com.trackerheart.ui.components.TrackerScaffold
+import com.trackerheart.ui.components.UnavailableMessage
 import com.trackerheart.ui.components.showStatus
 import com.trackerheart.ui.theme.BrandBlueDark
 import com.trackerheart.ui.theme.BrandGoldLight
@@ -69,9 +66,6 @@ import com.trackerheart.ui.theme.BrandTeal
 import com.trackerheart.ui.theme.TrackerHeartTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-
-/** Where the user was going when asked "Discard changes?". */
-private enum class PendingExit { Back, License }
 
 /**
  * The New Game and Game screens, which share one form. Ported from
@@ -97,7 +91,6 @@ fun GameScreen(
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
     val clipboard = LocalClipboard.current
-    var pendingExit by rememberSaveable { mutableStateOf<PendingExit?>(null) }
 
     val currentOnCreated by rememberUpdatedState(onCreated)
     val currentOnGoHome by rememberUpdatedState(onGoHome)
@@ -116,68 +109,42 @@ fun GameScreen(
         }
     }
 
-    fun leave(exit: PendingExit) {
-        if (uiState.hasUnsavedChanges) {
-            pendingExit = exit
-        } else {
-            exit.go(onBack, onLicenseClick)
-        }
-    }
-
-    BackHandler(enabled = uiState.hasUnsavedChanges) { pendingExit = PendingExit.Back }
-
-    GameContent(
-        uiState = uiState,
-        snackbarHostState = snackbarHostState,
-        onUp = { leave(PendingExit.Back) },
-        onLicenseClick = { leave(PendingExit.License) },
-        onNameChange = viewModel::updateName,
-        onGameMasterNameChange = viewModel::updateGameMasterName,
-        onFearChange = viewModel::updateFear,
-        onCopyInviteCode = { shareCode ->
-            scope.launch {
-                val copied = try {
-                    clipboard.setClipEntry(
-                        ClipEntry(ClipData.newPlainText(resources.getString(R.string.invite_code), shareCode)),
+    DiscardChangesGuard(uiState.hasUnsavedChanges, onBack, onLicenseClick) { onUp, onGuardedLicenseClick ->
+        GameContent(
+            uiState = uiState,
+            snackbarHostState = snackbarHostState,
+            onUp = onUp,
+            onLicenseClick = onGuardedLicenseClick,
+            onNameChange = viewModel::updateName,
+            onGameMasterNameChange = viewModel::updateGameMasterName,
+            onFearChange = viewModel::updateFear,
+            onCopyInviteCode = { shareCode ->
+                scope.launch {
+                    val copied = try {
+                        clipboard.setClipEntry(
+                            ClipEntry(ClipData.newPlainText(resources.getString(R.string.invite_code), shareCode)),
+                        )
+                        true
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        false
+                    }
+                    snackbarHostState.showStatus(
+                        if (copied) {
+                            StatusMessage.info(resources.getString(R.string.invite_code_copied))
+                        } else {
+                            StatusMessage.error(resources.getString(R.string.copy_failed))
+                        },
                     )
-                    true
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    false
                 }
-                snackbarHostState.showStatus(
-                    if (copied) {
-                        StatusMessage.info(resources.getString(R.string.invite_code_copied))
-                    } else {
-                        StatusMessage.error(resources.getString(R.string.copy_failed))
-                    },
-                )
-            }
-        },
-        onSave = viewModel::save,
-        onDelete = viewModel::delete,
-        onRemoveCharacter = viewModel::removeCharacter,
-        onGoHome = onGoHome,
-    )
-
-    pendingExit?.let { exit ->
-        ConfirmDialog(
-            message = stringResource(R.string.discard_changes),
-            onConfirm = {
-                pendingExit = null
-                exit.go(onBack, onLicenseClick)
             },
-            onDismiss = { pendingExit = null },
-            confirmLabel = stringResource(R.string.discard),
-            cancelLabel = stringResource(R.string.keep_editing),
+            onSave = viewModel::save,
+            onDelete = viewModel::delete,
+            onRemoveCharacter = viewModel::removeCharacter,
+            onGoHome = onGoHome,
         )
     }
-}
-
-private fun PendingExit.go(onBack: () -> Unit, onLicenseClick: () -> Unit) = when (this) {
-    PendingExit.Back -> onBack()
-    PendingExit.License -> onLicenseClick()
 }
 
 /** The screen's layout, separate from the ViewModel so it can be previewed. */
@@ -209,8 +176,8 @@ private fun GameContent(
     ) {
         when (uiState.loadState) {
             GameLoadState.Loading -> CenteredText(stringResource(R.string.loading))
-            GameLoadState.NotFound -> Unavailable(stringResource(R.string.game_not_found), onGoHome)
-            GameLoadState.Failed -> Unavailable(stringResource(R.string.game_load_failed), onGoHome)
+            GameLoadState.NotFound -> UnavailableMessage(stringResource(R.string.game_not_found), onGoHome)
+            GameLoadState.Failed -> UnavailableMessage(stringResource(R.string.game_load_failed), onGoHome)
             GameLoadState.Loaded -> {
                 GameForm(
                     uiState = uiState,
@@ -235,25 +202,6 @@ private fun GameContent(
 }
 
 @Composable
-private fun CenteredText(text: String) {
-    Text(text, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-}
-
-/** Shown when there's no Game to edit, with a way Home. */
-@Composable
-private fun Unavailable(message: String, onGoHome: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        CenteredText(message)
-        TrackerButton(
-            label = stringResource(R.string.home),
-            onClick = onGoHome,
-            variant = ButtonVariant.Secondary,
-            size = ButtonSize.Full,
-        )
-    }
-}
-
-@Composable
 private fun GameForm(
     uiState: GameUiState,
     onNameChange: (String) -> Unit,
@@ -271,8 +219,8 @@ private fun GameForm(
             InviteCodeField(game.shareCode, onCopy = { onCopyInviteCode(game.shareCode) })
         }
         ResourceEditor(Resource.Fear, uiState.draft.fear, onFearChange)
-        ActionButtons(
-            game = game,
+        SaveDeleteButtons(
+            deleteMessage = game?.let { stringResource(R.string.delete_game_message, it.name) },
             isSaving = uiState.isSaving,
             isDeleting = uiState.isDeleting,
             canSave = uiState.canSave,
@@ -325,48 +273,6 @@ private fun InviteCodeField(shareCode: String, onCopy: () -> Unit) {
                 variant = ButtonVariant.Secondary,
                 size = ButtonSize.Small,
                 detail = label,
-            )
-        }
-    }
-}
-
-/**
- * Delete and Save side by side and equally wide, or, for a new Game, Save
- * alone at the same width in the middle (the web's four-column grid).
- */
-@Composable
-private fun ActionButtons(
-    game: Game?,
-    isSaving: Boolean,
-    isDeleting: Boolean,
-    canSave: Boolean,
-    onSave: () -> Unit,
-    onDelete: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        val buttonWidth = (maxWidth - ActionSpacing) / 2
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(ActionSpacing, Alignment.CenterHorizontally),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            if (game != null) {
-                ConfirmButton(
-                    label = stringResource(if (isDeleting) R.string.deleting else R.string.delete),
-                    message = stringResource(R.string.delete_game_message, game.name),
-                    onConfirm = onDelete,
-                    size = ButtonSize.Full,
-                    enabled = !isDeleting && !isSaving,
-                    confirmLabel = stringResource(R.string.delete),
-                    modifier = Modifier.width(buttonWidth),
-                )
-            }
-            TrackerButton(
-                label = stringResource(if (isSaving) R.string.saving else R.string.save),
-                onClick = onSave,
-                size = ButtonSize.Full,
-                enabled = canSave,
-                modifier = Modifier.width(buttonWidth),
             )
         }
     }
@@ -443,8 +349,6 @@ private fun CharacterCard(game: Game, character: Character, isRemoving: Boolean,
         )
     }
 }
-
-private val ActionSpacing = 16.dp
 
 // Tailwind's teal-400, the web's field border, as in NameTextField.
 private val FieldBorder = Color(0xFF00D5BE)

@@ -18,8 +18,10 @@ sealed interface Route {
     @Serializable
     data object NewCharacter : Route
 
+    /** [saved] is true when a new Character opens here after its first
+     *  save, to show "Character saved." */
     @Serializable
-    data class Character(val id: String) : Route
+    data class Character(val id: String, val saved: Boolean = false) : Route
 
     @Serializable
     data object License : Route

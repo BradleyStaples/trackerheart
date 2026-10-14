@@ -349,7 +349,7 @@ rejects anything else.
   > Character's name, player name and read-only resources updating live, each
   > with Remove from Game and its confirmation.
 
-- [ ] **14. Character screen**
+- [x] **14. Character screen**
 
   > Build the New Character / Character screen from docs/requirements.md, with a
   > CharacterViewModel, reusing the patterns from the Game screen. Include the

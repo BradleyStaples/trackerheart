@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -62,6 +63,9 @@ internal fun limitLength(text: String, maxLength: Int = MAX_NAME_LENGTH): String
  * [required] adds "(required)" after the label. TalkBack has no required state
  * for text fields, so the field's description says it instead ("Game name,
  * required"), as on iOS.
+ *
+ * Names capitalize each word by default; other fields, such as the Invite
+ * Code, pass their own [keyboardOptions].
  */
 @Composable
 fun NameTextField(
@@ -71,6 +75,8 @@ fun NameTextField(
     modifier: Modifier = Modifier,
     required: Boolean = true,
     maxLength: Int = MAX_NAME_LENGTH,
+    keyboardOptions: KeyboardOptions = NameKeyboardOptions,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
@@ -98,10 +104,8 @@ fun NameTextField(
             singleLine = true,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = BrandBlueDark),
             cursorBrush = SolidColor(BrandBlueDark),
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Words,
-                imeAction = ImeAction.Done,
-            ),
+            keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
             interactionSource = interactionSource,
             modifier = Modifier
                 .fillMaxWidth()
@@ -123,6 +127,12 @@ fun NameTextField(
         )
     }
 }
+
+/** Capitalizes each word, as names are written. */
+private val NameKeyboardOptions = KeyboardOptions(
+    capitalization = KeyboardCapitalization.Words,
+    imeAction = ImeAction.Done,
+)
 
 // Tailwind's teal-400, the web's field border.
 private val FieldBorder = Color(0xFF00D5BE)

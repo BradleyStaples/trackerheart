@@ -6,8 +6,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
 import com.trackerheart.R
+import com.trackerheart.ui.character.CharacterScreen
 import com.trackerheart.ui.game.GameScreen
 import com.trackerheart.ui.home.HomeScreen
 
@@ -20,7 +20,8 @@ import com.trackerheart.ui.home.HomeScreen
 fun TrackerHeartNavHost(navController: NavHostController = rememberNavController()) {
     val onUp: () -> Unit = { navController.navigateUp() }
     val onLicenseClick: () -> Unit = { navController.navigate(Route.License) }
-    // Pops everything above Home, so Back can't return to a deleted Game.
+    // Pops everything above Home, so Back can't return to a deleted Game or
+    // Character.
     val onGoHome: () -> Unit = { navController.popBackStack(Route.Home, inclusive = false) }
 
     NavHost(navController = navController, startDestination = Route.Home) {
@@ -57,15 +58,26 @@ fun TrackerHeartNavHost(navController: NavHostController = rememberNavController
                 onGoHome = onGoHome,
             )
         }
+        // New Character and Character share one screen, as New Game and
+        // Game do.
         composable<Route.NewCharacter> {
-            PlaceholderScreen(stringResource(R.string.new_character), onUp = onUp, onLicenseClick = onLicenseClick)
-        }
-        composable<Route.Character> { entry ->
-            val route = entry.toRoute<Route.Character>()
-            PlaceholderScreen(
-                stringResource(R.string.placeholder_character, route.id),
-                onUp = onUp,
+            CharacterScreen(
+                onBack = onUp,
                 onLicenseClick = onLicenseClick,
+                onCreated = { id ->
+                    navController.navigate(Route.Character(id, saved = true)) {
+                        popUpTo<Route.NewCharacter> { inclusive = true }
+                    }
+                },
+                onGoHome = onGoHome,
+            )
+        }
+        composable<Route.Character> {
+            CharacterScreen(
+                onBack = onUp,
+                onLicenseClick = onLicenseClick,
+                onCreated = {},
+                onGoHome = onGoHome,
             )
         }
         composable<Route.License> {

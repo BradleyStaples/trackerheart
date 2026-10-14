@@ -44,7 +44,7 @@ enum class ButtonVariant {
     /** Gold, for the main action, such as Save. */
     Primary,
 
-    /** Teal, such as Join Game. */
+    /** Teal, such as Home on screens when nothing loads. */
     Secondary,
 
     /** Blue, for minor actions, such as Add New Game or Copy. */

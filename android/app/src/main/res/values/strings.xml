@@ -56,8 +56,27 @@
     <string name="stay">Stay</string>
     <string name="leave_game_failed">Unable to leave Game. Please try again.</string>
 
+    <!-- New Character and Character -->
+    <string name="character">Character</string>
+    <string name="character_name">Character name</string>
+    <string name="player_name">Player name</string>
+    <string name="character_not_found">Character not found.</string>
+    <string name="character_load_failed">Unable to load this Character. Please try again.</string>
+    <string name="character_saved">Character saved.</string>
+    <string name="delete_character_message">Are you sure you want to delete %1$s? This cannot be undone.</string>
+    <!-- "This character is part of <game> by <GM name>", with the Game's name highlighted -->
+    <string name="character_part_of_game">This character is part of %1$s by %2$s</string>
+    <string name="leave_game">Leave Game</string>
+    <string name="leaving">Leaving...</string>
+    <!-- For example "Leave The Sablewood?" -->
+    <string name="leave_game_message">Leave %1$s?</string>
+    <string name="join_a_game">Join a Game</string>
+    <string name="join_game">Join Game</string>
+    <string name="joining">Joining...</string>
+    <string name="join_game_not_found">No Game found with that Share Code.</string>
+    <string name="join_game_failed">Unable to join this Game. Please try again.</string>
+
     <!-- Placeholders for screens not built yet -->
-    <string name="placeholder_character">Character %1$s</string>
     <string name="placeholder_coming_soon">This screen is coming soon.</string>
 
     <!-- Resources (docs/requirements.md, "Resource icons") -->
