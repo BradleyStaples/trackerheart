@@ -211,7 +211,7 @@ rejects anything else.
   > the create and update maps for a Game, a Character and a ShareCodes entry
   > contain exactly those fields, with integers as Int and never Double.
 
-- [ ] **5. Share codes**
+- [x] **5. Share codes**
 
   > Port createShareCode from web/src/utils/utils.ts to data/ShareCode.kt, using
   > java.security.SecureRandom and the same rejection of bytes ≥ 252. Add
