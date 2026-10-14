@@ -157,7 +157,7 @@ mention the difference.
   per Character, minSdk 26, ViewModels with `StateFlow`, Navigation Compose, and
   a `Repository` interface so tests can use a fake.
 
-- [ ] **2. Firebase and app configuration**
+- [x] **2. Firebase and app configuration**
 
   > Add to the version catalog (gradle/libs.versions.toml) and the build files:
   > the com.google.gms.google-services plugin; the Firebase BoM with
