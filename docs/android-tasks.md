@@ -371,7 +371,7 @@ rejects anything else.
   > with working links (AnnotatedString with LinkAnnotation.Url) and the MIT
   > License from LICENSE. This screen has no License & Credits link of its own.
 
-- [ ] **16. App icon**
+- [x] **16. App icon**
 
   > Create the adaptive app icon from docs/trackerheart_logo.webp, as described
   > under "App icons" in docs/requirements.md. Convert it to PNG with sips, then
