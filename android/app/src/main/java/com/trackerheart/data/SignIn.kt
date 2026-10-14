@@ -28,8 +28,16 @@ class FirebaseAuthProvider : AuthProvider {
         // Wait for Auth to restore any saved user from disk. On Android there
         // is no authStateReady(); an AuthStateListener fires once restoration
         // finishes (the first callback always runs, even if there is no user).
+        // Only that first callback matters: remove the listener as soon as it
+        // fires, because a later sign-in fires it again, and resuming twice
+        // crashes.
         suspendCancellableCoroutine { cont ->
-            val listener = FirebaseAuth.AuthStateListener { cont.resume(Unit) }
+            val listener = object : FirebaseAuth.AuthStateListener {
+                override fun onAuthStateChanged(firebaseAuth: FirebaseAuth) {
+                    firebaseAuth.removeAuthStateListener(this)
+                    if (cont.isActive) cont.resume(Unit)
+                }
+            }
             auth.addAuthStateListener(listener)
             cont.invokeOnCancellation { auth.removeAuthStateListener(listener) }
         }

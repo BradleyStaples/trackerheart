@@ -260,7 +260,7 @@ rejects anything else.
   > where web/src/utils/firestore.ts does, and wait for sign-in before
   > listening. Cancelling the collector must remove every listener (awaitClose).
 
-- [ ] **9. Try it against Firebase**
+- [x] **9. Try it against Firebase**
 
   > Add a temporary debug screen, shown in place of the sample screen, with
   > buttons that call every repository function in order: create a Game, create
