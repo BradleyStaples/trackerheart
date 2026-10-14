@@ -75,7 +75,13 @@ can't compute colors, so color contrast isn't covered; check it by hand against
   perform. Rules changes are tested once here instead of in each app. Run with
   `cd firebase && npm test` (needs Java 21+; the emulator listens on port 8080).
 
-### 3. Android app (`android/`) — not started
+### 3. Android app (`android/`) — in progress
+
+Project setup (S1–S2) and Firebase registration (S3) are done: the **Empty
+Activity** (Compose) project was created at `android/` with package
+`com.trackerheart`, minSdk 26, Kotlin DSL, and `google-services.json` is in
+`android/app/`. The build tasks in `docs/android-tasks.md` are being worked
+through one per Claude conversation.
 
 `docs/android-tasks.md` has the setup steps below in more detail, then the
 ordered build tasks, one per Claude conversation, as `docs/ios-tasks.md` did
