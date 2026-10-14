@@ -198,7 +198,7 @@ mention the difference.
 These tasks must match `docs/data-model.md` exactly. `firebase/firestore.rules`
 rejects anything else.
 
-- [ ] **4. Models**
+- [x] **4. Models**
 
   > Port web/src/utils/types.ts to Kotlin data classes in model/: Game,
   > Character, GameInput and CharacterInput. Read documents from a
