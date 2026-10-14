@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.TrackerHeart" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.TrackerHeart" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Set window background to brand purple so there's no white flash at launch -->
+        <item name="android:windowBackground">@color/brand_purple</item>
+    </style>
 </resources>

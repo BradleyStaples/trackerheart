@@ -173,7 +173,7 @@ mention the difference.
 
   Check: the app still runs, and Logcat (filter "Firebase") shows no errors.
 
-- [ ] **3. Theme and fonts**
+- [x] **3. Theme and fonts**
 
   > Create ui/theme/ with the eight brand colors from docs/requirements.md
   > ("Visual design"), a Material 3 color scheme that keeps the brand colors in

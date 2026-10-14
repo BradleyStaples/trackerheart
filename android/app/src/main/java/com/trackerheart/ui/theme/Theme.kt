@@ -1,57 +1,59 @@
+@file:OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+
 package com.trackerheart.ui.theme
 
 import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowInsetsControllerCompat
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+// The app uses a fixed purple background in both light and dark system appearances,
+// so one color scheme covers both. The same approach as the iOS asset catalog, which
+// uses identical color values for light and dark variants.
+private val TrackerHeartColorScheme = darkColorScheme(
+    primary = BrandBlue,
     onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    primaryContainer = BrandBlueDark,
+    onPrimaryContainer = Color.White,
+    secondary = BrandTeal,
+    onSecondary = BrandPurple,
+    tertiary = BrandGold,
+    onTertiary = BrandPurple,
+    background = BrandPurple,
+    onBackground = BrandGray,
+    surface = BrandPurple,
+    onSurface = BrandGray,
+    // Input field backgrounds sit on a slightly lighter purple
+    surfaceVariant = Color(0xFF7B57B8),
+    // Input field text uses blue-dark per docs/requirements.md § "Visual design"
+    onSurfaceVariant = BrandBlueDark,
+    outline = BrandTeal,
+    outlineVariant = BrandTeal.copy(alpha = 0.4f),
+    error = Color(0xFFFF6B6B),
+    onError = Color.White,
 )
 
 @Composable
-fun TrackerHeartTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+fun TrackerHeartTheme(content: @Composable () -> Unit) {
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            // Background is always dark purple, so status and navigation bar icons
+            // must be light (white) in both light and dark system appearances.
+            WindowInsetsControllerCompat(window, view).apply {
+                isAppearanceLightStatusBars = false
+                isAppearanceLightNavigationBars = false
+            }
         }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
     }
 
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = TrackerHeartColorScheme,
         typography = Typography,
         content = content
     )
