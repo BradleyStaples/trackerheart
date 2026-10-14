@@ -25,8 +25,38 @@
     <string name="new_game">New Game</string>
     <string name="new_character">New Character</string>
 
+    <!-- New Game and Game -->
+    <string name="game">Game</string>
+    <string name="game_name">Game name</string>
+    <string name="gm_name">GM name</string>
+    <string name="invite_code">Invite Code</string>
+    <string name="copy">Copy</string>
+    <string name="save">Save</string>
+    <string name="saving">Saving...</string>
+    <string name="delete">Delete</string>
+    <string name="deleting">Deleting...</string>
+    <string name="home">Home</string>
+    <string name="game_not_found">Game not found.</string>
+    <string name="game_load_failed">Unable to load this Game. Please try again.</string>
+    <string name="game_saved">Game saved.</string>
+    <string name="error_saving">Error saving, please try again.</string>
+    <string name="error_deleting">Error deleting, please try again.</string>
+    <string name="invite_code_copied">Invite Code copied.</string>
+    <string name="copy_failed">Unable to copy, please try again.</string>
+    <string name="delete_game_message">Are you sure you want to delete %1$s? This cannot be undone.</string>
+    <string name="discard_changes">Discard changes?</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep Editing</string>
+    <string name="characters_in_game">Characters in game: %1$d</string>
+    <string name="remove_from_game">Remove from Game</string>
+    <string name="removing">Removing...</string>
+    <!-- For example "Remove Marlowe from The Sablewood?" -->
+    <string name="remove_from_game_message">Remove %1$s from %2$s?</string>
+    <string name="leave">Leave</string>
+    <string name="stay">Stay</string>
+    <string name="leave_game_failed">Unable to leave Game. Please try again.</string>
+
     <!-- Placeholders for screens not built yet -->
-    <string name="placeholder_game">Game %1$s</string>
     <string name="placeholder_character">Character %1$s</string>
     <string name="placeholder_coming_soon">This screen is coming soon.</string>
 

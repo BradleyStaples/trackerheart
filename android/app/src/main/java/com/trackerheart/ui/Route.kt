@@ -10,8 +10,10 @@ sealed interface Route {
     @Serializable
     data object NewGame : Route
 
+    /** [saved] is true when a new Game opens here after its first save, to
+     *  show "Game saved." */
     @Serializable
-    data class Game(val id: String) : Route
+    data class Game(val id: String, val saved: Boolean = false) : Route
 
     @Serializable
     data object NewCharacter : Route

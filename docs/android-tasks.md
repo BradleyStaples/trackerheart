@@ -329,7 +329,7 @@ rejects anything else.
   > visible again. Add a placeholder for each other screen so every route can be
   > reached.
 
-- [ ] **13. Game screen**
+- [x] **13. Game screen**
 
   > Build the New Game / Game screen from docs/requirements.md, with a
   > GameViewModel (the Game ID from SavedStateHandle; null for a new Game).

@@ -74,6 +74,8 @@ fun ConfirmButton(
     size: ButtonSize = ButtonSize.Large,
     enabled: Boolean = true,
     detail: String? = null,
+    confirmLabel: String = stringResource(R.string.confirm),
+    cancelLabel: String = stringResource(R.string.cancel),
 ) {
     var confirming by rememberSaveable { mutableStateOf(false) }
 
@@ -94,6 +96,8 @@ fun ConfirmButton(
                 onConfirm()
             },
             onDismiss = { confirming = false },
+            confirmLabel = confirmLabel,
+            cancelLabel = cancelLabel,
         )
     }
 }
