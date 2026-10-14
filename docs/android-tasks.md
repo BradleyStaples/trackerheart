@@ -362,7 +362,7 @@ rejects anything else.
   > ShareCode.normalize accepts the field, and the two error messages, switching
   > to the Game as soon as the join succeeds.
 
-- [ ] **15. License & Credits**
+- [x] **15. License & Credits**
 
   > Build the License & Credits screen from docs/requirements.md. Copy
   > web/public/daggerheart-compatible-logo.webp and

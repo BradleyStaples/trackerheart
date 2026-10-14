@@ -1,15 +1,14 @@
 package com.trackerheart.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.trackerheart.R
 import com.trackerheart.ui.character.CharacterScreen
 import com.trackerheart.ui.game.GameScreen
 import com.trackerheart.ui.home.HomeScreen
+import com.trackerheart.ui.license.LicenseScreen
 
 /**
  * The app's navigation graph, starting at Home. The system Back gesture pops
@@ -81,8 +80,7 @@ fun TrackerHeartNavHost(navController: NavHostController = rememberNavController
             )
         }
         composable<Route.License> {
-            // The License & Credits screen has no link to itself.
-            PlaceholderScreen(stringResource(R.string.license_and_credits), onUp = onUp, onLicenseClick = null)
+            LicenseScreen(onUp = onUp)
         }
     }
 }

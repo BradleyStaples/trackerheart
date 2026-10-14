@@ -76,8 +76,24 @@
     <string name="join_game_not_found">No Game found with that Share Code.</string>
     <string name="join_game_failed">Unable to join this Game. Please try again.</string>
 
-    <!-- Placeholders for screens not built yet -->
-    <string name="placeholder_coming_soon">This screen is coming soon.</string>
+    <!-- License & Credits (web/src/pages/license.tsx) -->
+    <string name="daggerheart_compatible_description">Daggerheart Compatible</string>
+    <string name="daggerheart_logo_description">Daggerheart potion logo</string>
+    <!-- The SRD credit is split around its link; code adds the spaces aapt trims -->
+    <string name="license_srd_credit_prefix">This product includes material from the Daggerheart System Reference Document 1.0, © Critical Role, LLC, under the terms of the</string>
+    <string name="license_srd_credit_link">Darrington Press Community Gaming License</string>
+    <string name="license_srd_credit_suffix">.</string>
+    <string name="license_srd_credit_url" translatable="false">https://darringtonpress.com/license</string>
+    <string name="license_more_information">More information available at:</string>
+    <string name="license_daggerheart_url" translatable="false">https://www.daggerheart.com</string>
+    <!-- The MIT License intro is split around its bold "MIT License"; code adds the space -->
+    <string name="license_mit_intro_prefix">The portions of the software not covered by the Darrington Press Community Gaming License are licensed under the</string>
+    <string name="license_mit_name">MIT License</string>
+    <string name="license_mit_intro_suffix">.</string>
+    <string name="license_mit_copyright">Copyright © 2026 Bradley Staples</string>
+    <string name="license_mit_permission">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</string>
+    <string name="license_mit_notice">The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</string>
+    <string name="license_mit_warranty">THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
 
     <!-- Resources (docs/requirements.md, "Resource icons") -->
     <string name="resource_fear">Fear</string>
