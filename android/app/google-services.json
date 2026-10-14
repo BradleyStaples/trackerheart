@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "256853352755",
+    "project_id": "trackerheart-ed2ae",
+    "storage_bucket": "trackerheart-ed2ae.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:256853352755:android:e21d26c3739ff22cc01e46",
+        "android_client_info": {
+          "package_name": "com.trackerheart"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC3NskE5afAEDsxYnq3qLjqwaEHhjfcHx0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
