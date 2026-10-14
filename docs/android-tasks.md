@@ -220,7 +220,7 @@ rejects anything else.
   > JUnit tests covering each rule, including that every character appears and
   > none outside the alphabet do.
 
-- [ ] **6. Sign-in**
+- [x] **6. Sign-in**
 
   > Port ensureSignedIn from web/src/utils/firestore.ts to data/SignIn.kt: wait
   > for Firebase Auth to restore any saved user, sign in anonymously only if
