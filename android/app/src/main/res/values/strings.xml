@@ -11,6 +11,25 @@
     <!-- A required field's TalkBack label, for example "Game name, required" -->
     <string name="field_required_label">%1$s, required</string>
 
+    <!-- Home -->
+    <string name="home_subtitle">An app to track GM &amp; Player resources in Daggerheart</string>
+    <string name="home_games_heading">As GM, Your Games:</string>
+    <string name="home_games_empty">You do not have any Games.</string>
+    <string name="add_new_game">Add New Game</string>
+    <string name="home_characters_heading">As a Player, Your Characters:</string>
+    <string name="home_characters_empty">You do not have any Characters.</string>
+    <string name="add_new_character">Add New Character</string>
+    <string name="loading">Loading...</string>
+
+    <!-- Screen titles -->
+    <string name="new_game">New Game</string>
+    <string name="new_character">New Character</string>
+
+    <!-- Placeholders for screens not built yet -->
+    <string name="placeholder_game">Game %1$s</string>
+    <string name="placeholder_character">Character %1$s</string>
+    <string name="placeholder_coming_soon">This screen is coming soon.</string>
+
     <!-- Resources (docs/requirements.md, "Resource icons") -->
     <string name="resource_fear">Fear</string>
     <string name="resource_hope">Hope</string>

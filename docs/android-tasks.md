@@ -316,7 +316,7 @@ rejects anything else.
 
 ### Phase 4: Screens
 
-- [ ] **12. Navigation and Home**
+- [x] **12. Navigation and Home**
 
   > Set up Navigation Compose with type-safe routes for every screen in
   > docs/requirements.md: Home, NewGame, Game(id), NewCharacter, Character(id)
