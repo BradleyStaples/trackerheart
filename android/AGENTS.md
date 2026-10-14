@@ -10,5 +10,7 @@ Before writing code here, read:
 - `../docs/requirements.md`: what to build, screen by screen
 - `../docs/monorepo-plan.md`: setup and the porting map
 - `../docs/data-model.md`: the Firestore contract
+- `../docs/android-tasks.md`: the ordered task list for building this app;
+  work on one task at a time and tick it off when done
 
 @../AGENTS.md

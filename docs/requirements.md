@@ -137,8 +137,8 @@ One form serves both creating and editing a Game.
 
 One form serves both creating and editing a Character.
 
-- Fields: **Character name** and **Player name**, both required and at most
-  100 characters (see Name fields).
+- Fields: **Character name** and **Player name**, both required and at most 100
+  characters (see Name fields).
 - **Hope**: tappable heart icons, 0 to 6.
 - **Hit Points** (cross icon), **Stress** (star icon) and **Armor Slots**
   (shield icon): each has a **Max** picker (0 to 12) and tappable icons from 0
@@ -179,10 +179,10 @@ One form serves both creating and editing a Character.
 
 ## Name fields
 
-The four name fields (Game name, GM name, Character name, Player name) accept
-at most 100 characters, because `firebase/firestore.rules` rejects longer
-names (see `docs/data-model.md`). Each field stops accepting text at the
-limit, including pasted text, so a save never fails on length.
+The four name fields (Game name, GM name, Character name, Player name) accept at
+most 100 characters, because `firebase/firestore.rules` rejects longer names
+(see `docs/data-model.md`). Each field stops accepting text at the limit,
+including pasted text, so a save never fails on length.
 
 - **Web:** `maxLength` on the input, from `MAX_NAME_LENGTH` in
   `web/src/utils/utils.ts`.
@@ -228,7 +228,8 @@ any other way counts as cancel.
 
 ## Resource icons
 
-Every resource is a row of icons. Rows of 12 wrap after the sixth icon.
+Every resource is a row of icons. Rows of 12 wrap after the sixth icon (not
+including zero).
 
 Editable rows also start with a 0 icon, the same `zero` icon (a slashed circle)
 for every resource. It is filled when the value is 0 and is never disabled, even
@@ -269,22 +270,22 @@ and an outline layer and tint each one.
 
 ## Visual design
 
-| Token      | Hex       | Used for                                                       |
-| ---------- | --------- | -------------------------------------------------------------- |
-| purple     | `#6946a6` | screen background                                              |
-| gray       | `#f3f5f8` | body text                                                      |
-| gold       | `#e7c74b` | large text: app title                                          |
-| gold-light | `#ffdf20` | small text: section headings, Character names, Game names      |
-| teal       | `#83cdc2` | large text: subtitles; dividers                                |
-| teal-light | `#96f7e4` | small text: links, License text, "This character is part of…"  |
-| blue       | `#467ff7` | filled resource icons                                          |
-| blue-dark  | `#1447e6` | text inside input fields                                       |
+| Token      | Hex       | Used for                                                      |
+| ---------- | --------- | ------------------------------------------------------------- |
+| purple     | `#6946a6` | screen background                                             |
+| gray       | `#f3f5f8` | body text                                                     |
+| gold       | `#e7c74b` | large text: app title                                         |
+| gold-light | `#ffdf20` | small text: section headings, Character names, Game names     |
+| teal       | `#83cdc2` | large text: subtitles; dividers                               |
+| teal-light | `#96f7e4` | small text: links, License text, "This character is part of…" |
+| blue       | `#467ff7` | filled resource icons                                         |
+| blue-dark  | `#1447e6` | text inside input fields                                      |
 
-Text must contrast with its background by at least 4.5:1, or 3:1 for large
-text (24px/pt/sp or larger, or 18.66 and bold). On purple, gold (4.18:1) and
-teal (3.79:1) only pass as large text, so smaller gold or teal text uses its
-`-light` token. Blue (3.72:1 on white) fails for input text, so inputs use
-blue-dark (6.83:1).
+Text must contrast with its background by at least 4.5:1, or 3:1 for large text
+(24px/pt/sp or larger, or 18.66 and bold). On purple, gold (4.18:1) and teal
+(3.79:1) only pass as large text, so smaller gold or teal text uses its `-light`
+token. Blue (3.72:1 on white) fails for input text, so inputs use blue-dark
+(6.83:1).
 
 The web and iOS apps follow this table. The Android app should use it from the
 start.

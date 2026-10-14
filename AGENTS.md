@@ -23,6 +23,8 @@ Read these before building or changing any app:
   map from the web app, and current status.
 - `docs/data-model.md`: the Firestore contract every app must follow.
 - `docs/ios-tasks.md`: the ordered tasks for building the iOS app.
+- `docs/android-tasks.md`: the setup steps and ordered tasks for building the
+  Android app.
 
 @docs/requirements.md
 

@@ -77,6 +77,10 @@ can't compute colors, so color contrast isn't covered; check it by hand against
 
 ### 3. Android app (`android/`) — not started
 
+`docs/android-tasks.md` has the setup steps below in more detail, then the
+ordered build tasks, one per Claude conversation, as `docs/ios-tasks.md` did
+for iOS.
+
 1. In Android Studio, create a project from the **Empty Activity** (Compose)
    template, with the project location set to this repo's `android/` folder (it
    already holds `AGENTS.md`, so Android Studio warns that the folder isn't
