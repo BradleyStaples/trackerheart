@@ -298,7 +298,7 @@ rejects anything else.
   > of the same row, which lowers the value when Max drops below it. Add
   > @Previews of every resource in each state.
 
-- [ ] **11. Shared UI**
+- [x] **11. Shared UI**
 
   > Build the reusable pieces the screens share in ui/components/, following the
   > porting table for shared components in docs/monorepo-plan.md (use the web

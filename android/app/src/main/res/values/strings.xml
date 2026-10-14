@@ -1,6 +1,16 @@
 <resources>
     <string name="app_name">TrackerHeart</string>
 
+    <!-- Shared UI (ui/components/) -->
+    <string name="app_title">Trackerheart</string>
+    <string name="navigate_up">Back</string>
+    <string name="license_and_credits">License &amp; Credits</string>
+    <string name="confirm">Confirm</string>
+    <string name="cancel">Cancel</string>
+    <string name="field_required_tag">(required)</string>
+    <!-- A required field's TalkBack label, for example "Game name, required" -->
+    <string name="field_required_label">%1$s, required</string>
+
     <!-- Resources (docs/requirements.md, "Resource icons") -->
     <string name="resource_fear">Fear</string>
     <string name="resource_hope">Hope</string>
