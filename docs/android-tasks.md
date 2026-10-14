@@ -249,7 +249,7 @@ rejects anything else.
   > carry on. Log each failure with Log.e, as the web app logs with
   > console.error.
 
-- [ ] **8. Repository live updates**
+- [x] **8. Repository live updates**
 
   > Add the four live listeners to Repository and FirebaseRepository as Flows
   > built with callbackFlow: owned Game, owned Character, the Game for a

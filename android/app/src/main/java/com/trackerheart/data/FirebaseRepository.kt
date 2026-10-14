@@ -5,11 +5,17 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.MetadataChanges
 import com.trackerheart.model.Character
 import com.trackerheart.model.CharacterInput
 import com.trackerheart.model.Game
 import com.trackerheart.model.GameInput
 import com.trackerheart.model.createShareCodeMap
+import kotlinx.coroutines.channels.ProducerScope
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -188,7 +194,205 @@ class FirebaseRepository(
             db.collection("GameCharacters").document(characterId).delete().await()
         }
 
+    // MARK: - Live updates
+    //
+    // Each Flow signs in, then starts its snapshot listeners. Cancelling the
+    // collector, or an error ending the Flow, removes every listener,
+    // including any that start after it ended. Firestore stops a listener
+    // after its first error, so errors end the Flow.
+    //
+    // Firestore calls listeners on the main thread, so the state each Flow
+    // keeps between callbacks is only touched from there.
+    //
+    // Offline, Firestore reports a document it hasn't cached as missing, so a
+    // Flow only reports that something doesn't exist once the server confirms
+    // it. Until then, and so while offline, it waits.
+
+    /** Follows the Game, emitting null when it doesn't exist or belongs to
+     *  another user. */
+    override fun ownedGameUpdates(gameId: String): Flow<Game?> = listen("following Game") { uid, group ->
+        val gameRef = db.collection("Games").document(gameId)
+        group.add(gameRef.path, gameRef.addSnapshotListener { snapshot, error ->
+            if (isUnconfirmedAbsence(snapshot)) return@addSnapshotListener
+            val game = try {
+                decodeDocument(snapshot, error, Game::fromSnapshot)
+            } catch (e: Exception) {
+                close(e)
+                return@addSnapshotListener
+            }
+            trySend(game?.takeIf { it.ownerUid == uid })
+        })
+    }
+
+    /**
+     * Follows the Character, emitting null when it doesn't exist or belongs
+     * to another user. The rules reject reading either one, so a rejection
+     * counts as not found; it also stops the listener, so the Flow completes
+     * after emitting null.
+     */
+    override fun ownedCharacterUpdates(characterId: String): Flow<Character?> =
+        listen("following Character") { uid, group ->
+            val characterRef = db.collection("Characters").document(characterId)
+            group.add(characterRef.path, characterRef.addSnapshotListener { snapshot, error ->
+                if (isUnconfirmedAbsence(snapshot)) return@addSnapshotListener
+                val character = try {
+                    decodeDocument(snapshot, error, Character::fromSnapshot)
+                } catch (e: Exception) {
+                    if (isPermissionDenied(e)) {
+                        trySend(null)
+                        close()
+                    } else {
+                        close(e)
+                    }
+                    return@addSnapshotListener
+                }
+                trySend(character?.takeIf { it.ownerUid == uid })
+            })
+        }
+
+    /**
+     * Follows the Character's Game as it changes, including when the Character
+     * joins, leaves or switches Games: it follows the Character's
+     * GameCharacters mapping, then the Game it names. Emits null when the
+     * Character isn't in a Game.
+     */
+    override fun gameUpdatesForCharacter(characterId: String): Flow<Game?> =
+        listen("following Game for Character") { uid, group ->
+            // false until the first mapping snapshot, so a Character that
+            // isn't in a Game still gets reported
+            var hasMappingSnapshot = false
+            var currentGameId: String? = null
+
+            val mappingQuery = db.collection("GameCharacters")
+                .whereEqualTo("characterId", characterId)
+                .whereEqualTo("playerUid", uid)
+            // With metadata changes, so the server confirming an empty cached
+            // result arrives as its own snapshot; without them, Firestore
+            // sends nothing when the server agrees with the cache, and a
+            // Character that isn't in a Game would never be reported. The
+            // check against currentGameId drops the repeats.
+            group.add(GAME_CHARACTERS_KEY, mappingQuery.addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
+                if (snapshot == null || (snapshot.metadata.isFromCache && snapshot.isEmpty)) {
+                    return@addSnapshotListener
+                }
+                val gameId = snapshot.documents.firstOrNull()?.getString("gameId")
+                if (hasMappingSnapshot && gameId == currentGameId) return@addSnapshotListener
+                hasMappingSnapshot = true
+                currentGameId = gameId
+
+                if (gameId == null) {
+                    group.remove(GAMES_KEY)
+                    trySend(null)
+                    return@addSnapshotListener
+                }
+                // Replaces, and so removes, the previous Game's listener.
+                group.add(GAMES_KEY, db.collection("Games").document(gameId).addSnapshotListener { gameSnapshot, gameError ->
+                    if (isUnconfirmedAbsence(gameSnapshot)) return@addSnapshotListener
+                    try {
+                        trySend(decodeDocument(gameSnapshot, gameError, Game::fromSnapshot))
+                    } catch (e: Exception) {
+                        close(e)
+                    }
+                })
+            })
+        }
+
+    /**
+     * Follows the Characters in the GM's Game as they change, including when
+     * Characters join or leave, sorted by ID. Each Character gets its own
+     * listener, added and removed as GameCharacters mappings come and go,
+     * because the rules only let the GM read them one document at a time.
+     */
+    override fun charactersInGameUpdates(gameId: String): Flow<List<Character>> =
+        listen("following Characters in Game") { uid, group ->
+            // The Characters being followed, and those whose first snapshot
+            // has arrived.
+            val followedIds = mutableSetOf<String>()
+            val characters = sortedMapOf<String, Character>()
+
+            // Waits until every Character has loaded, so the list doesn't
+            // fill in one at a time.
+            fun report() {
+                if (characters.size == followedIds.size) trySend(characters.values.toList())
+            }
+
+            fun characterRef(characterId: String) = db.collection("Characters").document(characterId)
+
+            fun stopFollowing(characterId: String) {
+                group.remove(characterRef(characterId).path)
+                followedIds.remove(characterId)
+                characters.remove(characterId)
+            }
+
+            fun follow(characterId: String) {
+                followedIds.add(characterId)
+                val ref = characterRef(characterId)
+                group.add(ref.path, ref.addSnapshotListener { snapshot, error ->
+                    try {
+                        val character = decodeDocument(snapshot, error, Character::fromSnapshot)
+                        if (character != null) {
+                            characters[characterId] = character
+                        } else {
+                            stopFollowing(characterId)
+                        }
+                    } catch (e: Exception) {
+                        if (!isPermissionDenied(e)) {
+                            close(e)
+                            return@addSnapshotListener
+                        }
+                        // Expected when the Character leaves the Game before
+                        // its mapping's removal reaches this listener.
+                        stopFollowing(characterId)
+                    }
+                    report()
+                })
+            }
+
+            val mappingQuery = db.collection("GameCharacters")
+                .whereEqualTo("gameId", gameId)
+                .whereEqualTo("gmUid", uid)
+            group.add(GAME_CHARACTERS_KEY, mappingQuery.addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
+                if (snapshot == null) return@addSnapshotListener
+                val characterIds = snapshot.documents.mapNotNull { it.getString("characterId") }.toSet()
+                (followedIds - characterIds).forEach(::stopFollowing)
+                (characterIds - followedIds).forEach(::follow)
+                report()
+            })
+        }
+
     // MARK: - Helpers
+
+    /**
+     * Makes a Flow that signs in, then calls [start] with the uid to add its
+     * listeners to the group. Ending the Flow removes them all. Cancelling it
+     * before sign-in finishes means they never start. Failures are logged
+     * like the repository's other calls.
+     */
+    private fun <T> listen(
+        action: String,
+        start: ProducerScope<T>.(uid: String, group: ListenerGroup) -> Unit,
+    ): Flow<T> = callbackFlow {
+        val uid = signIn.ensureSignedIn()
+        val group = ListenerGroup()
+        try {
+            start(uid, group)
+        } catch (e: Exception) {
+            group.removeAll()
+            throw e
+        }
+        awaitClose { group.removeAll() }
+    }.catch { e ->
+        Log.e(TAG, "Error $action", e)
+        throw e
+    }
 
     private suspend fun <T> queryOwnedBy(
         collectionName: String,
@@ -230,6 +434,26 @@ class FirebaseRepository(
         private const val TAG = "FirebaseRepository"
         private const val MAX_SHARE_CODE_ATTEMPTS = 5
         private const val SERVER_TIMEOUT_MS = 10_000L
+
+        private const val GAME_CHARACTERS_KEY = "GameCharacters"
+        private const val GAMES_KEY = "Games"
+
+        /** Whether the snapshot says the document doesn't exist, but only
+         *  from the local cache, as when offline. */
+        private fun isUnconfirmedAbsence(snapshot: DocumentSnapshot?): Boolean =
+            snapshot != null && !snapshot.exists() && snapshot.metadata.isFromCache
+
+        /** The document a listener received, read with [fromSnapshot], or
+         *  null when it doesn't exist. Throws the listener's error. */
+        private fun <T> decodeDocument(
+            snapshot: DocumentSnapshot?,
+            error: Exception?,
+            fromSnapshot: (DocumentSnapshot) -> T?,
+        ): T? {
+            if (error != null) throw error
+            if (snapshot == null || !snapshot.exists()) return null
+            return fromSnapshot(snapshot)
+        }
 
         fun isPermissionDenied(error: Exception): Boolean =
             error is FirebaseFirestoreException &&

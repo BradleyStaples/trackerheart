@@ -4,6 +4,7 @@ import com.trackerheart.model.Character
 import com.trackerheart.model.CharacterInput
 import com.trackerheart.model.Game
 import com.trackerheart.model.GameInput
+import kotlinx.coroutines.flow.Flow
 
 /**
  * The reads and writes the screens need. [FirebaseRepository] is the real one;
@@ -30,6 +31,22 @@ interface Repository {
     /** Returns the Game, or null when no Game has that share code. */
     suspend fun joinGame(characterId: String, shareCode: String): Game?
     suspend fun removeCharacterFromGame(characterId: String)
+
+    // Live updates. Each Flow emits the current value once it's known and
+    // again on every change, until it's cancelled or fails.
+
+    /** The Game, or null when it doesn't exist or belongs to another user. */
+    fun ownedGameUpdates(gameId: String): Flow<Game?>
+
+    /** The Character, or null when it doesn't exist or belongs to another
+     *  user. */
+    fun ownedCharacterUpdates(characterId: String): Flow<Character?>
+
+    /** The Game the Character is in, or null when it isn't in one. */
+    fun gameUpdatesForCharacter(characterId: String): Flow<Game?>
+
+    /** The Characters in the GM's Game, sorted by ID. */
+    fun charactersInGameUpdates(gameId: String): Flow<List<Character>>
 }
 
 /** The server didn't confirm a write in time, usually because the device is
