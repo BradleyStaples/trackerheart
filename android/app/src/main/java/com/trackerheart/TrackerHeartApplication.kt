@@ -2,15 +2,19 @@ package com.trackerheart
 
 import android.app.Application
 import com.google.firebase.FirebaseApp
+import com.trackerheart.data.FirebaseAuthProvider
+import com.trackerheart.data.FirebaseRepository
+import com.trackerheart.data.Repository
+import com.trackerheart.data.SignIn
 
 /**
  * Manual dependency injection container. ViewModels and screens receive their
  * dependencies from here rather than constructing them directly, so tests can
  * substitute a fake repository without Hilt.
  */
-class AppContainer {
-    // Repository will be added in Task 7. Placeholder to establish the pattern.
-}
+class AppContainer(
+    val repository: Repository = FirebaseRepository(SignIn(FirebaseAuthProvider())),
+)
 
 class TrackerHeartApplication : Application() {
 

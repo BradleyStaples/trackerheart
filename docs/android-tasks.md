@@ -230,7 +230,7 @@ rejects anything else.
   > behind a small interface so this can be unit tested, and test the sharing
   > and the retry.
 
-- [ ] **7. Repository writes**
+- [x] **7. Repository writes**
 
   > Create data/Repository.kt, the interface the ViewModels will use, and
   > data/FirebaseRepository.kt with the write and query functions listed under
