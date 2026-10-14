@@ -275,7 +275,7 @@ rejects anything else.
 
 ### Phase 3: Building blocks
 
-- [ ] **10. Resource icons**
+- [x] **10. Resource icons**
 
   > Convert the 6 SVGs in web/public/icons/ to Android vector drawables in
   > res/drawable/, converting the path data rather than redrawing. A drawable

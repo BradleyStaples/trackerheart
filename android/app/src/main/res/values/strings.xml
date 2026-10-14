@@ -1,3 +1,38 @@
 <resources>
     <string name="app_name">TrackerHeart</string>
+
+    <!-- Resources (docs/requirements.md, "Resource icons") -->
+    <string name="resource_fear">Fear</string>
+    <string name="resource_hope">Hope</string>
+    <string name="resource_hit_points">Hit Points</string>
+    <string name="resource_stress">Stress</string>
+    <string name="resource_armor_slots">Armor Slots</string>
+
+    <!-- What tapping an icon sets the value to, for its click label and tooltip -->
+    <plurals name="resource_fear_count">
+        <item quantity="one">%d Fear</item>
+        <item quantity="other">%d Fear</item>
+    </plurals>
+    <plurals name="resource_hope_count">
+        <item quantity="one">%d Hope</item>
+        <item quantity="other">%d Hope</item>
+    </plurals>
+    <plurals name="resource_hit_points_count">
+        <item quantity="one">%d Hit Point</item>
+        <item quantity="other">%d Hit Points</item>
+    </plurals>
+    <plurals name="resource_stress_count">
+        <item quantity="one">%d Stress</item>
+        <item quantity="other">%d Stress</item>
+    </plurals>
+    <plurals name="resource_armor_slots_count">
+        <item quantity="one">%d Armor Slot</item>
+        <item quantity="other">%d Armor Slots</item>
+    </plurals>
+
+    <!-- A read-only resource row for TalkBack, for example "Fear: 5 of 12" -->
+    <string name="resource_value_of_max">%1$s: %2$d of %3$d</string>
+    <string name="resource_max">Max</string>
+    <!-- The Max picker's TalkBack label, for example "Max Hit Points" -->
+    <string name="resource_max_label">Max %1$s</string>
 </resources>
