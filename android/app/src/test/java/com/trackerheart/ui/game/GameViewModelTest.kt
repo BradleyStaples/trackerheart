@@ -1,20 +1,17 @@
 package com.trackerheart.ui.game
 
 import androidx.lifecycle.SavedStateHandle
+import app.cash.turbine.test
 import com.trackerheart.R
+import com.trackerheart.data.FakeRepository
 import com.trackerheart.data.Repository
-import com.trackerheart.data.ServerTimeoutException
 import com.trackerheart.model.Character
-import com.trackerheart.model.CharacterInput
 import com.trackerheart.model.Game
 import com.trackerheart.model.GameInput
 import com.trackerheart.ui.components.StatusMessage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -81,8 +78,8 @@ class GameViewModelTest {
         assertTrue(viewModel.uiState.value.isSaving)
         advanceUntilIdle()
 
-        assertEquals(GameInput("The Sablewood", "Rowan", 2), repository.created)
-        assertEquals(GameEvent.Created("new-id"), viewModel.events.first())
+        assertEquals(GameInput("The Sablewood", "Rowan", 2), repository.createdGame)
+        viewModel.events.test { assertEquals(GameEvent.Created("new-id"), awaitItem()) }
     }
 
     @Test
@@ -114,12 +111,12 @@ class GameViewModelTest {
         viewModel.save()
         advanceUntilIdle()
 
-        assertEquals("g1" to GameInput("Witherwild", "Rowan", 0), repository.updated)
+        assertEquals("g1" to GameInput("Witherwild", "Rowan", 0), repository.updatedGame)
         val state = viewModel.uiState.value
         assertEquals("Witherwild", state.draft.name)
         assertFalse(state.isSaving)
         assertFalse(state.canSave)
-        assertEquals(GameEvent.Status(R.string.game_saved, StatusMessage.Tone.Success), viewModel.events.first())
+        viewModel.events.test { assertEquals(GameEvent.Status(R.string.game_saved, StatusMessage.Tone.Success), awaitItem()) }
     }
 
     @Test
@@ -135,7 +132,7 @@ class GameViewModelTest {
 
         assertEquals(6, viewModel.uiState.value.draft.fear)
         assertTrue(viewModel.uiState.value.canSave)
-        assertEquals(GameEvent.Status(R.string.error_saving, StatusMessage.Tone.Error), viewModel.events.first())
+        viewModel.events.test { assertEquals(GameEvent.Status(R.string.error_saving, StatusMessage.Tone.Error), awaitItem()) }
     }
 
     @Test
@@ -159,7 +156,7 @@ class GameViewModelTest {
     @Test
     fun showsGameSavedAfterANewGameOpens() = test {
         val viewModel = viewModel(FakeRepository(), gameId = "g1", saved = true)
-        assertEquals(GameEvent.Status(R.string.game_saved, StatusMessage.Tone.Success), viewModel.events.first())
+        viewModel.events.test { assertEquals(GameEvent.Status(R.string.game_saved, StatusMessage.Tone.Success), awaitItem()) }
     }
 
     @Test
@@ -207,14 +204,14 @@ class GameViewModelTest {
 
         viewModel.save()
         advanceUntilIdle()
-        assertEquals(GameEvent.Status(R.string.error_saving, StatusMessage.Tone.Error), viewModel.events.first())
+        viewModel.events.test { assertEquals(GameEvent.Status(R.string.error_saving, StatusMessage.Tone.Error), awaitItem()) }
         // Saving again would create a second Game.
         assertTrue(viewModel.uiState.value.isCreatePending)
         assertFalse(viewModel.uiState.value.canSave)
 
         pending.complete("late-id")
         advanceUntilIdle()
-        assertEquals(GameEvent.Created("late-id"), viewModel.events.first())
+        viewModel.events.test { assertEquals(GameEvent.Created("late-id"), awaitItem()) }
     }
 
     @Test
@@ -225,14 +222,14 @@ class GameViewModelTest {
         viewModel.updateGameMasterName("Rowan")
         viewModel.save()
         advanceUntilIdle()
-        viewModel.events.first()
+        viewModel.events.test { skipItems(1) }
 
         pending.completeExceptionally(IllegalStateException("rejected"))
         advanceUntilIdle()
 
         assertFalse(viewModel.uiState.value.isCreatePending)
         assertTrue(viewModel.uiState.value.canSave)
-        assertEquals(GameEvent.Status(R.string.error_saving, StatusMessage.Tone.Error), viewModel.events.first())
+        viewModel.events.test { assertEquals(GameEvent.Status(R.string.error_saving, StatusMessage.Tone.Error), awaitItem()) }
     }
 
     @Test
@@ -270,9 +267,72 @@ class GameViewModelTest {
         repository.game.emit(null)
         advanceUntilIdle()
 
-        assertEquals("g1", repository.deleted)
+        assertEquals("g1", repository.deletedGame)
         assertEquals(GameLoadState.Loaded, viewModel.uiState.value.loadState)
-        assertEquals(GameEvent.Deleted, viewModel.events.first())
+        viewModel.events.test { assertEquals(GameEvent.Deleted, awaitItem()) }
+    }
+
+    @Test
+    fun saveIsDisabledWhileSaving() = test {
+        val repository = FakeRepository()
+        val viewModel = viewModel(repository, gameId = "g1")
+        repository.game.emit(game())
+        advanceUntilIdle()
+
+        viewModel.updateFear(1)
+        viewModel.save()
+        assertTrue(viewModel.uiState.value.isSaving)
+        assertFalse(viewModel.uiState.value.canSave)
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.isSaving)
+    }
+
+    @Test
+    fun aFailedDeleteStaysOnTheGame() = test {
+        val repository = FakeRepository(failWrites = true)
+        val viewModel = viewModel(repository, gameId = "g1")
+        repository.game.emit(game())
+        advanceUntilIdle()
+
+        viewModel.events.test {
+            viewModel.delete()
+            assertTrue(viewModel.uiState.value.isDeleting)
+            advanceUntilIdle()
+
+            assertEquals(GameEvent.Status(R.string.error_deleting, StatusMessage.Tone.Error), awaitItem())
+            assertFalse(viewModel.uiState.value.isDeleting)
+            assertEquals(game(), viewModel.uiState.value.game)
+        }
+    }
+
+    @Test
+    fun theCharactersInTheGameUpdateLive() = test {
+        val repository = FakeRepository()
+        val viewModel = viewModel(repository, gameId = "g1")
+        repository.game.emit(game())
+        advanceUntilIdle()
+        assertNull(viewModel.uiState.value.characters)
+
+        repository.charactersInGame.emit(listOf(character("c1", hope = 2)))
+        advanceUntilIdle()
+        assertEquals(listOf(character("c1", hope = 2)), viewModel.uiState.value.characters)
+
+        // A player saves, and another joins.
+        repository.charactersInGame.emit(listOf(character("c1", hope = 5), character("c2")))
+        advanceUntilIdle()
+        assertEquals(listOf(5, 0), viewModel.uiState.value.characters?.map { it.hope })
+    }
+
+    @Test
+    fun removingACharacterRemovesItsMapping() = test {
+        val repository = FakeRepository()
+        val viewModel = viewModel(repository, gameId = "g1")
+
+        viewModel.removeCharacter("c1")
+        advanceUntilIdle()
+
+        assertEquals("c1", repository.removed)
+        assertEquals(emptySet<String>(), viewModel.uiState.value.removingCharacterIds)
     }
 
     @Test
@@ -285,63 +345,16 @@ class GameViewModelTest {
         advanceUntilIdle()
 
         assertEquals(emptySet<String>(), viewModel.uiState.value.removingCharacterIds)
-        assertEquals(
-            GameEvent.Status(R.string.leave_game_failed, StatusMessage.Tone.Error),
-            viewModel.events.first(),
-        )
+        viewModel.events.test { assertEquals(GameEvent.Status(R.string.leave_game_failed, StatusMessage.Tone.Error), awaitItem()) }
     }
+
+    private fun character(id: String, hope: Int = 0) = Character(
+        id = id, name = "Character $id", playerName = "Sam", hope = hope, stress = 0, maxStress = 6,
+        hitPoints = 0, maxHitPoints = 6, armorSlots = 0, maxArmorSlots = 3, ownerUid = "player",
+    )
 
     private fun game(fear: Int = 0) = Game(
         id = "g1", name = "The Sablewood", gameMasterName = "Rowan", fear = fear,
         shareCode = "ABC123", ownerUid = "uid",
     )
-
-    private class FakeRepository(
-        private val failWrites: Boolean = false,
-        /** When set, creating times out, then finishes with this. */
-        private val pendingCreate: CompletableDeferred<String>? = null,
-    ) : Repository {
-        val game = MutableSharedFlow<Game?>(replay = 1)
-        val characters = MutableSharedFlow<List<Character>>(replay = 1)
-        var created: GameInput? = null
-        var updated: Pair<String, GameInput>? = null
-        var deleted: String? = null
-
-        private fun write() {
-            if (failWrites) throw IllegalStateException("offline")
-        }
-
-        override suspend fun createGame(input: GameInput): String {
-            write()
-            if (pendingCreate != null) throw ServerTimeoutException(pendingCreate)
-            created = input
-            return "new-id"
-        }
-
-        override suspend fun updateGame(gameId: String, input: GameInput) {
-            write()
-            updated = gameId to input
-        }
-
-        override suspend fun deleteGame(gameId: String) {
-            write()
-            deleted = gameId
-        }
-
-        override suspend fun removeCharacterFromGame(characterId: String) = write()
-
-        override fun ownedGameUpdates(gameId: String): Flow<Game?> = game
-        override fun charactersInGameUpdates(gameId: String): Flow<List<Character>> = characters
-
-        override suspend fun getGamesForCurrentUser(): List<Game> = unused()
-        override suspend fun getCharactersForCurrentUser(): List<Character> = unused()
-        override suspend fun createCharacter(input: CharacterInput): String = unused()
-        override suspend fun updateCharacter(characterId: String, input: CharacterInput) = unused()
-        override suspend fun deleteCharacter(characterId: String) = unused()
-        override suspend fun joinGame(characterId: String, shareCode: String): Game? = unused()
-        override fun ownedCharacterUpdates(characterId: String): Flow<Character?> = unused()
-        override fun gameUpdatesForCharacter(characterId: String): Flow<Game?> = unused()
-
-        private fun unused(): Nothing = throw UnsupportedOperationException()
-    }
 }

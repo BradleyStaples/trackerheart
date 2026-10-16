@@ -410,7 +410,7 @@ rejects anything else.
   > correctness warnings. Tell me what to check by hand with the Accessibility
   > Scanner app.
 
-- [ ] **19. Tests**
+- [x] **19. Tests**
 
   > Add JUnit tests for the ViewModels (save, delete, join, leave, the Save
   > button's enabled state, the draft following saved changes, and the error

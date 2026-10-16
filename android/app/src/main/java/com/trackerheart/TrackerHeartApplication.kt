@@ -16,7 +16,7 @@ class AppContainer(
     val repository: Repository = FirebaseRepository(SignIn(FirebaseAuthProvider())),
 )
 
-class TrackerHeartApplication : Application() {
+open class TrackerHeartApplication : Application() {
 
     lateinit var container: AppContainer
         private set
@@ -24,6 +24,12 @@ class TrackerHeartApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         FirebaseApp.initializeApp(this)
-        container = AppContainer()
+        container = createContainer()
     }
+
+    /**
+     * The instrumented tests' application overrides this to use the debug
+     * build's InMemoryRepository, so they never talk to Firebase.
+     */
+    protected open fun createContainer(): AppContainer = AppContainer()
 }

@@ -1,20 +1,17 @@
 package com.trackerheart.ui.character
 
 import androidx.lifecycle.SavedStateHandle
+import app.cash.turbine.test
 import com.trackerheart.R
+import com.trackerheart.data.FakeRepository
 import com.trackerheart.data.Repository
-import com.trackerheart.data.ServerTimeoutException
 import com.trackerheart.model.Character
 import com.trackerheart.model.CharacterInput
 import com.trackerheart.model.Game
-import com.trackerheart.model.GameInput
 import com.trackerheart.ui.components.StatusMessage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -57,7 +54,7 @@ class CharacterViewModelTest {
     private suspend fun TestScope.loaded(repository: FakeRepository): CharacterViewModel {
         val viewModel = viewModel(repository, characterId = "c1")
         repository.character.emit(character())
-        repository.game.emit(null)
+        repository.gameForCharacter.emit(null)
         advanceUntilIdle()
         return viewModel
     }
@@ -91,8 +88,8 @@ class CharacterViewModelTest {
         assertTrue(viewModel.uiState.value.isSaving)
         advanceUntilIdle()
 
-        assertEquals(CharacterInput("Marlowe", "Sam", 0, 0, 0, 2, 6, 0, 0), repository.created)
-        assertEquals(CharacterEvent.Created("new-id"), viewModel.events.first())
+        assertEquals(CharacterInput("Marlowe", "Sam", 0, 0, 0, 2, 6, 0, 0), repository.createdCharacter)
+        viewModel.events.test { assertEquals(CharacterEvent.Created("new-id"), awaitItem()) }
     }
 
     @Test
@@ -120,12 +117,9 @@ class CharacterViewModelTest {
         viewModel.save()
         advanceUntilIdle()
 
-        assertEquals("c1" to character().input.copy(hope = 5, armorSlots = 1, maxArmorSlots = 2), repository.updated)
+        assertEquals("c1" to character().input.copy(hope = 5, armorSlots = 1, maxArmorSlots = 2), repository.updatedCharacter)
         assertFalse(viewModel.uiState.value.canSave)
-        assertEquals(
-            CharacterEvent.Status(R.string.character_saved, StatusMessage.Tone.Success),
-            viewModel.events.first(),
-        )
+        viewModel.events.test { assertEquals(CharacterEvent.Status(R.string.character_saved, StatusMessage.Tone.Success), awaitItem()) }
     }
 
     @Test
@@ -138,7 +132,7 @@ class CharacterViewModelTest {
 
         assertEquals(6, viewModel.uiState.value.draft.hope)
         assertTrue(viewModel.uiState.value.canSave)
-        assertEquals(CharacterEvent.Status(R.string.error_saving, StatusMessage.Tone.Error), viewModel.events.first())
+        viewModel.events.test { assertEquals(CharacterEvent.Status(R.string.error_saving, StatusMessage.Tone.Error), awaitItem()) }
     }
 
     @Test
@@ -161,10 +155,7 @@ class CharacterViewModelTest {
     @Test
     fun showsCharacterSavedAfterANewCharacterOpens() = test {
         val viewModel = viewModel(FakeRepository(), characterId = "c1", saved = true)
-        assertEquals(
-            CharacterEvent.Status(R.string.character_saved, StatusMessage.Tone.Success),
-            viewModel.events.first(),
-        )
+        viewModel.events.test { assertEquals(CharacterEvent.Status(R.string.character_saved, StatusMessage.Tone.Success), awaitItem()) }
     }
 
     @Test
@@ -181,18 +172,33 @@ class CharacterViewModelTest {
     fun deletingGoesHomeAndKeepsShowingTheCharacterAndGame() = test {
         val repository = FakeRepository()
         val viewModel = loaded(repository)
-        repository.game.emit(game())
+        repository.gameForCharacter.emit(game())
         advanceUntilIdle()
 
         viewModel.delete()
         repository.character.emit(null)
-        repository.game.emit(null)
+        repository.gameForCharacter.emit(null)
         advanceUntilIdle()
 
-        assertEquals("c1", repository.deleted)
+        assertEquals("c1", repository.deletedCharacter)
         assertEquals(CharacterLoadState.Loaded, viewModel.uiState.value.loadState)
         assertEquals(Membership.Joined(game()), viewModel.uiState.value.membership)
-        assertEquals(CharacterEvent.Deleted, viewModel.events.first())
+        viewModel.events.test { assertEquals(CharacterEvent.Deleted, awaitItem()) }
+    }
+
+    @Test
+    fun aFailedDeleteStaysOnTheCharacter() = test {
+        val viewModel = loaded(FakeRepository(failWrites = true))
+
+        viewModel.events.test {
+            viewModel.delete()
+            assertTrue(viewModel.uiState.value.isDeleting)
+            advanceUntilIdle()
+
+            assertEquals(CharacterEvent.Status(R.string.error_deleting, StatusMessage.Tone.Error), awaitItem())
+            assertFalse(viewModel.uiState.value.isDeleting)
+            assertEquals(CharacterLoadState.Loaded, viewModel.uiState.value.loadState)
+        }
     }
 
     @Test
@@ -201,7 +207,7 @@ class CharacterViewModelTest {
         val viewModel = loaded(repository)
         assertEquals(Membership.None, viewModel.uiState.value.membership)
 
-        repository.game.emit(game(fear = 4))
+        repository.gameForCharacter.emit(game(fear = 4))
         advanceUntilIdle()
         assertEquals(Membership.Joined(game(fear = 4)), viewModel.uiState.value.membership)
     }
@@ -246,10 +252,7 @@ class CharacterViewModelTest {
 
         assertEquals(Membership.None, viewModel.uiState.value.membership)
         assertEquals("ZZZ999", viewModel.uiState.value.inviteCode)
-        assertEquals(
-            CharacterEvent.Status(R.string.join_game_not_found, StatusMessage.Tone.Error),
-            viewModel.events.first(),
-        )
+        viewModel.events.test { assertEquals(CharacterEvent.Status(R.string.join_game_not_found, StatusMessage.Tone.Error), awaitItem()) }
     }
 
     @Test
@@ -261,17 +264,14 @@ class CharacterViewModelTest {
         advanceUntilIdle()
 
         assertTrue(viewModel.uiState.value.canJoin)
-        assertEquals(
-            CharacterEvent.Status(R.string.join_game_failed, StatusMessage.Tone.Error),
-            viewModel.events.first(),
-        )
+        viewModel.events.test { assertEquals(CharacterEvent.Status(R.string.join_game_failed, StatusMessage.Tone.Error), awaitItem()) }
     }
 
     @Test
     fun leavingSwitchesToTheJoinForm() = test {
         val repository = FakeRepository()
         val viewModel = loaded(repository)
-        repository.game.emit(game())
+        repository.gameForCharacter.emit(game())
         advanceUntilIdle()
 
         viewModel.leave()
@@ -287,7 +287,7 @@ class CharacterViewModelTest {
     fun aFailedLeaveKeepsTheGame() = test {
         val repository = FakeRepository(failWrites = true)
         val viewModel = loaded(repository)
-        repository.game.emit(game())
+        repository.gameForCharacter.emit(game())
         advanceUntilIdle()
 
         viewModel.leave()
@@ -295,10 +295,7 @@ class CharacterViewModelTest {
 
         assertNull(repository.removed)
         assertEquals(Membership.Joined(game()), viewModel.uiState.value.membership)
-        assertEquals(
-            CharacterEvent.Status(R.string.leave_game_failed, StatusMessage.Tone.Error),
-            viewModel.events.first(),
-        )
+        viewModel.events.test { assertEquals(CharacterEvent.Status(R.string.leave_game_failed, StatusMessage.Tone.Error), awaitItem()) }
     }
 
     @Test
@@ -326,11 +323,11 @@ class CharacterViewModelTest {
     fun beingRemovedFromAGameNamesTheGameAboveTheJoinForm() = test {
         val repository = FakeRepository()
         val viewModel = loaded(repository)
-        repository.game.emit(game())
+        repository.gameForCharacter.emit(game())
         advanceUntilIdle()
 
         // The GM removes the Character, or deletes the Game.
-        repository.game.emit(null)
+        repository.gameForCharacter.emit(null)
         advanceUntilIdle()
 
         assertEquals(Membership.None, viewModel.uiState.value.membership)
@@ -341,11 +338,11 @@ class CharacterViewModelTest {
     fun leavingAGameDoesNotSayItWasLost() = test {
         val repository = FakeRepository()
         val viewModel = loaded(repository)
-        repository.game.emit(game())
+        repository.gameForCharacter.emit(game())
         advanceUntilIdle()
 
         viewModel.leave()
-        repository.game.emit(null)
+        repository.gameForCharacter.emit(null)
         advanceUntilIdle()
 
         assertEquals(Membership.None, viewModel.uiState.value.membership)
@@ -361,15 +358,12 @@ class CharacterViewModelTest {
 
         viewModel.save()
         advanceUntilIdle()
-        assertEquals(
-            CharacterEvent.Status(R.string.error_saving, StatusMessage.Tone.Error),
-            viewModel.events.first(),
-        )
+        viewModel.events.test { assertEquals(CharacterEvent.Status(R.string.error_saving, StatusMessage.Tone.Error), awaitItem()) }
         assertFalse(viewModel.uiState.value.canSave)
 
         pending.complete("late-id")
         advanceUntilIdle()
-        assertEquals(CharacterEvent.Created("late-id"), viewModel.events.first())
+        viewModel.events.test { assertEquals(CharacterEvent.Created("late-id"), awaitItem()) }
     }
 
     @Test
@@ -399,64 +393,4 @@ class CharacterViewModelTest {
         id = "g1", name = "The Sablewood", gameMasterName = "Rowan", fear = fear,
         shareCode = "ABC123", ownerUid = "gm",
     )
-
-    private class FakeRepository(
-        private val failWrites: Boolean = false,
-        private val joinResult: Game? = null,
-        /** When set, creating times out, then finishes with this. */
-        private val pendingCreate: CompletableDeferred<String>? = null,
-    ) : Repository {
-        val character = MutableSharedFlow<Character?>(replay = 1)
-        val game = MutableSharedFlow<Game?>(replay = 1)
-        var created: CharacterInput? = null
-        var updated: Pair<String, CharacterInput>? = null
-        var deleted: String? = null
-        var joined: Pair<String, String>? = null
-        var removed: String? = null
-
-        private fun write() {
-            if (failWrites) throw IllegalStateException("offline")
-        }
-
-        override suspend fun createCharacter(input: CharacterInput): String {
-            write()
-            if (pendingCreate != null) throw ServerTimeoutException(pendingCreate)
-            created = input
-            return "new-id"
-        }
-
-        override suspend fun updateCharacter(characterId: String, input: CharacterInput) {
-            write()
-            updated = characterId to input
-        }
-
-        override suspend fun deleteCharacter(characterId: String) {
-            write()
-            deleted = characterId
-        }
-
-        override suspend fun joinGame(characterId: String, shareCode: String): Game? {
-            write()
-            joined = characterId to shareCode
-            return joinResult
-        }
-
-        override suspend fun removeCharacterFromGame(characterId: String) {
-            write()
-            removed = characterId
-        }
-
-        override fun ownedCharacterUpdates(characterId: String): Flow<Character?> = character
-        override fun gameUpdatesForCharacter(characterId: String): Flow<Game?> = game
-
-        override suspend fun getGamesForCurrentUser(): List<Game> = unused()
-        override suspend fun getCharactersForCurrentUser(): List<Character> = unused()
-        override suspend fun createGame(input: GameInput): String = unused()
-        override suspend fun updateGame(gameId: String, input: GameInput) = unused()
-        override suspend fun deleteGame(gameId: String) = unused()
-        override fun ownedGameUpdates(gameId: String): Flow<Game?> = unused()
-        override fun charactersInGameUpdates(gameId: String): Flow<List<Character>> = unused()
-
-        private fun unused(): Nothing = throw UnsupportedOperationException()
-    }
 }
