@@ -49,6 +49,7 @@ import com.trackerheart.ui.components.ButtonVariant
 import com.trackerheart.ui.components.CenteredText
 import com.trackerheart.ui.components.ConfirmButton
 import com.trackerheart.ui.components.DiscardChangesGuard
+import com.trackerheart.ui.components.LoadingMessage
 import com.trackerheart.ui.components.NameTextField
 import com.trackerheart.ui.components.Resource
 import com.trackerheart.ui.components.ResourceEditor
@@ -175,8 +176,9 @@ private fun GameContent(
         snackbarHostState = snackbarHostState,
     ) {
         when (uiState.loadState) {
-            GameLoadState.Loading -> CenteredText(stringResource(R.string.loading))
+            GameLoadState.Loading -> LoadingMessage(uiState.isSlowToLoad)
             GameLoadState.NotFound -> UnavailableMessage(stringResource(R.string.game_not_found), onGoHome)
+            GameLoadState.Deleted -> UnavailableMessage(stringResource(R.string.game_deleted), onGoHome)
             GameLoadState.Failed -> UnavailableMessage(stringResource(R.string.game_load_failed), onGoHome)
             GameLoadState.Loaded -> {
                 GameForm(
@@ -188,7 +190,9 @@ private fun GameContent(
                     onSave = onSave,
                     onDelete = onDelete,
                 )
-                if (game != null && !uiState.characters.isNullOrEmpty()) {
+                if (game != null && uiState.characters == null) {
+                    CenteredText(stringResource(R.string.loading_characters), Modifier.padding(top = 32.dp))
+                } else if (game != null && !uiState.characters.isNullOrEmpty()) {
                     CharactersInGame(
                         game = game,
                         characters = uiState.characters,
@@ -411,4 +415,16 @@ private fun GamePreview() {
 @Composable
 private fun GameNotFoundPreview() {
     GameContentPreview(GameUiState(isNew = false, loadState = GameLoadState.NotFound))
+}
+
+@Preview(name = "Slow loading", showSystemUi = true)
+@Composable
+private fun GameSlowLoadingPreview() {
+    GameContentPreview(GameUiState(isNew = false, loadState = GameLoadState.Loading, isSlowToLoad = true))
+}
+
+@Preview(name = "Deleted", showSystemUi = true)
+@Composable
+private fun GameDeletedPreview() {
+    GameContentPreview(GameUiState(isNew = false, loadState = GameLoadState.Deleted))
 }

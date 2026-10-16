@@ -3,11 +3,13 @@ package com.trackerheart.ui.character
 import androidx.lifecycle.SavedStateHandle
 import com.trackerheart.R
 import com.trackerheart.data.Repository
+import com.trackerheart.data.ServerTimeoutException
 import com.trackerheart.model.Character
 import com.trackerheart.model.CharacterInput
 import com.trackerheart.model.Game
 import com.trackerheart.model.GameInput
 import com.trackerheart.ui.components.StatusMessage
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -299,6 +301,95 @@ class CharacterViewModelTest {
         )
     }
 
+    @Test
+    fun aCharacterDeletedWhileShowingSaysSo() = test {
+        val repository = FakeRepository()
+        val viewModel = loaded(repository)
+
+        repository.character.emit(null)
+        advanceUntilIdle()
+
+        assertEquals(CharacterLoadState.Deleted, viewModel.uiState.value.loadState)
+        assertFalse(viewModel.uiState.value.hasUnsavedChanges)
+    }
+
+    @Test
+    fun aCharacterOpenedAfterBeingDeletedIsNotFound() = test {
+        val repository = FakeRepository()
+        val viewModel = viewModel(repository, characterId = "c1")
+        repository.character.emit(null)
+        advanceUntilIdle()
+        assertEquals(CharacterLoadState.NotFound, viewModel.uiState.value.loadState)
+    }
+
+    @Test
+    fun beingRemovedFromAGameNamesTheGameAboveTheJoinForm() = test {
+        val repository = FakeRepository()
+        val viewModel = loaded(repository)
+        repository.game.emit(game())
+        advanceUntilIdle()
+
+        // The GM removes the Character, or deletes the Game.
+        repository.game.emit(null)
+        advanceUntilIdle()
+
+        assertEquals(Membership.None, viewModel.uiState.value.membership)
+        assertEquals(game(), viewModel.uiState.value.lostGame)
+    }
+
+    @Test
+    fun leavingAGameDoesNotSayItWasLost() = test {
+        val repository = FakeRepository()
+        val viewModel = loaded(repository)
+        repository.game.emit(game())
+        advanceUntilIdle()
+
+        viewModel.leave()
+        repository.game.emit(null)
+        advanceUntilIdle()
+
+        assertEquals(Membership.None, viewModel.uiState.value.membership)
+        assertNull(viewModel.uiState.value.lostGame)
+    }
+
+    @Test
+    fun aNewCharacterTheServerIsSlowToConfirmOpensOnceItLands() = test {
+        val pending = CompletableDeferred<String>()
+        val viewModel = viewModel(FakeRepository(pendingCreate = pending))
+        viewModel.updateName("Marlowe")
+        viewModel.updatePlayerName("Sam")
+
+        viewModel.save()
+        advanceUntilIdle()
+        assertEquals(
+            CharacterEvent.Status(R.string.error_saving, StatusMessage.Tone.Error),
+            viewModel.events.first(),
+        )
+        assertFalse(viewModel.uiState.value.canSave)
+
+        pending.complete("late-id")
+        advanceUntilIdle()
+        assertEquals(CharacterEvent.Created("late-id"), viewModel.events.first())
+    }
+
+    @Test
+    fun unsavedEditsSurviveTheAppBeingStopped() = test {
+        val draft = character(hope = 5).input
+        val handle = SavedStateHandle(mapOf(CharacterViewModel.ID_KEY to "c1", CharacterViewModel.DRAFT_KEY to draft))
+        val repository = FakeRepository()
+        val viewModel = CharacterViewModel(handle, repository)
+        repository.character.emit(character())
+        advanceUntilIdle()
+
+        assertEquals(draft, viewModel.uiState.value.draft)
+        assertTrue(viewModel.uiState.value.hasUnsavedChanges)
+
+        // Undoing the edit leaves nothing to restore.
+        viewModel.updateHope(2)
+        advanceUntilIdle()
+        assertNull(handle[CharacterViewModel.DRAFT_KEY])
+    }
+
     private fun character(hope: Int = 2) = Character(
         id = "c1", name = "Marlowe", playerName = "Sam", hope = hope, stress = 1, maxStress = 6,
         hitPoints = 3, maxHitPoints = 7, armorSlots = 0, maxArmorSlots = 3, ownerUid = "uid",
@@ -312,6 +403,8 @@ class CharacterViewModelTest {
     private class FakeRepository(
         private val failWrites: Boolean = false,
         private val joinResult: Game? = null,
+        /** When set, creating times out, then finishes with this. */
+        private val pendingCreate: CompletableDeferred<String>? = null,
     ) : Repository {
         val character = MutableSharedFlow<Character?>(replay = 1)
         val game = MutableSharedFlow<Game?>(replay = 1)
@@ -327,6 +420,7 @@ class CharacterViewModelTest {
 
         override suspend fun createCharacter(input: CharacterInput): String {
             write()
+            if (pendingCreate != null) throw ServerTimeoutException(pendingCreate)
             created = input
             return "new-id"
         }

@@ -389,7 +389,7 @@ rejects anything else.
 
 ### Phase 5: Polish and hardening
 
-- [ ] **17. Edge cases**
+- [x] **17. Edge cases**
 
   > Handle what happens when data changes underneath a screen. The GM deletes
   > the Game while a player is viewing it. The GM removes a Character the player

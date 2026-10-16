@@ -16,10 +16,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.trackerheart.R
+import com.trackerheart.ui.theme.BrandTealLight
 
 // The pieces the Game and Character screens share: both edit a draft that's
 // saved with a Save button, can be deleted, and ask before discarding edits.
@@ -28,6 +32,28 @@ import com.trackerheart.R
 @Composable
 fun CenteredText(text: String, modifier: Modifier = Modifier) {
     Text(text, textAlign = TextAlign.Center, modifier = modifier.fillMaxWidth())
+}
+
+/**
+ * "Loading...", shown in place of the form until the Game or Character first
+ * arrives, with a hint about the connection once [isSlow] is true. TalkBack
+ * reads the hint when it appears.
+ */
+@Composable
+fun LoadingMessage(isSlow: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        CenteredText(stringResource(R.string.loading))
+        if (isSlow) {
+            Text(
+                text = stringResource(R.string.loading_slow),
+                color = BrandTealLight,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+    }
 }
 
 /** Shown when there's nothing to edit, such as "Game not found.", with a way Home. */

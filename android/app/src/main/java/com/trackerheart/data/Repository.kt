@@ -4,6 +4,7 @@ import com.trackerheart.model.Character
 import com.trackerheart.model.CharacterInput
 import com.trackerheart.model.Game
 import com.trackerheart.model.GameInput
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -49,6 +50,11 @@ interface Repository {
     fun charactersInGameUpdates(gameId: String): Flow<List<Character>>
 }
 
-/** The server didn't confirm a write in time, usually because the device is
- *  offline. Firestore keeps the write queued and sends it once it reconnects. */
-class ServerTimeoutException : Exception("Server did not confirm the write within the timeout")
+/**
+ * The server didn't confirm a write in time, usually because the device is
+ * offline. Firestore keeps the write queued and sends it once it reconnects;
+ * [completion] finishes then, with the write's result, such as a new Game's ID.
+ */
+class ServerTimeoutException(
+    val completion: Deferred<*>,
+) : Exception("Server did not confirm the write within the timeout")

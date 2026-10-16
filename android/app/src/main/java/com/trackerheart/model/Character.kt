@@ -86,7 +86,7 @@ data class CharacterInput(
     val maxHitPoints: Int,
     val armorSlots: Int,
     val maxArmorSlots: Int,
-) {
+) : java.io.Serializable {
     /** Map for creating a new Character document, with all required fields. */
     fun toCreateMap(ownerUid: String): Map<String, Any> = mapOf(
         "name" to name,

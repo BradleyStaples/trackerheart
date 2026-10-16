@@ -11,6 +11,10 @@ import com.trackerheart.model.CharacterInput
 import com.trackerheart.model.Game
 import com.trackerheart.model.GameInput
 import com.trackerheart.model.createShareCodeMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -31,6 +35,10 @@ class FirebaseRepository(
 ) : Repository {
 
     private val db: FirebaseFirestore get() = FirebaseFirestore.getInstance()
+
+    /** Runs writes, so one the server is slow to confirm can carry on after
+     *  its caller stops waiting. */
+    private val writeScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     // MARK: - Queries
 
@@ -412,13 +420,22 @@ class FirebaseRepository(
      * Offline, Firestore applies writes to its local cache, so listeners see
      * them straight away, and keeps them queued until it reconnects; their
      * Task doesn't complete until then. A queued write can't be cancelled,
-     * so after the timeout it carries on in the background.
+     * so after the timeout it carries on, and
+     * [ServerTimeoutException.completion] finishes when it does.
      */
     private suspend fun <T> writeWithTimeout(action: String, operation: suspend () -> T): T =
         logged(action) {
-            withTimeoutOrNull(SERVER_TIMEOUT_MS) {
-                operation()
-            } ?: throw ServerTimeoutException()
+            val completion = writeScope.async { operation() }
+            // Waits with join, not await, so a write that returns null, as
+            // joinGame does for an unknown code, isn't taken for a timeout.
+            val isConfirmed = withTimeoutOrNull(SERVER_TIMEOUT_MS) { completion.join() } != null
+            if (!isConfirmed) {
+                completion.invokeOnCompletion { e ->
+                    if (e != null) Log.e(TAG, "Error $action after timeout", e)
+                }
+                throw ServerTimeoutException(completion)
+            }
+            completion.await()
         }
 
     private suspend fun <T> logged(action: String, operation: suspend () -> T): T {
@@ -433,7 +450,10 @@ class FirebaseRepository(
     companion object {
         private const val TAG = "FirebaseRepository"
         private const val MAX_SHARE_CODE_ATTEMPTS = 5
-        private const val SERVER_TIMEOUT_MS = 10_000L
+
+        /** How long a write waits for the server, and how long a screen
+         *  loads before suggesting the connection is the problem. */
+        const val SERVER_TIMEOUT_MS = 10_000L
 
         private const val GAME_CHARACTERS_KEY = "GameCharacters"
         private const val GAMES_KEY = "Games"

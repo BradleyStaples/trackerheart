@@ -52,7 +52,7 @@ data class GameInput(
     val name: String,
     val gameMasterName: String,
     val fear: Int,
-) {
+) : java.io.Serializable {
     /** Map for creating a new Game document, with all required fields. */
     fun toCreateMap(shareCode: String, ownerUid: String): Map<String, Any> = mapOf(
         "name" to name,

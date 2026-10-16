@@ -11,7 +11,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.trackerheart.R
 import com.trackerheart.TrackerHeartApplication
+import com.trackerheart.data.FirebaseRepository
 import com.trackerheart.data.Repository
+import com.trackerheart.data.ServerTimeoutException
 import com.trackerheart.data.ShareCode
 import com.trackerheart.model.Character
 import com.trackerheart.model.CharacterInput
@@ -19,10 +21,13 @@ import com.trackerheart.model.Game
 import com.trackerheart.ui.components.StatusMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -32,9 +37,13 @@ enum class CharacterLoadState {
     Loading,
     Loaded,
 
-    /** The Character doesn't exist or belongs to another user, including when
-     *  it's deleted while showing, perhaps on another device. */
+    /** The Character doesn't exist or belongs to another user, as when it's
+     *  opened from a Home list loaded before it was deleted. */
     NotFound,
+
+    /** The Character was deleted while it was showing, perhaps on another
+     *  device. */
+    Deleted,
 
     /** The Character couldn't be loaded. */
     Failed,
@@ -57,6 +66,9 @@ sealed interface Membership {
  * @property draft the form's values, which reach Firestore only on Save.
  * @property savedInput what [draft] is compared with to find unsaved edits:
  *   the saved Character's values, or a new Character's defaults.
+ * @property lostGame the Game the Character was last in, when it left without
+ *   the player leaving: the GM removed it or deleted the Game. Shown above
+ *   the Join a Game form until the next join.
  * @property inviteCode the Join a Game form's Invite Code, in any case and
  *   with or without spaces.
  */
@@ -67,8 +79,17 @@ data class CharacterUiState(
     val draft: CharacterInput = NEW_CHARACTER_INPUT,
     val savedInput: CharacterInput = NEW_CHARACTER_INPUT,
     val membership: Membership = Membership.Unknown,
+    val lostGame: Game? = null,
     val inviteCode: String = "",
+    /** True once loading has taken long enough to suggest the device is offline. */
+    val isSlowToLoad: Boolean = false,
     val isSaving: Boolean = false,
+    /**
+     * True while a new Character the server didn't confirm in time is still
+     * queued, usually because the device is offline. Saving again would
+     * create a second Character.
+     */
+    val isCreatePending: Boolean = false,
     val isDeleting: Boolean = false,
     val isJoining: Boolean = false,
     val isLeaving: Boolean = false,
@@ -88,7 +109,7 @@ data class CharacterUiState(
     val canSave: Boolean
         get() {
             val input = draft.trimmed()
-            return loadState == CharacterLoadState.Loaded && !isSaving && !isDeleting &&
+            return loadState == CharacterLoadState.Loaded && !isSaving && !isCreatePending && !isDeleting &&
                 input.name.isNotEmpty() && input.playerName.isNotEmpty() &&
                 (isNew || input != savedInput)
         }
@@ -121,19 +142,25 @@ sealed interface CharacterEvent {
  *
  * The Character's ID comes from the route in [savedStateHandle], and is null
  * for New Character. The draft lives here, so it survives configuration
- * changes.
+ * changes, and unsaved edits are kept in [savedStateHandle], so they survive
+ * the app being stopped in the background and restored.
  */
 class CharacterViewModel(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val repository: Repository,
 ) : ViewModel() {
 
     private val characterId: String? = savedStateHandle[ID_KEY]
 
+    /** Unsaved edits from before the app was stopped, kept over the first
+     *  snapshot of the Character rather than replaced by it. */
+    private var restoredDraft: CharacterInput? = savedStateHandle[DRAFT_KEY]
+
     private val _uiState = MutableStateFlow(
         CharacterUiState(
             isNew = characterId == null,
             loadState = if (characterId == null) CharacterLoadState.Loaded else CharacterLoadState.Loading,
+            draft = restoredDraft ?: NEW_CHARACTER_INPUT,
         ),
     )
     val uiState: StateFlow<CharacterUiState> = _uiState.asStateFlow()
@@ -152,7 +179,29 @@ class CharacterViewModel(
         if (characterId != null) {
             viewModelScope.launch { followCharacter(characterId) }
             viewModelScope.launch { followGame(characterId) }
+            viewModelScope.launch { noteSlowLoad() }
         }
+        viewModelScope.launch { saveUnsavedEdits() }
+    }
+
+    /** Keeps the unsaved edits, if any, in the SavedStateHandle. Waits while
+     *  the Character loads, so restored edits aren't cleared before they show. */
+    private suspend fun saveUnsavedEdits() {
+        _uiState
+            .map { state ->
+                when {
+                    state.loadState != CharacterLoadState.Loaded -> return@map restoredDraft
+                    state.hasUnsavedChanges -> state.draft
+                    else -> null
+                }
+            }
+            .distinctUntilChanged()
+            .collect { savedStateHandle[DRAFT_KEY] = it }
+    }
+
+    private suspend fun noteSlowLoad() {
+        delay(FirebaseRepository.SERVER_TIMEOUT_MS)
+        _uiState.update { it.copy(isSlowToLoad = it.loadState == CharacterLoadState.Loading) }
     }
 
     // Live updates
@@ -165,7 +214,14 @@ class CharacterViewModel(
                 } else if (!_uiState.value.isDeleting) {
                     // While deleting, the Character disappears just before the
                     // screen goes Home; keep showing it until then.
-                    _uiState.update { it.copy(loadState = CharacterLoadState.NotFound, character = null) }
+                    _uiState.update {
+                        val loadState = when (it.loadState) {
+                            CharacterLoadState.Loading -> CharacterLoadState.NotFound
+                            CharacterLoadState.Loaded -> CharacterLoadState.Deleted
+                            else -> it.loadState
+                        }
+                        it.copy(loadState = loadState, character = null)
+                    }
                 }
             }
         } catch (e: CancellationException) {
@@ -182,12 +238,14 @@ class CharacterViewModel(
      * unsaved edits of its own, so a live update never overwrites them.
      */
     private fun receive(character: Character) {
+        val keepsDraft = restoredDraft != null
+        restoredDraft = null
         _uiState.update {
             val saved = character.input
             it.copy(
                 character = character,
                 loadState = CharacterLoadState.Loaded,
-                draft = if (it.draft.trimmed() == it.savedInput) saved else it.draft,
+                draft = if (!keepsDraft && it.draft.trimmed() == it.savedInput) saved else it.draft,
                 savedInput = saved,
             )
         }
@@ -201,8 +259,16 @@ class CharacterViewModel(
                     // Deleting also removes the Character from its Game; keep
                     // showing the Game, not the Join form, until the screen
                     // goes Home.
-                    if (game == null && it.isDeleting) it
-                    else it.copy(membership = game?.let(Membership::Joined) ?: Membership.None)
+                    if (game == null && it.isDeleting) return@update it
+                    val membership = game?.let(Membership::Joined) ?: Membership.None
+                    val oldMembership = it.membership
+                    // Leaving also drops the Game, but the player asked for that.
+                    val lostGame = if (oldMembership is Membership.Joined && game == null && !it.isLeaving) {
+                        oldMembership.game
+                    } else {
+                        it.lostGame
+                    }
+                    it.copy(membership = membership, lostGame = lostGame)
                 }
             }
         } catch (e: CancellationException) {
@@ -242,6 +308,10 @@ class CharacterViewModel(
     /**
      * Saves the draft with the names trimmed. A new Character then opens its
      * Character screen through [CharacterEvent.Created].
+     *
+     * If the server doesn't confirm a new Character in time, shows the error
+     * but keeps waiting for the queued write, opening the Character once it
+     * lands.
      */
     fun save() {
         val state = _uiState.value
@@ -271,10 +341,28 @@ class CharacterViewModel(
                 showStatus(R.string.character_saved, StatusMessage.Tone.Success)
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: ServerTimeoutException) {
+                _uiState.update { it.copy(isSaving = false, isCreatePending = characterId == null) }
+                showStatus(R.string.error_saving, StatusMessage.Tone.Error)
+                if (characterId == null) awaitPendingCreate(e)
             } catch (_: Exception) {
                 _uiState.update { it.copy(isSaving = false) }
                 showStatus(R.string.error_saving, StatusMessage.Tone.Error)
             }
+        }
+    }
+
+    /** Opens the new Character once its queued write lands, or reports that
+     *  it failed. */
+    private suspend fun awaitPendingCreate(timeout: ServerTimeoutException) {
+        try {
+            val newCharacterId = timeout.completion.await() as String
+            _events.send(CharacterEvent.Created(newCharacterId))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            _uiState.update { it.copy(isCreatePending = false) }
+            showStatus(R.string.error_saving, StatusMessage.Tone.Error)
         }
     }
 
@@ -317,7 +405,12 @@ class CharacterViewModel(
                     showStatus(R.string.join_game_not_found, StatusMessage.Tone.Error)
                 } else {
                     _uiState.update {
-                        it.copy(isJoining = false, membership = Membership.Joined(game), inviteCode = "")
+                        it.copy(
+                            isJoining = false,
+                            membership = Membership.Joined(game),
+                            lostGame = null,
+                            inviteCode = "",
+                        )
                     }
                 }
             } catch (e: CancellationException) {
@@ -355,6 +448,7 @@ class CharacterViewModel(
         /** Route.Character's argument names, which Navigation stores in the SavedStateHandle. */
         internal const val ID_KEY = "id"
         internal const val SAVED_KEY = "saved"
+        internal const val DRAFT_KEY = "draft"
 
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {

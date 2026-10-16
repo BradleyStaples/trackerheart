@@ -3,11 +3,13 @@ package com.trackerheart.ui.game
 import androidx.lifecycle.SavedStateHandle
 import com.trackerheart.R
 import com.trackerheart.data.Repository
+import com.trackerheart.data.ServerTimeoutException
 import com.trackerheart.model.Character
 import com.trackerheart.model.CharacterInput
 import com.trackerheart.model.Game
 import com.trackerheart.model.GameInput
 import com.trackerheart.ui.components.StatusMessage
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -22,6 +25,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -169,6 +173,93 @@ class GameViewModelTest {
     }
 
     @Test
+    fun aGameDeletedWhileShowingSaysSo() = test {
+        val repository = FakeRepository()
+        val viewModel = viewModel(repository, gameId = "g1")
+        repository.game.emit(game())
+        advanceUntilIdle()
+        viewModel.updateFear(4)
+
+        repository.game.emit(null)
+        advanceUntilIdle()
+
+        assertEquals(GameLoadState.Deleted, viewModel.uiState.value.loadState)
+        assertNull(viewModel.uiState.value.game)
+        // Nothing left to save the edits to, so leaving doesn't ask.
+        assertFalse(viewModel.uiState.value.hasUnsavedChanges)
+    }
+
+    @Test
+    fun slowLoadingSuggestsCheckingTheConnection() = test {
+        val viewModel = viewModel(FakeRepository(), gameId = "g1")
+        advanceTimeBy(5_000)
+        assertFalse(viewModel.uiState.value.isSlowToLoad)
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isSlowToLoad)
+    }
+
+    @Test
+    fun aNewGameTheServerIsSlowToConfirmOpensOnceItLands() = test {
+        val pending = CompletableDeferred<String>()
+        val viewModel = viewModel(FakeRepository(pendingCreate = pending))
+        viewModel.updateName("The Sablewood")
+        viewModel.updateGameMasterName("Rowan")
+
+        viewModel.save()
+        advanceUntilIdle()
+        assertEquals(GameEvent.Status(R.string.error_saving, StatusMessage.Tone.Error), viewModel.events.first())
+        // Saving again would create a second Game.
+        assertTrue(viewModel.uiState.value.isCreatePending)
+        assertFalse(viewModel.uiState.value.canSave)
+
+        pending.complete("late-id")
+        advanceUntilIdle()
+        assertEquals(GameEvent.Created("late-id"), viewModel.events.first())
+    }
+
+    @Test
+    fun aNewGameThatFailsAfterTheTimeoutCanBeSavedAgain() = test {
+        val pending = CompletableDeferred<String>()
+        val viewModel = viewModel(FakeRepository(pendingCreate = pending))
+        viewModel.updateName("The Sablewood")
+        viewModel.updateGameMasterName("Rowan")
+        viewModel.save()
+        advanceUntilIdle()
+        viewModel.events.first()
+
+        pending.completeExceptionally(IllegalStateException("rejected"))
+        advanceUntilIdle()
+
+        assertFalse(viewModel.uiState.value.isCreatePending)
+        assertTrue(viewModel.uiState.value.canSave)
+        assertEquals(GameEvent.Status(R.string.error_saving, StatusMessage.Tone.Error), viewModel.events.first())
+    }
+
+    @Test
+    fun unsavedEditsSurviveTheAppBeingStopped() = test {
+        val repository = FakeRepository()
+        val handle = SavedStateHandle(mapOf(GameViewModel.ID_KEY to "g1"))
+        val viewModel = GameViewModel(handle, repository)
+        repository.game.emit(game())
+        advanceUntilIdle()
+        assertNull(handle[GameViewModel.DRAFT_KEY])
+
+        viewModel.updateFear(7)
+        advanceUntilIdle()
+        val draft = GameInput("The Sablewood", "Rowan", 7)
+        assertEquals(draft, handle[GameViewModel.DRAFT_KEY])
+
+        // A new process restores the handle; the Game arrives afresh.
+        val restoredHandle = SavedStateHandle(mapOf(GameViewModel.ID_KEY to "g1", GameViewModel.DRAFT_KEY to draft))
+        val restored = GameViewModel(restoredHandle, FakeRepository().apply { game.emit(game(fear = 2)) })
+        advanceUntilIdle()
+        assertEquals(draft, restored.uiState.value.draft)
+        assertEquals(2, restored.uiState.value.savedInput.fear)
+        assertTrue(restored.uiState.value.hasUnsavedChanges)
+        assertEquals(draft, restoredHandle[GameViewModel.DRAFT_KEY])
+    }
+
+    @Test
     fun deletingGoesHomeAndKeepsShowingTheGame() = test {
         val repository = FakeRepository()
         val viewModel = viewModel(repository, gameId = "g1")
@@ -205,7 +296,11 @@ class GameViewModelTest {
         shareCode = "ABC123", ownerUid = "uid",
     )
 
-    private class FakeRepository(private val failWrites: Boolean = false) : Repository {
+    private class FakeRepository(
+        private val failWrites: Boolean = false,
+        /** When set, creating times out, then finishes with this. */
+        private val pendingCreate: CompletableDeferred<String>? = null,
+    ) : Repository {
         val game = MutableSharedFlow<Game?>(replay = 1)
         val characters = MutableSharedFlow<List<Character>>(replay = 1)
         var created: GameInput? = null
@@ -218,6 +313,7 @@ class GameViewModelTest {
 
         override suspend fun createGame(input: GameInput): String {
             write()
+            if (pendingCreate != null) throw ServerTimeoutException(pendingCreate)
             created = input
             return "new-id"
         }

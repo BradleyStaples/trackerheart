@@ -43,6 +43,7 @@ import com.trackerheart.ui.components.ButtonVariant
 import com.trackerheart.ui.components.CenteredText
 import com.trackerheart.ui.components.ConfirmButton
 import com.trackerheart.ui.components.DiscardChangesGuard
+import com.trackerheart.ui.components.LoadingMessage
 import com.trackerheart.ui.components.NameTextField
 import com.trackerheart.ui.components.Resource
 import com.trackerheart.ui.components.ResourceEditor
@@ -153,9 +154,11 @@ private fun CharacterContent(
         snackbarHostState = snackbarHostState,
     ) {
         when (uiState.loadState) {
-            CharacterLoadState.Loading -> CenteredText(stringResource(R.string.loading))
+            CharacterLoadState.Loading -> LoadingMessage(uiState.isSlowToLoad)
             CharacterLoadState.NotFound ->
                 UnavailableMessage(stringResource(R.string.character_not_found), onGoHome)
+            CharacterLoadState.Deleted ->
+                UnavailableMessage(stringResource(R.string.character_deleted), onGoHome)
             CharacterLoadState.Failed ->
                 UnavailableMessage(stringResource(R.string.character_load_failed), onGoHome)
             CharacterLoadState.Loaded -> {
@@ -173,7 +176,10 @@ private fun CharacterContent(
                 // Only saved Characters can join or leave Games.
                 if (character != null) {
                     when (val membership = uiState.membership) {
-                        Membership.Unknown -> {}
+                        Membership.Unknown -> {
+                            SectionDivider()
+                            CenteredText(stringResource(R.string.loading))
+                        }
                         is Membership.Joined -> {
                             SectionDivider()
                             JoinedGame(membership.game, uiState.isLeaving, onLeave)
@@ -181,6 +187,7 @@ private fun CharacterContent(
                         Membership.None -> {
                             SectionDivider()
                             JoinGameForm(
+                                lostGame = uiState.lostGame,
                                 inviteCode = uiState.inviteCode,
                                 isJoining = uiState.isJoining,
                                 canJoin = uiState.canJoin,
@@ -276,6 +283,23 @@ private fun JoinedGame(game: Game, isLeaving: Boolean, onLeave: () -> Unit) {
     }
 }
 
+/** "This character is no longer part of <game>.", with the Game's name
+ *  highlighted as in [JoinedGame]. */
+@Composable
+private fun NoLongerInGame(game: Game) {
+    val template = stringResource(R.string.character_no_longer_in_game)
+    val nameStart = template.indexOf("%1\$s")
+    Text(
+        text = buildAnnotatedString {
+            append(template.substring(0, nameStart))
+            withStyle(SpanStyle(color = BrandGoldLight, fontWeight = FontWeight.Bold)) { append(game.name) }
+            append(template.substring(nameStart + 4))
+        },
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
 /**
  * The Invite Code field and Join Game, which stays disabled until the code is
  * 6 letters or digits once spaces are ignored, in any case. Done on the
@@ -283,6 +307,7 @@ private fun JoinedGame(game: Game, isLeaving: Boolean, onLeave: () -> Unit) {
  */
 @Composable
 private fun JoinGameForm(
+    lostGame: Game?,
     inviteCode: String,
     isJoining: Boolean,
     canJoin: Boolean,
@@ -291,6 +316,9 @@ private fun JoinGameForm(
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (lostGame != null) {
+            NoLongerInGame(lostGame)
+        }
         Text(
             text = stringResource(R.string.join_a_game),
             style = MaterialTheme.typography.titleLarge,
@@ -402,4 +430,34 @@ private fun JoinGameCharacterPreview() {
 @Composable
 private fun CharacterNotFoundPreview() {
     CharacterContentPreview(CharacterUiState(isNew = false, loadState = CharacterLoadState.NotFound))
+}
+
+@Preview(name = "Slow loading", showSystemUi = true)
+@Composable
+private fun CharacterSlowLoadingPreview() {
+    CharacterContentPreview(
+        CharacterUiState(isNew = false, loadState = CharacterLoadState.Loading, isSlowToLoad = true),
+    )
+}
+
+@Preview(name = "Deleted", showSystemUi = true)
+@Composable
+private fun CharacterDeletedPreview() {
+    CharacterContentPreview(CharacterUiState(isNew = false, loadState = CharacterLoadState.Deleted))
+}
+
+@Preview(name = "Removed from a Game", showSystemUi = true, heightDp = 1400)
+@Composable
+private fun RemovedCharacterPreview() {
+    CharacterContentPreview(
+        CharacterUiState(
+            isNew = false,
+            loadState = CharacterLoadState.Loaded,
+            character = previewCharacter,
+            draft = previewCharacter.input,
+            savedInput = previewCharacter.input,
+            membership = Membership.None,
+            lostGame = previewGame,
+        ),
+    )
 }
