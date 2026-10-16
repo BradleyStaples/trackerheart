@@ -52,7 +52,10 @@ internal const val ICONS_PER_LINE = 6
 /** An editable row's columns: the 0 icon, then [ICONS_PER_LINE] more. */
 internal const val EDITABLE_COLUMNS = ICONS_PER_LINE + 1
 
-/** The touch target of an editable icon when the width allows it. */
+/**
+ * The touch target of an editable icon when the width allows it, and always its
+ * height, so a narrow cell's target doesn't spill into the line above it.
+ */
 internal val MaxIconCellSize = 48.dp
 
 /** The drawn size of read-only icons, as on the web (`h-7 w-7`). */
@@ -62,9 +65,10 @@ private val ReadOnlyIconSize = 28.dp
 private val ReadOnlyIconSpacing = 8.dp
 
 /**
- * The touch target of each editable icon: [MaxIconCellSize], or smaller when
- * [EDITABLE_COLUMNS] of those don't fit in [availableWidth]. On a 360dp phone with
- * 16dp padding, that's 328dp / 7 ≈ 46.9dp.
+ * The width of each editable icon's touch target: [MaxIconCellSize], or narrower
+ * when [EDITABLE_COLUMNS] of those don't fit in [availableWidth]. On a 360dp phone
+ * with 16dp padding, that's 328dp / 7 ≈ 46.9dp; at the largest display size, where
+ * the screen is 320dp wide, 288dp / 7 ≈ 41.1dp.
  */
 internal fun editableCellSize(availableWidth: Dp): Dp =
     if (availableWidth.isFinite) {
@@ -133,7 +137,7 @@ fun ResourceIconsRow(
                 editableLines(resource.slots).forEachIndexed { index, line ->
                     Row {
                         // Nothing sits under the 0 icon.
-                        if (index > 0) Spacer(Modifier.size(cellSize))
+                        if (index > 0) Spacer(Modifier.width(cellSize))
                         line.forEach { number ->
                             EditableIcon(
                                 resource = resource,
@@ -249,7 +253,7 @@ private fun IconCell(
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(cellSize)
+            .size(width = cellSize, height = MaxIconCellSize)
             .clickable(
                 interactionSource = null,
                 indication = ripple(bounded = false, radius = cellSize / 2),

@@ -28,14 +28,14 @@ import com.trackerheart.ui.theme.BrandTealLight
 // The pieces the Game and Character screens share: both edit a draft that's
 // saved with a Save button, can be deleted, and ask before discarding edits.
 
-/** A line of text across the screen, such as "Loading...". */
+/** A line of text across the screen, such as "Loading…". */
 @Composable
 fun CenteredText(text: String, modifier: Modifier = Modifier) {
     Text(text, textAlign = TextAlign.Center, modifier = modifier.fillMaxWidth())
 }
 
 /**
- * "Loading...", shown in place of the form until the Game or Character first
+ * "Loading…", shown in place of the form until the Game or Character first
  * arrives, with a hint about the connection once [isSlow] is true. TalkBack
  * reads the hint when it appears.
  */

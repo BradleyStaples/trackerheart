@@ -51,21 +51,39 @@ fun LicenseScreen(onUp: () -> Unit) {
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
             )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // The logo's width on the web, widened as the font scale grows.
-                val logoWidth = with(LocalDensity.current) { 50.dp * fontScale.coerceAtLeast(1f) }
+            // The logo's width on the web, widened as the font scale grows.
+            val fontScale = LocalDensity.current.fontScale
+            val logo = @Composable {
                 Image(
                     painter = painterResource(R.drawable.daggerheart_logo_small),
                     contentDescription = stringResource(R.string.daggerheart_logo_description),
                     contentScale = ContentScale.FillWidth,
-                    modifier = Modifier.width(logoWidth),
+                    modifier = Modifier.width(50.dp * fontScale.coerceAtLeast(1f)),
                 )
+            }
+            val credits = @Composable {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text(srdCredit(), color = BrandTealLight)
                     Text(moreInformation(), color = BrandTealLight)
+                }
+            }
+            // Beside the credits as on the web, or above them at large font
+            // sizes, where the column beside the logo gets too narrow to read.
+            if (fontScale < LargeFontScale) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    logo()
+                    credits()
+                }
+            } else {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    logo()
+                    credits()
                 }
             }
             HorizontalDivider(
@@ -81,6 +99,9 @@ fun LicenseScreen(onUp: () -> Unit) {
         }
     }
 }
+
+/** The font scale from which the logo moves above the credits. */
+private const val LargeFontScale = 1.5f
 
 /**
  * Underlined, like the web page's links, and gold-light while pressed, like

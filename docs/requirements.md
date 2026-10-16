@@ -105,7 +105,8 @@ One form serves both creating and editing a Game.
 - **Invite Code** (existing Games only): read-only, shown with spaces between
   the characters (`A B C 1 2 3`), with a **Copy** button that copies the code
   without spaces. Confirm with "Invite Code copied." or report "Unable to copy,
-  please try again."
+  please try again." On Android 13 and later, skip the confirmation: the
+  system shows its own clipboard preview, which would cover the Snackbar.
 - **Fear**: tappable skull icons, 0 to 12, starting at 0 for a new Game.
 - Buttons: **Delete** (existing Games only) and **Save**, side by side and
   equally wide, with Delete on the left and Save on the right. A new Game has

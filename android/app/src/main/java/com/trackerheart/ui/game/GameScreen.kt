@@ -1,6 +1,7 @@
 package com.trackerheart.ui.game
 
 import android.content.ClipData
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -131,13 +132,15 @@ fun GameScreen(
                     } catch (_: Exception) {
                         false
                     }
-                    snackbarHostState.showStatus(
-                        if (copied) {
-                            StatusMessage.info(resources.getString(R.string.invite_code_copied))
-                        } else {
-                            StatusMessage.error(resources.getString(R.string.copy_failed))
-                        },
-                    )
+                    if (!copied) {
+                        snackbarHostState.showStatus(StatusMessage.error(resources.getString(R.string.copy_failed)))
+                    } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                        // Android 13 and later confirm a copy themselves, with a
+                        // preview that would cover the Snackbar.
+                        snackbarHostState.showStatus(
+                            StatusMessage.info(resources.getString(R.string.invite_code_copied)),
+                        )
+                    }
                 }
             },
             onSave = viewModel::save,

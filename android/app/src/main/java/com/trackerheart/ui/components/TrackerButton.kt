@@ -68,7 +68,8 @@ enum class ButtonSize(internal val horizontalPadding: Dp, internal val verticalP
  * The app's button, ported from web/src/components/Button.tsx: a left-to-right
  * gradient with a thin border that, while pressed, turns diagonal with a darker
  * border and a gold ring. The text colors meet 4.5:1 contrast across the whole
- * gradient. Small buttons keep a 48dp touch target around them.
+ * gradient, so Secondary and Destructive are darker than on the web, which only
+ * meets it at the center. Small buttons keep a 48dp touch target around them.
  *
  * [detail] is read after the label by TalkBack only, to tell apart buttons that
  * share a label, such as each Character's Remove from Game.
@@ -165,7 +166,7 @@ private val Yellow500 = Color(0xFFF0B100)
 private val Teal300 = Color(0xFF46ECD5)
 private val Teal400 = Color(0xFF00D5BE)
 private val Teal500 = Color(0xFF00BBA7)
-private val Teal900 = Color(0xFF0B4F4A)
+private val Teal950 = Color(0xFF022F2E)
 private val Purple800 = Color(0xFF6E11B0)
 private val Purple900 = Color(0xFF59168B)
 private val Violet900 = Color(0xFF4D179A)
@@ -173,11 +174,11 @@ private val Blue600 = Color(0xFF155DFC)
 private val Blue700 = Color(0xFF1447E6)
 private val Blue800 = Color(0xFF193CB8)
 private val Blue900 = Color(0xFF1C398E)
-private val Red500 = Color(0xFFFB2C36)
 private val Red600 = Color(0xFFE7000B)
 private val Red700 = Color(0xFFC10007)
 private val Red800 = Color(0xFF9F0712)
 private val Red900 = Color(0xFF82181A)
+private val Red950 = Color(0xFF460809)
 
 private val ButtonVariant.colors: ButtonColors
     get() = when (this) {
@@ -190,8 +191,9 @@ private val ButtonVariant.colors: ButtonColors
         )
         ButtonVariant.Secondary -> ButtonColors(
             gradient = listOf(Teal300, Teal400, Teal500),
-            text = Teal900,
-            pressedText = Teal900,
+            // teal-900, as on the web, is only 3.88:1 against teal-500.
+            text = Teal950,
+            pressedText = Teal950,
             border = Purple800,
             pressedBorder = Purple900,
         )
@@ -203,11 +205,13 @@ private val ButtonVariant.colors: ButtonColors
             pressedBorder = Blue900,
         )
         ButtonVariant.Destructive -> ButtonColors(
-            gradient = listOf(Red500, Red600, Red700),
+            // One step darker than the web's red-500 to red-700, where white
+            // is only 3.81:1 against red-500. White on red-600 is 4.77:1.
+            gradient = listOf(Red600, Red700, Red800),
             text = Color.White,
             pressedText = Color.White,
-            border = Red800,
-            pressedBorder = Red900,
+            border = Red900,
+            pressedBorder = Red950,
         )
     }
 

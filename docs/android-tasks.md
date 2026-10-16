@@ -400,7 +400,7 @@ rejects anything else.
   > loading states while data first arrives, and compare with how the iOS app
   > handles each case.
 
-- [ ] **18. Accessibility and layout**
+- [x] **18. Accessibility and layout**
 
   > Check every screen with TalkBack, font size and display size at their
   > largest, dark theme, and a small 360dp-wide phone emulator. Fix anything

@@ -19,7 +19,7 @@
     <string name="home_characters_heading">As a Player, Your Characters:</string>
     <string name="home_characters_empty">You do not have any Characters.</string>
     <string name="add_new_character">Add New Character</string>
-    <string name="loading">Loading...</string>
+    <string name="loading">Loading…</string>
     <string name="loading_slow">This is taking a while. Check your internet connection.</string>
 
     <!-- Screen titles -->
@@ -33,13 +33,13 @@
     <string name="invite_code">Invite Code</string>
     <string name="copy">Copy</string>
     <string name="save">Save</string>
-    <string name="saving">Saving...</string>
+    <string name="saving">Saving…</string>
     <string name="delete">Delete</string>
-    <string name="deleting">Deleting...</string>
+    <string name="deleting">Deleting…</string>
     <string name="home">Home</string>
     <string name="game_not_found">Game not found.</string>
     <string name="game_deleted">This Game has been deleted.</string>
-    <string name="loading_characters">Loading Characters...</string>
+    <string name="loading_characters">Loading Characters…</string>
     <string name="game_load_failed">Unable to load this Game. Please try again.</string>
     <string name="game_saved">Game saved.</string>
     <string name="error_saving">Error saving, please try again.</string>
@@ -52,7 +52,7 @@
     <string name="keep_editing">Keep Editing</string>
     <string name="characters_in_game">Characters in game: %1$d</string>
     <string name="remove_from_game">Remove from Game</string>
-    <string name="removing">Removing...</string>
+    <string name="removing">Removing…</string>
     <!-- For example "Remove Marlowe from The Sablewood?" -->
     <string name="remove_from_game_message">Remove %1$s from %2$s?</string>
     <string name="leave">Leave</string>
@@ -71,14 +71,14 @@
     <!-- "This character is part of <game> by <GM name>", with the Game's name highlighted -->
     <string name="character_part_of_game">This character is part of %1$s by %2$s</string>
     <string name="leave_game">Leave Game</string>
-    <string name="leaving">Leaving...</string>
+    <string name="leaving">Leaving…</string>
     <!-- For example "Leave The Sablewood?" -->
     <string name="leave_game_message">Leave %1$s?</string>
     <!-- Above the Join a Game form after the GM removes the Character or deletes its Game -->
     <string name="character_no_longer_in_game">This character is no longer part of %1$s.</string>
     <string name="join_a_game">Join a Game</string>
     <string name="join_game">Join Game</string>
-    <string name="joining">Joining...</string>
+    <string name="joining">Joining…</string>
     <string name="join_game_not_found">No Game found with that Share Code.</string>
     <string name="join_game_failed">Unable to join this Game. Please try again.</string>
 

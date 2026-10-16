@@ -15,10 +15,13 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/app_name"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.TrackerHeart"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <!-- Portrait only, per docs/requirements.md § "Mobile layout".
+                 Android 16 and later ignore this on large screens, so the
+                 layouts still work when stretched wider. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
