@@ -425,7 +425,7 @@ rejects anything else.
 
 ### Phase 6: Cross-check and docs
 
-- [ ] **20. Test with the web and iOS apps**
+- [x] **20. Test with the web and iOS apps**
 
   > Help me run an end-to-end check across all three apps: create a Game on the
   > web, join it from Android with the Invite Code, change Fear on the web and
@@ -433,7 +433,7 @@ rejects anything else.
   > confirm the GM's web page updates. Then do the same with the GM on Android
   > and a player on iOS. Watch Logcat for Firestore errors throughout.
 
-- [ ] **21. Update the docs**
+- [x] **21. Update the docs**
 
   > Update docs/monorepo-plan.md: mark step 3 done with a short status like step
   > 4's (project location, package, how to run tests), and correct the porting

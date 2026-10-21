@@ -53,11 +53,11 @@ The web app's unit tests use Jest with React Testing Library, configured through
 `next/jest` in `web/jest.config.mjs`. Run them with `cd web && npm test`. Put
 each test next to the file it tests as `<name>.test.ts(x)`, except page tests:
 Next.js would treat any file under `src/pages/` as a route, so they go in
-`web/__tests__/pages/`, mirroring `src/pages/`. Tests mock
-`utils/firestore.ts` and `next/router` rather than running Firebase in jsdom;
-the Firestore contract is tested in `firebase/`. Component tests mock the hooks
-they use instead. Give `jest.mock` a factory, because automocking loads the real
-module first, and with it Firebase.
+`web/__tests__/pages/`, mirroring `src/pages/`. Tests mock `utils/firestore.ts`
+and `next/router` rather than running Firebase in jsdom; the Firestore contract
+is tested in `firebase/`. Component tests mock the hooks they use instead. Give
+`jest.mock` a factory, because automocking loads the real module first, and with
+it Firebase.
 
 `web/__tests__/a11y.test.tsx` runs axe-core against every page in each state it
 can show, including an open dialog and a visible toast, so accessibility
@@ -75,17 +75,27 @@ can't compute colors, so color contrast isn't covered; check it by hand against
   perform. Rules changes are tested once here instead of in each app. Run with
   `cd firebase && npm test` (needs Java 21+; the emulator listens on port 8080).
 
-### 3. Android app (`android/`) — in progress
+### 3. Android app (`android/`) — done
 
-Project setup (S1–S2) and Firebase registration (S3) are done: the **Empty
-Activity** (Compose) project was created at `android/` with package
-`com.trackerheart`, minSdk 26, Kotlin DSL, and `google-services.json` is in
-`android/app/`. The build tasks in `docs/android-tasks.md` are being worked
-through one per Claude conversation.
+The Gradle project is directly in `android/` (`settings.gradle.kts` and
+`gradlew` there, the app module in `android/app/`), with package and application
+ID `com.trackerheart`, minSdk 26, the Kotlin DSL and a version catalog in
+`gradle/libs.versions.toml`. `google-services.json` is in `android/app/`, and
+the Firebase BoM provides `firebase-auth` and `firebase-firestore`. Sources are
+under `app/src/main/java/com/trackerheart/`. The app was built through the tasks
+in `docs/android-tasks.md`, one per Claude conversation, ending with an
+end-to-end check against the web and iOS apps. The porting map below lists the
+files it uses.
 
-`docs/android-tasks.md` has the setup steps below in more detail, then the
-ordered build tasks, one per Claude conversation, as `docs/ios-tasks.md` did
-for iOS.
+The unit tests in `app/src/test/` use JUnit, kotlinx-coroutines-test and
+Turbine, testing the ViewModels against `FakeRepository`. The Compose UI tests
+in `app/src/androidTest/` run under `TrackerHeartTestRunner`, which swaps in
+`data/InMemoryRepository.kt` (in the `debug` source set only) instead of
+Firebase. No test talks to the real Firebase project. From `android/`, run
+`./gradlew test assembleDebug` for the unit tests and a build, and
+`./gradlew connectedDebugAndroidTest` with an emulator running for the UI tests.
+The command line needs `JAVA_HOME` set to Android Studio's bundled JDK (see S1
+in `docs/android-tasks.md`).
 
 1. In Android Studio, create a project from the **Empty Activity** (Compose)
    template, with the project location set to this repo's `android/` folder (it
@@ -101,23 +111,23 @@ for iOS.
    - `model/`: data classes
    - `data/`: `FirebaseRepository`, with listeners exposed as `Flow`s
    - `ui/`: one Compose screen per page, Navigation Compose, a ViewModel per
-     screen
+     screen, and the shared pieces in `ui/components/` and `ui/theme/`
 
 ### 4. iOS app (`ios/`) — done
 
 The Xcode project is in `ios/TrackerHeart/` (bundle ID
 `com.trackerheart.TrackerHeart`, deployment target iOS 17.6), with
-`GoogleService-Info.plist`, the `FirebaseAuth` and `FirebaseFirestore`
-packages, and `FirebaseApp.configure()` at launch. The app was built through
-the tasks in `docs/ios-tasks.md`, one per Claude conversation in Xcode, ending
-with an end-to-end check against the web app. The porting map below lists the
-files it uses.
+`GoogleService-Info.plist`, the `FirebaseAuth` and `FirebaseFirestore` packages,
+and `FirebaseApp.configure()` at launch. The app was built through the tasks in
+`docs/ios-tasks.md`, one per Claude conversation in Xcode, ending with an
+end-to-end check against the web app. The porting map below lists the files it
+uses.
 
 The unit tests use Swift Testing in `TrackerHeartTests/`, testing the view
 models against `FakeRepository`. The UI tests in `TrackerHeartUITests/` launch
 the app with `-useInMemoryRepository`, so they run on
-`Data/InMemoryRepository.swift` (debug builds only) instead of Firebase. No
-test talks to the real Firebase project. Run them with ⌘U in Xcode.
+`Data/InMemoryRepository.swift` (debug builds only) instead of Firebase. No test
+talks to the real Firebase project. Run them with ⌘U in Xcode.
 
 1. In Xcode, create an **App** project named `TrackerHeart` (SwiftUI interface,
    Swift language) and save it in this repo's `ios/` folder, with "Create Git
@@ -152,24 +162,23 @@ GitHub Actions workflows filtered by path:
 The web app is the reference implementation. Its behavior, including the
 comments that explain why, is the spec for the native apps.
 
-| Web (`web/src/`)                       | iOS                                             | Android                                 |
-| -------------------------------------- | ----------------------------------------------- | --------------------------------------- |
-| `utils/types.ts`                       | `Models/Game.swift`, `Models/Character.swift`   | `model/Game.kt`, `Character.kt`         |
-| `utils/firestore.ts`                   | `Data/FirebaseRepository.swift`, `SignIn.swift` | `data/FirebaseRepository.kt`            |
-| `utils/utils.ts` (`createShareCode`)   | `Data/ShareCode.swift`                          | `data/ShareCode.kt`                     |
-| `hooks/use*.ts`                        | `Views/<Screen>ViewModel.swift`                 | ViewModels with `StateFlow`             |
-| `pages/index.tsx`                      | `Views/HomeView.swift`                          | `ui/HomeScreen.kt`                      |
-| `pages/games/new.tsx`, `[id].tsx`      | `Views/GameView.swift` (both)                   | `NewGameScreen`, `GameScreen`           |
-| `pages/characters/new.tsx`, `[id].tsx` | `Views/CharacterView.swift` (both)              | `NewCharacterScreen`, `CharacterScreen` |
-| `components/JoinGame.tsx`              | `Views/CharacterView.swift` (`joinGameForm`)    | `JoinGameScreen`                        |
-| `pages/license.tsx`                    | `Views/LicenseView.swift`                       | `LicenseScreen`                         |
+| Web (`web/src/`)                       | iOS                                             | Android (`com.trackerheart`)                       |
+| -------------------------------------- | ----------------------------------------------- | -------------------------------------------------- |
+| `utils/types.ts`                       | `Models/Game.swift`, `Models/Character.swift`   | `model/Game.kt`, `model/Character.kt`              |
+| `utils/firestore.ts`                   | `Data/FirebaseRepository.swift`, `SignIn.swift` | `data/FirebaseRepository.kt`, `data/SignIn.kt`     |
+| `utils/utils.ts` (`createShareCode`)   | `Data/ShareCode.swift`                          | `data/ShareCode.kt`                                |
+| `hooks/use*.ts`                        | `Views/<Screen>ViewModel.swift`                 | `ui/<screen>/<Screen>ViewModel.kt`                 |
+| `pages/index.tsx`                      | `Views/HomeView.swift`                          | `ui/home/HomeScreen.kt`                            |
+| `pages/games/new.tsx`, `[id].tsx`      | `Views/GameView.swift` (both)                   | `ui/game/GameScreen.kt` (both)                     |
+| `pages/characters/new.tsx`, `[id].tsx` | `Views/CharacterView.swift` (both)              | `ui/character/CharacterScreen.kt` (both)           |
+| `components/JoinGame.tsx`              | `Views/CharacterView.swift` (`joinGameForm`)    | `ui/character/CharacterScreen.kt` (`JoinGameForm`) |
+| `pages/license.tsx`                    | `Views/LicenseView.swift`                       | `ui/license/LicenseScreen.kt`                      |
 
 Notes on the iOS column:
 
 - `Data/SignIn.swift` holds `ensureSignedIn`. `Data/Repository.swift` is the
   protocol the view models use, so tests can swap in a fake.
-- The view models are `HomeViewModel`, `GameViewModel` and
-  `CharacterViewModel`.
+- The view models are `HomeViewModel`, `GameViewModel` and `CharacterViewModel`.
 - There are no separate New Game, New Character or Join Game views. One view
   serves both new and existing (`Route.newGame` and `Route.game`, and the same
   for Characters), and the Join a Game form is part of the Character screen.
@@ -178,14 +187,50 @@ Notes on the iOS column:
 
 The shared web components map to these iOS files:
 
-| Web (`web/src/components/`)  | iOS (`Views/`)                                    |
-| ---------------------------- | ------------------------------------------------- |
-| `Button.tsx`                 | `TrackerButtonStyle.swift`                        |
-| `ConfirmDialog.tsx`          | `ConfirmButton.swift`                             |
-| `Toast.tsx`                  | `StatusMessage.swift`                             |
-| `Layout.tsx`, `Wrapper.tsx`  | `ScreenContainer.swift`                           |
-| `ResourceIcons.tsx`          | `ResourceIconsRow.swift`, `Resource.swift`        |
-| `ResourceIconsManager.tsx`   | `ResourceEditor.swift`                            |
+| Web (`web/src/components/`) | iOS (`Views/`)                             |
+| --------------------------- | ------------------------------------------ |
+| `Button.tsx`                | `TrackerButtonStyle.swift`                 |
+| `ConfirmDialog.tsx`         | `ConfirmButton.swift`                      |
+| `Toast.tsx`                 | `StatusMessage.swift`                      |
+| `Layout.tsx`, `Wrapper.tsx` | `ScreenContainer.swift`                    |
+| `ResourceIcons.tsx`         | `ResourceIconsRow.swift`, `Resource.swift` |
+| `ResourceIconsManager.tsx`  | `ResourceEditor.swift`                     |
+
+Notes on the Android column:
+
+- Paths are under `android/app/src/main/java/com/trackerheart/`.
+  `data/SignIn.kt` holds `ensureSignedIn`, behind an `AuthProvider` interface so
+  it can be unit tested. `data/Repository.kt` is the interface the ViewModels
+  use, so tests can swap in a fake; `data/ListenerGroup.kt` tracks the snapshot
+  listeners behind each `Flow`.
+- The ViewModels are `HomeViewModel`, `GameViewModel` and `CharacterViewModel`,
+  each next to its screen in `ui/home/`, `ui/game/` and `ui/character/`. They
+  get the repository from the `AppContainer` in `TrackerHeartApplication.kt`
+  (manual dependency injection, no Hilt).
+- As on iOS, there are no separate New Game, New Character or Join Game screens.
+  One screen serves both new and existing (`Route.NewGame` and `Route.Game`, and
+  the same for Characters), and the Join a Game form is part of the Character
+  screen. Routes are in `ui/Route.kt`; the `NavHost` is in
+  `ui/TrackerHeartNavHost.kt`.
+- Test doubles: `FakeRepository` in `app/src/test/` for the ViewModel tests, and
+  `InMemoryRepository` in `app/src/debug/` for the instrumented UI tests.
+
+The shared web components map to these Android files:
+
+| Web (`web/src/components/`) | Android (`ui/components/`)                            |
+| --------------------------- | ----------------------------------------------------- |
+| `Button.tsx`                | `TrackerButton.kt`                                    |
+| `ConfirmDialog.tsx`         | `ConfirmDialog.kt` (`ConfirmDialog`, `ConfirmButton`) |
+| `Toast.tsx`                 | `StatusMessage.kt`                                    |
+| `Layout.tsx`, `Wrapper.tsx` | `TrackerScaffold.kt`                                  |
+| `ResourceIcons.tsx`         | `ResourceIconsRow.kt`, `Resource.kt`                  |
+| `ResourceIconsManager.tsx`  | `ResourceEditor.kt`                                   |
+| `RequiredTag.tsx`           | `NameTextField.kt`                                    |
+
+`ui/components/EditorForm.kt` holds the pieces the Game and Character screens
+share: the Delete and Save buttons, the "Discard changes?" guard, and the
+loading and not-found messages. The brand colors, fonts and Material theme are
+in `ui/theme/`.
 
 ### Functions the repository must mirror
 
