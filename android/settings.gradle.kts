@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "TrackerHeart"
+rootProject.name = "Trackerheart"
 include(":app")

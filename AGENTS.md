@@ -1,6 +1,6 @@
-# TrackerHeart monorepo
+# Trackerheart monorepo
 
-TrackerHeart has three clients that share one Firebase backend:
+Trackerheart has three clients that share one Firebase backend:
 
 | Folder      | What it is                                      | Open with      |
 | ----------- | ----------------------------------------------- | -------------- |

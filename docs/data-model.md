@@ -1,6 +1,6 @@
 # Firestore data model
 
-This is the contract every TrackerHeart app (web, iOS, Android) follows when
+This is the contract every Trackerheart app (web, iOS, Android) follows when
 reading and writing Firestore. `firebase/firestore.rules` enforces it, and the
 web app's `web/src/utils/firestore.ts` is the reference implementation.
 

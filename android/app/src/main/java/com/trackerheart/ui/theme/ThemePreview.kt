@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 /** A sample of the brand fonts and colors, for checking the theme in a preview. */
 @Composable
 private fun ThemePreviewScreen() {
-    TrackerHeartTheme {
+    TrackerheartTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background

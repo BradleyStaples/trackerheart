@@ -36,7 +36,7 @@ anything about these steps.
 
 The Android Studio project lives directly in `android/`: `android/` holds
 `settings.gradle.kts` and `gradlew`, and the app module is `android/app/`. This
-differs from iOS, where Xcode added a `TrackerHeart/` folder inside `ios/`.
+differs from iOS, where Xcode added a `Trackerheart/` folder inside `ios/`.
 
 1. **File › New › New Project…**, then **Phone and Tablet › Empty Activity**
    (the Jetpack Compose template). Next.
@@ -44,13 +44,13 @@ differs from iOS, where Xcode added a `TrackerHeart/` folder inside `ios/`.
 
    | Field                        | Value                                      |
    | ---------------------------- | ------------------------------------------ |
-   | Name                         | `TrackerHeart`                             |
+   | Name                         | `Trackerheart`                             |
    | Package name                 | `com.trackerheart`                         |
    | Save location                | `/Users/bradley/code/trackerheart/android` |
    | Minimum SDK                  | API 26 ("Oreo"; Android 8.0)               |
    | Build configuration language | Kotlin DSL (build.gradle.kts)              |
 
-   Check that Save location ends in `/android` and not `/android/TrackerHeart`;
+   Check that Save location ends in `/android` and not `/android/Trackerheart`;
    Android Studio sometimes appends the project name when you edit the Name
    after the location. API 26 is the lowest level where Compose can select a
    weight from the variable fonts the app uses.
@@ -70,7 +70,7 @@ differs from iOS, where Xcode added a `TrackerHeart/` folder inside `ios/`.
    **trackerheart-ed2ae**, then **Project settings › General › Your apps › Add
    app › Android**.
 2. Android package name: `com.trackerheart`. App nickname:
-   `TrackerHeart Android`. Leave the SHA-1 blank; Anonymous Auth and Firestore
+   `Trackerheart Android`. Leave the SHA-1 blank; Anonymous Auth and Firestore
    don't need it.
 3. Download `google-services.json` and put it in `android/app/` (next to
    `app/build.gradle.kts`, not in `src/`).
@@ -134,7 +134,7 @@ Standing instruction to add to every prompt:
 > finish, tick this task's checkbox in docs/android-tasks.md.
 
 For Claude: work only on the task you're given. Tick its checkbox when it's
-complete, and don't start the next task. The iOS app (`ios/TrackerHeart/`) is
+complete, and don't start the next task. The iOS app (`ios/Trackerheart/`) is
 already finished and was built from the same docs. Read it when the docs leave
 something open, but write idiomatic Kotlin and Compose rather than translating
 Swift. Where the iOS app and the web app disagree, the web app and the docs win;
@@ -146,7 +146,7 @@ mention the difference.
 
   > Read AGENTS.md, docs/requirements.md, docs/monorepo-plan.md,
   > docs/data-model.md, web/src/utils/firestore.ts, and skim the iOS app in
-  > ios/TrackerHeart/TrackerHeart/ (especially Data/ and Views/). Look at the
+  > ios/Trackerheart/Trackerheart/ (especially Data/ and Views/). Look at the
   > Android project the template created in android/. Summarize how you'll build
   > this app, list the packages and files you plan to create under
   > com.trackerheart (model/, data/, ui/), and ask me anything that's unclear.
@@ -180,7 +180,7 @@ mention the difference.
   > both light and dark system appearance (as the iOS asset catalog does), and
   > light status and navigation bar icons on the purple background with
   > edge-to-edge enabled. Copy the fonts from
-  > ios/TrackerHeart/TrackerHeart/Resources/Fonts/ into
+  > ios/Trackerheart/Trackerheart/Resources/Fonts/ into
   > android/app/src/main/res/font/, renamed to valid resource names
   > (tiktoksans_variable.ttf, geist_variable.ttf). They're variable fonts, so
   > select weights with FontVariation.Settings. Put their OFL license files
@@ -244,7 +244,7 @@ rejects anything else.
   > FirebaseFirestoreException.Code.PERMISSION_DENIED. Offline, Firestore
   > applies a write to its cache at once but its Task doesn't complete until the
   > device reconnects, so a save would spin forever: as
-  > ios/TrackerHeart/TrackerHeart/Data/FirebaseRepository.swift does, give up
+  > ios/Trackerheart/Trackerheart/Data/FirebaseRepository.swift does, give up
   > waiting after 10 seconds with a distinct exception, letting the queued write
   > carry on. Log each failure with Log.e, as the web app logs with
   > console.error.
@@ -282,7 +282,7 @@ rejects anything else.
   > can only be tinted one color, so split each icon into a fill layer and an
   > outline layer (icon_heart_fill.xml, icon_heart_outline.xml and so on), as
   > the iOS asset catalog does in
-  > ios/TrackerHeart/TrackerHeart/Resources/Assets.xcassets/ResourceIcons/. Tint
+  > ios/Trackerheart/Trackerheart/Resources/Assets.xcassets/ResourceIcons/. Tint
   > each layer per state as in "Resource icons" in docs/requirements.md. Build
   > ui/components/ResourceIconsRow.kt: an editable mode that starts with the 0
   > icon, lays out 0–6 on the first row and 7–12 on the second, lined up under

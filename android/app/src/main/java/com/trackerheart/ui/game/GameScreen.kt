@@ -65,7 +65,7 @@ import com.trackerheart.ui.theme.BrandBlueDark
 import com.trackerheart.ui.theme.BrandGoldLight
 import com.trackerheart.ui.theme.BrandGray
 import com.trackerheart.ui.theme.BrandTeal
-import com.trackerheart.ui.theme.TrackerHeartTheme
+import com.trackerheart.ui.theme.TrackerheartTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -362,7 +362,7 @@ private val FieldBorder = Color(0xFF00D5BE)
 
 @Composable
 private fun GameContentPreview(uiState: GameUiState) {
-    TrackerHeartTheme {
+    TrackerheartTheme {
         GameContent(
             uiState = uiState,
             snackbarHostState = remember { SnackbarHostState() },

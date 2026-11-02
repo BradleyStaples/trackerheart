@@ -31,7 +31,7 @@ import com.trackerheart.ui.components.TrackerScaffold
 import com.trackerheart.ui.theme.BrandGoldLight
 import com.trackerheart.ui.theme.BrandTeal
 import com.trackerheart.ui.theme.BrandTealLight
-import com.trackerheart.ui.theme.TrackerHeartTheme
+import com.trackerheart.ui.theme.TrackerheartTheme
 
 /**
  * The License & Credits screen: the Daggerheart banner and logo, the
@@ -145,7 +145,7 @@ private fun mitIntro() = buildAnnotatedString {
 @Preview(showSystemUi = true)
 @Composable
 private fun LicenseScreenPreview() {
-    TrackerHeartTheme {
+    TrackerheartTheme {
         LicenseScreen(onUp = {})
     }
 }
@@ -153,7 +153,7 @@ private fun LicenseScreenPreview() {
 @Preview(name = "Large font", showSystemUi = true, fontScale = 2f)
 @Composable
 private fun LicenseScreenLargeFontPreview() {
-    TrackerHeartTheme {
+    TrackerheartTheme {
         LicenseScreen(onUp = {})
     }
 }

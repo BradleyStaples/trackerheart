@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.isFinite
 import com.trackerheart.R
 import com.trackerheart.ui.theme.BrandGray
 import com.trackerheart.ui.theme.BrandPurple
-import com.trackerheart.ui.theme.TrackerHeartTheme
+import com.trackerheart.ui.theme.TrackerheartTheme
 
 /** Rows of icons wrap after this many, not counting the 0 icon. */
 internal const val ICONS_PER_LINE = 6
@@ -273,7 +273,7 @@ private fun IconCell(
 
 @Composable
 internal fun ResourcePreviewSurface(content: @Composable () -> Unit) {
-    TrackerHeartTheme {
+    TrackerheartTheme {
         Box(
             Modifier
                 .background(BrandPurple)

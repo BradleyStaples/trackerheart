@@ -17,7 +17,7 @@ import org.junit.runner.RunWith
 
 /**
  * Creating a Game or Character and finding it listed on Home. Runs on the
- * InMemoryRepository (see TrackerHeartTestRunner), which starts empty. The
+ * InMemoryRepository (see TrackerheartTestRunner), which starts empty. The
  * tests share it, since there's one application per test run, so each test
  * checks a different list.
  */

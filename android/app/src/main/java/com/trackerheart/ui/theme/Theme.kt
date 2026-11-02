@@ -14,7 +14,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 // The app uses a fixed purple background in both light and dark system appearances,
 // so one color scheme covers both. The same approach as the iOS asset catalog, which
 // uses identical color values for light and dark variants.
-private val TrackerHeartColorScheme = darkColorScheme(
+private val TrackerheartColorScheme = darkColorScheme(
     primary = BrandBlue,
     onPrimary = Color.White,
     primaryContainer = BrandBlueDark,
@@ -38,7 +38,7 @@ private val TrackerHeartColorScheme = darkColorScheme(
 )
 
 @Composable
-fun TrackerHeartTheme(content: @Composable () -> Unit) {
+fun TrackerheartTheme(content: @Composable () -> Unit) {
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -53,7 +53,7 @@ fun TrackerHeartTheme(content: @Composable () -> Unit) {
     }
 
     MaterialTheme(
-        colorScheme = TrackerHeartColorScheme,
+        colorScheme = TrackerheartColorScheme,
         typography = Typography,
         content = content
     )

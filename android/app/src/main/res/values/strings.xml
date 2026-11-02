@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">TrackerHeart</string>
+    <string name="app_name">Trackerheart</string>
 
     <!-- Shared UI (ui/components/) -->
     <string name="app_title">Trackerheart</string>

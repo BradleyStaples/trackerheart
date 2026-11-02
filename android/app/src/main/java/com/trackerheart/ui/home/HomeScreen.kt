@@ -25,7 +25,7 @@ import com.trackerheart.ui.components.TrackerButton
 import com.trackerheart.ui.components.TrackerScaffold
 import com.trackerheart.ui.theme.BrandGoldLight
 import com.trackerheart.ui.theme.BrandTeal
-import com.trackerheart.ui.theme.TrackerHeartTheme
+import com.trackerheart.ui.theme.TrackerheartTheme
 
 /**
  * The start screen: the user's Games as GM and Characters as a player. Ported
@@ -146,7 +146,7 @@ private fun HomeSection(
 
 @Composable
 private fun HomeContentPreview(games: List<HomeItem>?, characters: List<HomeItem>?) {
-    TrackerHeartTheme {
+    TrackerheartTheme {
         HomeContent(
             games = games,
             characters = characters,

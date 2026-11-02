@@ -1,0 +1,110 @@
+//
+//  ResourceEditor.swift
+//  Trackerheart
+//
+
+import SwiftUI
+
+/// An editable resource: its icon row and, for resources with a Max, a Max
+/// picker at the far end of the label's line. The row's 0 icon clears the
+/// value. Ported from web/src/components/ResourceIconsManager.tsx.
+///
+/// Edits only change the bindings; saving them is up to the screen.
+struct ResourceEditor: View {
+    private let resource: Resource
+    @Binding private var value: Int
+    /// `nil` when the resource has no Max picker, in which case every slot is
+    /// enabled.
+    private let max: Binding<Int>?
+
+    /// - Parameter max: the resource's Max, shown as a picker from 0 to the
+    ///   resource's slot count. Pass `nil` for resources without one, such as
+    ///   Fear and Hope.
+    init(_ resource: Resource, value: Binding<Int>, max: Binding<Int>? = nil) {
+        self.resource = resource
+        self._value = value
+        self.max = max
+    }
+
+    private var currentMax: Int { max?.wrappedValue ?? resource.slots }
+
+    var body: some View {
+        ResourceIconsRow(resource, value: $value, max: currentMax) {
+            if let max {
+                maxPicker(max)
+            }
+        }
+    }
+
+    private func maxPicker(_ max: Binding<Int>) -> some View {
+        // Lowering Max below the value lowers the value to match.
+        let clampingMax = Binding<Int>(
+            get: { max.wrappedValue },
+            set: { newMax in
+                max.wrappedValue = newMax
+                if value > newMax {
+                    value = newMax
+                }
+            }
+        )
+
+        return HStack(spacing: 8) {
+            // The picker's own label names the resource, since every Max
+            // picker shares this visible text.
+            Text("Max")
+                .font(Theme.Fonts.bodyText)
+                .foregroundStyle(Theme.Colors.gray)
+                .accessibilityHidden(true)
+            Picker("Max \(resource.label)", selection: clampingMax) {
+                ForEach(0...resource.slots, id: \.self) { number in
+                    Text("\(number)").tag(number)
+                }
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .tint(Theme.Colors.blueDark)
+            .background(.white, in: .rect(cornerRadius: 6))
+        }
+    }
+}
+
+#Preview("Fear") {
+    @Previewable @State var fear = 5
+    ResourceEditorPreview { ResourceEditor(.fear, value: $fear) }
+}
+
+#Preview("Hope") {
+    @Previewable @State var hope = 2
+    ResourceEditorPreview { ResourceEditor(.hope, value: $hope) }
+}
+
+#Preview("Hit Points") {
+    @Previewable @State var hitPoints = 3
+    @Previewable @State var maxHitPoints = 8
+    ResourceEditorPreview { ResourceEditor(.hitPoints, value: $hitPoints, max: $maxHitPoints) }
+}
+
+#Preview("Stress") {
+    @Previewable @State var stress = 1
+    @Previewable @State var maxStress = 6
+    ResourceEditorPreview { ResourceEditor(.stress, value: $stress, max: $maxStress) }
+}
+
+#Preview("Armor Slots") {
+    @Previewable @State var armorSlots = 0
+    @Previewable @State var maxArmorSlots = 3
+    ResourceEditorPreview { ResourceEditor(.armorSlots, value: $armorSlots, max: $maxArmorSlots) }
+}
+
+/// The app's background and fonts around a preview.
+private struct ResourceEditorPreview<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .padding()
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Theme.Colors.purple)
+            .onAppear { FontRegistration.registerBundledFonts() }
+    }
+}

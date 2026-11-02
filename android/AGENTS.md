@@ -1,7 +1,7 @@
-# TrackerHeart Android app
+# Trackerheart Android app
 
 The native Android app (Kotlin + Jetpack Compose), opened in Android Studio. It
-is one of three TrackerHeart apps in this monorepo; the web app in `../web/` is
+is one of three Trackerheart apps in this monorepo; the web app in `../web/` is
 the reference implementation.
 
 Before writing code here, read:

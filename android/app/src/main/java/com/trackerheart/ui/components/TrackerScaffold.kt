@@ -47,7 +47,7 @@ import com.trackerheart.ui.theme.BrandGray
 import com.trackerheart.ui.theme.BrandPurple
 import com.trackerheart.ui.theme.BrandTeal
 import com.trackerheart.ui.theme.BrandTealLight
-import com.trackerheart.ui.theme.TrackerHeartTheme
+import com.trackerheart.ui.theme.TrackerheartTheme
 import kotlinx.coroutines.launch
 
 /**
@@ -154,7 +154,7 @@ private fun TrackerTopAppBar(onUp: (() -> Unit)?) {
 @Preview(name = "Home", showSystemUi = true)
 @Composable
 private fun TrackerScaffoldHomePreview() {
-    TrackerHeartTheme {
+    TrackerheartTheme {
         TrackerScaffold(
             subtitle = "An app to track GM & Player resources in Daggerheart",
             onLicenseClick = {},
@@ -172,7 +172,7 @@ private fun TrackerScaffoldHomePreview() {
 private fun TrackerScaffoldPushedPreview() {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    TrackerHeartTheme {
+    TrackerheartTheme {
         TrackerScaffold(
             subtitle = "New Game",
             onUp = {},
@@ -211,7 +211,7 @@ private fun TrackerScaffoldPushedPreview() {
 @Preview(name = "Tall content, License & Credits screen", showSystemUi = true)
 @Composable
 private fun TrackerScaffoldTallPreview() {
-    TrackerHeartTheme {
+    TrackerheartTheme {
         TrackerScaffold(subtitle = "License & Credits", onUp = {}) {
             repeat(30) { Text("Row ${it + 1}") }
         }

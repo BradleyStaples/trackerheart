@@ -10,9 +10,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 <!-- END:nextjs-agent-rules -->
 <!-- prettier-ignore-end -->
 
-# TrackerHeart web app
+# Trackerheart web app
 
-The Next.js web app, one of three TrackerHeart apps in this monorepo. It is the
+The Next.js web app, one of three Trackerheart apps in this monorepo. It is the
 reference implementation the iOS and Android apps port, so behavior changes here
 must be reflected in the docs those apps follow.
 

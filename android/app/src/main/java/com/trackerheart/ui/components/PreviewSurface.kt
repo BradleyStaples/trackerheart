@@ -7,12 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.trackerheart.ui.theme.BrandPurple
-import com.trackerheart.ui.theme.TrackerHeartTheme
+import com.trackerheart.ui.theme.TrackerheartTheme
 
 /** The theme and purple background, for previews of a single component. */
 @Composable
 internal fun PreviewSurface(content: @Composable () -> Unit) {
-    TrackerHeartTheme {
+    TrackerheartTheme {
         Box(
             Modifier
                 .background(BrandPurple)

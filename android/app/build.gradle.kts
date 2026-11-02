@@ -18,7 +18,7 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "com.trackerheart.TrackerHeartTestRunner"
+        testInstrumentationRunner = "com.trackerheart.TrackerheartTestRunner"
     }
 
     buildTypes {

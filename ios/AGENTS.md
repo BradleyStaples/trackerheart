@@ -1,7 +1,7 @@
-# TrackerHeart iOS app
+# Trackerheart iOS app
 
 The native iOS app (Swift + SwiftUI), opened in Xcode. It is one of three
-TrackerHeart apps in this monorepo; the web app in `../web/` is the reference
+Trackerheart apps in this monorepo; the web app in `../web/` is the reference
 implementation.
 
 Before writing code here, read:

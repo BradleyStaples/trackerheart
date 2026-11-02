@@ -1,6 +1,6 @@
 # Monorepo plan: web, iOS and Android
 
-TrackerHeart started as a Next.js web app. This plan adds native iOS and Android
+Trackerheart started as a Next.js web app. This plan adds native iOS and Android
 apps in the same repository. Read it before starting work in `ios/` or
 `android/`. What each app must do, screen by screen, is in
 `docs/requirements.md`.
@@ -25,7 +25,7 @@ apps in the same repository. Read it before starting work in `ios/` or
 ```
 trackerheart/
 ├─ web/          Next.js app (TypeScript, React, Tailwind, Flowbite)
-├─ ios/          Xcode project in ios/TrackerHeart/, SwiftUI, Firebase via SPM
+├─ ios/          Xcode project in ios/Trackerheart/, SwiftUI, Firebase via SPM
 ├─ android/      Gradle (Kotlin DSL, version catalog), Compose, Firebase BoM
 ├─ firebase/     firebase.json, .firebaserc, firestore.rules, rules tests
 ├─ shared/       logos and icon sources, design-tokens.json (copied by hand)
@@ -89,7 +89,7 @@ files it uses.
 
 The unit tests in `app/src/test/` use JUnit, kotlinx-coroutines-test and
 Turbine, testing the ViewModels against `FakeRepository`. The Compose UI tests
-in `app/src/androidTest/` run under `TrackerHeartTestRunner`, which swaps in
+in `app/src/androidTest/` run under `TrackerheartTestRunner`, which swaps in
 `data/InMemoryRepository.kt` (in the `debug` source set only) instead of
 Firebase. No test talks to the real Firebase project. From `android/`, run
 `./gradlew test assembleDebug` for the unit tests and a build, and
@@ -115,7 +115,7 @@ in `docs/android-tasks.md`).
 
 ### 4. iOS app (`ios/`) — done
 
-The Xcode project is in `ios/TrackerHeart/` (bundle ID
+The Xcode project is in `ios/Trackerheart/` (bundle ID
 `com.trackerheart.TrackerHeart`, deployment target iOS 17.6), with
 `GoogleService-Info.plist`, the `FirebaseAuth` and `FirebaseFirestore` packages,
 and `FirebaseApp.configure()` at launch. The app was built through the tasks in
@@ -123,15 +123,15 @@ and `FirebaseApp.configure()` at launch. The app was built through the tasks in
 end-to-end check against the web app. The porting map below lists the files it
 uses.
 
-The unit tests use Swift Testing in `TrackerHeartTests/`, testing the view
-models against `FakeRepository`. The UI tests in `TrackerHeartUITests/` launch
+The unit tests use Swift Testing in `TrackerheartTests/`, testing the view
+models against `FakeRepository`. The UI tests in `TrackerheartUITests/` launch
 the app with `-useInMemoryRepository`, so they run on
 `Data/InMemoryRepository.swift` (debug builds only) instead of Firebase. No test
 talks to the real Firebase project. Run them with ⌘U in Xcode.
 
-1. In Xcode, create an **App** project named `TrackerHeart` (SwiftUI interface,
+1. In Xcode, create an **App** project named `Trackerheart` (SwiftUI interface,
    Swift language) and save it in this repo's `ios/` folder, with "Create Git
-   repository" unchecked. Xcode creates `ios/TrackerHeart/` holding the
+   repository" unchecked. Xcode creates `ios/Trackerheart/` holding the
    `.xcodeproj` and sources; `ios/AGENTS.md` stays where it is. Deployment
    target iOS 17 or later (for the Observation framework).
 2. In the Firebase console, add an iOS app with the project's bundle ID to
@@ -205,13 +205,13 @@ Notes on the Android column:
   listeners behind each `Flow`.
 - The ViewModels are `HomeViewModel`, `GameViewModel` and `CharacterViewModel`,
   each next to its screen in `ui/home/`, `ui/game/` and `ui/character/`. They
-  get the repository from the `AppContainer` in `TrackerHeartApplication.kt`
+  get the repository from the `AppContainer` in `TrackerheartApplication.kt`
   (manual dependency injection, no Hilt).
 - As on iOS, there are no separate New Game, New Character or Join Game screens.
   One screen serves both new and existing (`Route.NewGame` and `Route.Game`, and
   the same for Characters), and the Join a Game form is part of the Character
   screen. Routes are in `ui/Route.kt`; the `NavHost` is in
-  `ui/TrackerHeartNavHost.kt`.
+  `ui/TrackerheartNavHost.kt`.
 - Test doubles: `FakeRepository` in `app/src/test/` for the ViewModel tests, and
   `InMemoryRepository` in `app/src/debug/` for the instrumented UI tests.
 

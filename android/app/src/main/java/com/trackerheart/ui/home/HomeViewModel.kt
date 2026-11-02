@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.trackerheart.TrackerHeartApplication
+import com.trackerheart.TrackerheartApplication
 import com.trackerheart.data.Repository
 import com.trackerheart.model.Character
 import com.trackerheart.model.Game
@@ -67,7 +67,7 @@ class HomeViewModel(private val repository: Repository) : ViewModel() {
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val application = this[APPLICATION_KEY] as TrackerHeartApplication
+                val application = this[APPLICATION_KEY] as TrackerheartApplication
                 HomeViewModel(application.container.repository)
             }
         }

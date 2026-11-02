@@ -57,7 +57,7 @@ import com.trackerheart.ui.components.showStatus
 import com.trackerheart.ui.theme.BrandGoldLight
 import com.trackerheart.ui.theme.BrandTeal
 import com.trackerheart.ui.theme.BrandTealLight
-import com.trackerheart.ui.theme.TrackerHeartTheme
+import com.trackerheart.ui.theme.TrackerheartTheme
 import kotlinx.coroutines.launch
 
 /**
@@ -358,7 +358,7 @@ private fun JoinGameForm(
 
 @Composable
 private fun CharacterContentPreview(uiState: CharacterUiState) {
-    TrackerHeartTheme {
+    TrackerheartTheme {
         CharacterContent(
             uiState = uiState,
             snackbarHostState = remember { SnackbarHostState() },

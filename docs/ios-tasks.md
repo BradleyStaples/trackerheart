@@ -2,7 +2,7 @@
 
 The tasks for building the iOS app, in order, one per Claude conversation in
 Xcode. Project setup (monorepo-plan.md step 4, items 1–3) is done: the Xcode
-project is in `ios/TrackerHeart/`, with Firebase configured.
+project is in `ios/Trackerheart/`, with Firebase configured.
 
 Paths are relative to the repo root.
 
@@ -44,7 +44,7 @@ complete, and don't start the next task.
   > Resources). Add the five brand colors from docs/requirements.md to the asset
   > catalog as named colors, working in light and dark appearance, and add a
   > small Theme type for colors and fonts. The fonts are already in
-  > ios/TrackerHeart/TrackerHeart/Resources/Fonts/: TikTokSans-Variable.ttf and
+  > ios/Trackerheart/Trackerheart/Resources/Fonts/: TikTokSans-Variable.ttf and
   > Geist-Variable.ttf, variable fonts whose named weights include
   > "TikTokSans-SemiBold", "Geist-Regular" and "Geist-Bold". Register both so
   > they're available at launch. The target generates its Info.plist, which

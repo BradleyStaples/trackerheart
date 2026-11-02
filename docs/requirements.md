@@ -1,6 +1,6 @@
-# TrackerHeart requirements
+# Trackerheart requirements
 
-What TrackerHeart does and how it should behave, for whoever builds any of its
+What Trackerheart does and how it should behave, for whoever builds any of its
 apps: web (`web/`), iOS (`ios/`) or Android (`android/`). Two companion docs
 cover the rest:
 
@@ -25,7 +25,7 @@ by line. Match the web app's behavior, not its structure.
 
 ## Background
 
-TrackerHeart tracks resources for [Daggerheart](https://www.daggerheart.com), a
+Trackerheart tracks resources for [Daggerheart](https://www.daggerheart.com), a
 tabletop role-playing game. A table has one Game Master (GM) and several
 players, each playing a Character. Everyone sees the same numbers, and saved
 changes appear for everyone right away.

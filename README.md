@@ -1,6 +1,6 @@
-# TrackerHeart
+# Trackerheart
 
-TrackerHeart is a real-time resource tracker for
+Trackerheart is a real-time resource tracker for
 [Daggerheart](https://www.daggerheart.com), the tabletop role-playing game. The
 Game Master (GM) and every player at the table see the same numbers, and the
 numbers update for everyone as soon as anyone saves a change.
@@ -73,7 +73,7 @@ that every app must follow.
 
 The code is released under the [MIT License](LICENSE).
 
-TrackerHeart is an independent product published under the Darrington Press
+Trackerheart is an independent product published under the Darrington Press
 Community Gaming License. It includes material from the Daggerheart System
 Reference Document 1.0, © Critical Role, LLC. See the in-app
 [License & Credits](web/src/pages/license.tsx) page for details.
