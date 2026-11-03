@@ -25,4 +25,7 @@ sealed interface Route {
 
     @Serializable
     data object License : Route
+
+    @Serializable
+    data object HowToPlay : Route
 }

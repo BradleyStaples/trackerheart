@@ -18,30 +18,34 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.trackerheart.R
+import com.trackerheart.ui.components.FooterScreen
 import com.trackerheart.ui.components.TrackerScaffold
-import com.trackerheart.ui.theme.BrandGoldLight
 import com.trackerheart.ui.theme.BrandTeal
+import com.trackerheart.ui.theme.LinkStyles
 import com.trackerheart.ui.theme.BrandTealLight
 import com.trackerheart.ui.theme.TrackerheartTheme
 
 /**
  * The License & Credits screen: the Daggerheart banner and logo, the
  * Darrington Press Community Gaming License credit, and the MIT License for
- * the rest of the software. Ported from web/src/pages/license.tsx. It has no
- * License & Credits link of its own.
+ * the rest of the software. Ported from web/src/pages/license.tsx. Its footer
+ * leaves out the License & Credits link.
  */
 @Composable
-fun LicenseScreen(onUp: () -> Unit) {
-    TrackerScaffold(subtitle = stringResource(R.string.license_and_credits), onUp = onUp) {
+fun LicenseScreen(onUp: () -> Unit, onFooterClick: (FooterScreen) -> Unit) {
+    TrackerScaffold(
+        subtitle = stringResource(R.string.license_and_credits),
+        onUp = onUp,
+        footerScreen = FooterScreen.License,
+        onFooterClick = onFooterClick,
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Image(
                 painter = painterResource(R.drawable.daggerheart_compatible_logo),
@@ -103,21 +107,12 @@ fun LicenseScreen(onUp: () -> Unit) {
 /** The font scale from which the logo moves above the credits. */
 private const val LargeFontScale = 1.5f
 
-/**
- * Underlined, like the web page's links, and gold-light while pressed, like
- * its hover color. LinkAnnotation.Url opens the address in the browser.
- */
-private val linkStyles = TextLinkStyles(
-    style = SpanStyle(textDecoration = TextDecoration.Underline),
-    pressedStyle = SpanStyle(color = BrandGoldLight, textDecoration = TextDecoration.Underline),
-)
-
 /** The SRD credit, with the license name linking to the license. */
 @Composable
 private fun srdCredit() = buildAnnotatedString {
     append(stringResource(R.string.license_srd_credit_prefix))
     append(' ')
-    withLink(LinkAnnotation.Url(stringResource(R.string.license_srd_credit_url), linkStyles)) {
+    withLink(LinkAnnotation.Url(stringResource(R.string.license_srd_credit_url), LinkStyles)) {
         append(stringResource(R.string.license_srd_credit_link))
     }
     append(stringResource(R.string.license_srd_credit_suffix))
@@ -128,7 +123,7 @@ private fun moreInformation() = buildAnnotatedString {
     val url = stringResource(R.string.license_daggerheart_url)
     append(stringResource(R.string.license_more_information))
     append('\n')
-    withLink(LinkAnnotation.Url(url, linkStyles)) { append(url) }
+    withLink(LinkAnnotation.Url(url, LinkStyles)) { append(url) }
 }
 
 /** The MIT License intro, with "MIT License" in bold as on the web page. */
@@ -146,7 +141,7 @@ private fun mitIntro() = buildAnnotatedString {
 @Composable
 private fun LicenseScreenPreview() {
     TrackerheartTheme {
-        LicenseScreen(onUp = {})
+        LicenseScreen(onUp = {}, onFooterClick = {})
     }
 }
 
@@ -154,6 +149,6 @@ private fun LicenseScreenPreview() {
 @Composable
 private fun LicenseScreenLargeFontPreview() {
     TrackerheartTheme {
-        LicenseScreen(onUp = {})
+        LicenseScreen(onUp = {}, onFooterClick = {})
     }
 }

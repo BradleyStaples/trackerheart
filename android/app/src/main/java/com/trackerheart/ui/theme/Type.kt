@@ -3,11 +3,14 @@
 package com.trackerheart.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.trackerheart.R
@@ -90,4 +93,14 @@ val Typography = Typography(
     labelLarge = label(14.sp, 20.sp, 0.1.sp),
     labelMedium = label(12.sp, 16.sp, 0.5.sp),
     labelSmall = label(11.sp, 16.sp, 0.5.sp)
+)
+
+/**
+ * Links in text: teal-light and underlined, like the web app's links, and
+ * gold-light while pressed, like their hover color. LinkAnnotation.Url opens the address in the
+ * browser.
+ */
+val LinkStyles = TextLinkStyles(
+    style = SpanStyle(color = BrandTealLight, textDecoration = TextDecoration.Underline),
+    pressedStyle = SpanStyle(color = BrandGoldLight, textDecoration = TextDecoration.Underline),
 )

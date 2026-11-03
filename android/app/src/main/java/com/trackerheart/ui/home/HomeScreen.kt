@@ -21,6 +21,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.trackerheart.R
 import com.trackerheart.ui.components.ButtonSize
 import com.trackerheart.ui.components.ButtonVariant
+import com.trackerheart.ui.components.FooterScreen
 import com.trackerheart.ui.components.TrackerButton
 import com.trackerheart.ui.components.TrackerScaffold
 import com.trackerheart.ui.theme.BrandGoldLight
@@ -37,7 +38,7 @@ fun HomeScreen(
     onCharacterClick: (id: String) -> Unit,
     onAddGameClick: () -> Unit,
     onAddCharacterClick: () -> Unit,
-    onLicenseClick: () -> Unit,
+    onFooterClick: (FooterScreen) -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -57,7 +58,7 @@ fun HomeScreen(
         onCharacterClick = onCharacterClick,
         onAddGameClick = onAddGameClick,
         onAddCharacterClick = onAddCharacterClick,
-        onLicenseClick = onLicenseClick,
+        onFooterClick = onFooterClick,
     )
 }
 
@@ -73,11 +74,11 @@ private fun HomeContent(
     onCharacterClick: (id: String) -> Unit,
     onAddGameClick: () -> Unit,
     onAddCharacterClick: () -> Unit,
-    onLicenseClick: () -> Unit,
+    onFooterClick: (FooterScreen) -> Unit,
 ) {
     TrackerScaffold(
         subtitle = stringResource(R.string.home_subtitle),
-        onLicenseClick = onLicenseClick,
+        onFooterClick = onFooterClick,
     ) {
         HomeSection(
             heading = stringResource(R.string.home_games_heading),
@@ -154,7 +155,7 @@ private fun HomeContentPreview(games: List<HomeItem>?, characters: List<HomeItem
             onCharacterClick = {},
             onAddGameClick = {},
             onAddCharacterClick = {},
-            onLicenseClick = {},
+            onFooterClick = {},
         )
     }
 }

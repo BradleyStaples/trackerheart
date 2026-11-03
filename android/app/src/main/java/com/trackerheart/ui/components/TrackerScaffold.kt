@@ -2,9 +2,11 @@
 
 package com.trackerheart.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -55,8 +58,8 @@ import kotlinx.coroutines.launch
  * top app bar with the "Trackerheart" title, an Up arrow when [onUp] is given,
  * and a blue rule under it; the screen's [subtitle] and content in a scrolling,
  * full-width column with 16dp of horizontal padding inside the system bar
- * insets; and a "License & Credits" link at the end when [onLicenseClick] is
- * given (everywhere but the License & Credits screen).
+ * insets; and links to the [FooterScreen]s at the end, leaving out
+ * [footerScreen], the one being shown, when [onFooterClick] is given.
  *
  * Status messages show through [snackbarHostState] (see [showStatus]).
  */
@@ -65,7 +68,8 @@ fun TrackerScaffold(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     onUp: (() -> Unit)? = null,
-    onLicenseClick: (() -> Unit)? = null,
+    footerScreen: FooterScreen? = null,
+    onFooterClick: ((FooterScreen) -> Unit)? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -102,14 +106,39 @@ fun TrackerScaffold(
                 )
             }
             Column(Modifier.fillMaxWidth(), content = content)
-            if (onLicenseClick != null) {
+            if (onFooterClick != null) {
                 Spacer(Modifier.height(16.dp))
-                TextButton(
-                    onClick = onLicenseClick,
-                    colors = ButtonDefaults.textButtonColors(contentColor = BrandTealLight),
-                ) {
-                    Text(stringResource(R.string.license_and_credits), style = MaterialTheme.typography.labelLarge)
-                }
+                Footer(footerScreen, onFooterClick)
+            }
+        }
+    }
+}
+
+/** The screens linked from the footer of every screen, in the order shown. */
+enum class FooterScreen(@StringRes val title: Int) {
+    License(R.string.license_and_credits),
+    HowToPlay(R.string.how_to_play),
+}
+
+/** The links to the footer screens except [current], separated by a pipe. */
+@Composable
+private fun Footer(current: FooterScreen?, onClick: (FooterScreen) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        FooterScreen.entries.filter { it != current }.forEachIndexed { index, screen ->
+            if (index > 0) {
+                // TalkBack would read the pipe out as "vertical line".
+                Text(
+                    text = "|",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = BrandTealLight,
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
+            }
+            TextButton(
+                onClick = { onClick(screen) },
+                colors = ButtonDefaults.textButtonColors(contentColor = BrandTealLight),
+            ) {
+                Text(stringResource(screen.title), style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -157,7 +186,7 @@ private fun TrackerScaffoldHomePreview() {
     TrackerheartTheme {
         TrackerScaffold(
             subtitle = "An app to track GM & Player resources in Daggerheart",
-            onLicenseClick = {},
+            onFooterClick = {},
         ) {
             Text("As GM, Your Games:", style = MaterialTheme.typography.titleLarge, color = BrandGoldLight)
             Text("You do not have any Games.")
@@ -176,7 +205,7 @@ private fun TrackerScaffoldPushedPreview() {
         TrackerScaffold(
             subtitle = "New Game",
             onUp = {},
-            onLicenseClick = {},
+            onFooterClick = {},
             snackbarHostState = snackbarHostState,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -212,7 +241,12 @@ private fun TrackerScaffoldPushedPreview() {
 @Composable
 private fun TrackerScaffoldTallPreview() {
     TrackerheartTheme {
-        TrackerScaffold(subtitle = "License & Credits", onUp = {}) {
+        TrackerScaffold(
+            subtitle = "License & Credits",
+            onUp = {},
+            footerScreen = FooterScreen.License,
+            onFooterClick = {},
+        ) {
             repeat(30) { Text("Row ${it + 1}") }
         }
     }

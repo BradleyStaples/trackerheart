@@ -194,7 +194,9 @@ One form serves both creating and editing a Character.
   the web's, and keep them in the app's own resources. iOS keeps them in the
   `HowToPlay` folder of its asset catalog, captured on an iPhone with the
   in-memory repository, and words the walkthrough for an app on a device rather
-  than a browser.
+  than a browser. Android keeps them in `res/drawable-nodpi/` as
+  `how_to_play_<step>.png`, captured on a Pixel emulator with the in-memory
+  repository and resized to 720px wide, and words the walkthrough as iOS does.
 
 ## Name fields
 

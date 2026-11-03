@@ -50,6 +50,7 @@ import com.trackerheart.ui.components.ButtonVariant
 import com.trackerheart.ui.components.CenteredText
 import com.trackerheart.ui.components.ConfirmButton
 import com.trackerheart.ui.components.DiscardChangesGuard
+import com.trackerheart.ui.components.FooterScreen
 import com.trackerheart.ui.components.LoadingMessage
 import com.trackerheart.ui.components.NameTextField
 import com.trackerheart.ui.components.Resource
@@ -73,7 +74,7 @@ import kotlinx.coroutines.launch
  * The New Game and Game screens, which share one form. Ported from
  * web/src/pages/games/new.tsx, [id].tsx and components/Game.tsx.
  *
- * With unsaved edits, leaving by Back, the Up arrow or the License & Credits
+ * With unsaved edits, leaving by Back, the Up arrow or a footer
  * link asks "Discard changes?" first.
  *
  * @param onBack leaves the screen, for Back and the Up arrow.
@@ -83,7 +84,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun GameScreen(
     onBack: () -> Unit,
-    onLicenseClick: () -> Unit,
+    onFooterClick: (FooterScreen) -> Unit,
     onCreated: (gameId: String) -> Unit,
     onGoHome: () -> Unit,
     viewModel: GameViewModel = viewModel(factory = GameViewModel.Factory),
@@ -111,12 +112,12 @@ fun GameScreen(
         }
     }
 
-    DiscardChangesGuard(uiState.hasUnsavedChanges, onBack, onLicenseClick) { onUp, onGuardedLicenseClick ->
+    DiscardChangesGuard(uiState.hasUnsavedChanges, onBack, onFooterClick) { onUp, onGuardedFooterClick ->
         GameContent(
             uiState = uiState,
             snackbarHostState = snackbarHostState,
             onUp = onUp,
-            onLicenseClick = onGuardedLicenseClick,
+            onFooterClick = onGuardedFooterClick,
             onNameChange = viewModel::updateName,
             onGameMasterNameChange = viewModel::updateGameMasterName,
             onFearChange = viewModel::updateFear,
@@ -157,7 +158,7 @@ private fun GameContent(
     uiState: GameUiState,
     snackbarHostState: SnackbarHostState,
     onUp: () -> Unit,
-    onLicenseClick: () -> Unit,
+    onFooterClick: (FooterScreen) -> Unit,
     onNameChange: (String) -> Unit,
     onGameMasterNameChange: (String) -> Unit,
     onFearChange: (Int) -> Unit,
@@ -175,7 +176,7 @@ private fun GameContent(
             else -> stringResource(R.string.game)
         },
         onUp = onUp,
-        onLicenseClick = onLicenseClick,
+        onFooterClick = onFooterClick,
         snackbarHostState = snackbarHostState,
     ) {
         when (uiState.loadState) {
@@ -367,7 +368,7 @@ private fun GameContentPreview(uiState: GameUiState) {
             uiState = uiState,
             snackbarHostState = remember { SnackbarHostState() },
             onUp = {},
-            onLicenseClick = {},
+            onFooterClick = {},
             onNameChange = {},
             onGameMasterNameChange = {},
             onFearChange = {},

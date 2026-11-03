@@ -5,6 +5,7 @@
     <string name="app_title">Trackerheart</string>
     <string name="navigate_up">Back</string>
     <string name="license_and_credits">License &amp; Credits</string>
+    <string name="how_to_play">How To Play</string>
     <string name="confirm">Confirm</string>
     <string name="cancel">Cancel</string>
     <string name="field_required_tag">(required)</string>
@@ -100,6 +101,50 @@
     <string name="license_mit_permission">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</string>
     <string name="license_mit_notice">The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</string>
     <string name="license_mit_warranty">THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
+
+    <!-- How To Play (web/src/pages/how-to-play.tsx). Paragraphs in CDATA are
+         HTML, for their bold words and links. The screenshots follow one
+         example: the GM Rowan runs Sablewood, and the player Jules joins it
+         with Marlowe Fablewind. -->
+    <string name="how_to_play_intro"><![CDATA[Trackerheart keeps track of the resources in a game of <a href="https://www.daggerheart.com">Daggerheart</a>, so everyone at the table can see them. The Game Master (GM) runs a Game and tracks its <b>Fear</b>. Each player brings a Character and tracks its <b>Hope</b>, <b>Hit Points</b>, <b>Stress</b> and <b>Armor Slots</b>.]]></string>
+    <string name="how_to_play_no_account">There’s no account to sign up for. Trackerheart remembers you by this app on this device, so your Games and Characters only appear on the device you made them on. Use the same one each session.</string>
+    <string name="how_to_play_getting_started">Getting started</string>
+    <string name="how_to_play_getting_started_text">The Home screen lists the Games you run as GM and the Characters you play. You can be a GM, a player, or both. The walkthrough below does both on one device: the GM Rowan runs a Game called Sablewood, and the player Jules joins it with a Character called Marlowe Fablewind.</string>
+    <string name="how_to_play_home_empty_description">The Home screen, with no Games and no Characters yet, and the Add New Game and Add New Character buttons.</string>
+
+    <string name="how_to_play_for_the_gm">For the GM</string>
+    <string name="how_to_play_create_game">1. Create a Game</string>
+    <string name="how_to_play_create_game_text"><![CDATA[On the Home screen, choose <b>Add New Game</b>. Enter a name for the Game and your name as GM, then choose <b>Save</b>.]]></string>
+    <string name="how_to_play_new_game_description">The New Game form, with the Game name Sablewood, the GM name Rowan, Fear at 0 and a Save button.</string>
+    <string name="how_to_play_share_code">2. Share the Invite Code</string>
+    <string name="how_to_play_share_code_text"><![CDATA[Once it’s saved, the Game shows its 6-character <b>Invite Code</b>. Choose <b>Copy</b> and send the code to your players, or read it out at the table.]]></string>
+    <!-- %1$s is the Invite Code with spaces between the characters -->
+    <string name="how_to_play_game_description">The Sablewood Game screen, showing the Invite Code %1$s with a Copy button, Fear at 0, and the Delete and Save buttons.</string>
+    <string name="how_to_play_set_fear">3. Set Fear and watch the table</string>
+    <string name="how_to_play_set_fear_text"><![CDATA[A new Game starts at 0 Fear by default in Trackerheart. But in Daggerheart, the GM starts with Fear equal to the number of players, so set it once everyone has joined: tap a skull to set Fear to that number, or the slashed circle to set it to 0, then choose <b>Save</b>.]]></string>
+    <string name="how_to_play_watch_table_text"><![CDATA[Every Character that joins appears under <b>Characters in game</b>, with its resources, which the players control. They update as soon as the player saves, so you never need to refresh. <b>Remove from Game</b> takes a Character out of your Game.]]></string>
+    <string name="how_to_play_game_with_character_description">The Sablewood Game screen, scrolled down to Characters in game, which lists Marlowe Fablewind, played by Jules, with 2 Hope, 1 Hit Point, 2 Stress and 1 Armor Slot marked, and a Remove from Game button.</string>
+
+    <string name="how_to_play_for_players">For players</string>
+    <string name="how_to_play_create_character">1. Create a Character</string>
+    <string name="how_to_play_create_character_text"><![CDATA[On the Home screen, choose <b>Add New Character</b>. Enter your Character’s name and your own name.]]></string>
+    <string name="how_to_play_mark_resources_text"><![CDATA[From your character sheet, pick the <b>Max</b> for Hit Points, Stress and Armor Slots; icons past the Max are grayed out. Then tap the icons to mark your current Hope, Hit Points, Stress and Armor Slots. Tapping an icon sets the value to that number, and the slashed circle sets it to 0. Choose <b>Save</b> when you’re done.]]></string>
+    <string name="how_to_play_new_character_description">The New Character form for Marlowe Fablewind, played by Jules, scrolled down to show 2 Hope, Hit Points 1 of 6, Stress 2 of 6, Armor Slots 1 of 3, and a Save button.</string>
+    <string name="how_to_play_join_game">2. Join the Game</string>
+    <string name="how_to_play_join_game_text"><![CDATA[Below your saved Character, enter the Invite Code from your GM under <b>Join a Game</b> and choose <b>Join Game</b>. Capital letters and spaces don’t matter.]]></string>
+    <!-- %1$s is the Invite Code -->
+    <string name="how_to_play_join_game_description">The Marlowe Fablewind Character screen, with the Invite Code %1$s entered in the Join a Game form above the Join Game button, and the keyboard still open.</string>
+    <string name="how_to_play_play">3. Play</string>
+    <string name="how_to_play_play_text"><![CDATA[Once you’ve joined, your Character shows the Game it’s part of and the GM’s Fear, which updates in real time by the GM. As you gain Hope or take damage, tap the icons, then choose <b>Save</b> so your GM sees the changes. <b>Leave Game</b> takes your Character out of the Game.]]></string>
+    <string name="how_to_play_character_in_game_description">The Marlowe Fablewind Character screen after saving, scrolled down to show that the character is part of Sablewood by Rowan, the GM’s Fear at 2, and a Leave Game button.</string>
+
+    <string name="how_to_play_good_to_know">Good to know</string>
+    <string name="how_to_play_tip_save"><![CDATA[Nothing changes for anyone else until you choose <b>Save</b>. On a saved Game or Character, Save stays grayed out until you’ve changed something.]]></string>
+    <string name="how_to_play_tip_discard">If you leave a screen with unsaved changes, Trackerheart asks before discarding them.</string>
+    <string name="how_to_play_tip_one_game">A Character can be in one Game at a time. To move it to another Game, leave the first one, then join the next.</string>
+    <string name="how_to_play_tip_delete"><![CDATA[<b>Delete</b> removes a Game or Character for good. Deleting a Game also removes every Character from it.]]></string>
+    <string name="how_to_play_reopen_text">Your Games and Characters are listed on the Home screen. Choose one to open it again.</string>
+    <string name="how_to_play_home_description">The Home screen listing the Game Sablewood and the Character Marlowe Fablewind.</string>
 
     <!-- Resources (docs/requirements.md, "Resource icons") -->
     <string name="resource_fear">Fear</string>

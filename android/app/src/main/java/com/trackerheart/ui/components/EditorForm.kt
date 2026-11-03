@@ -115,28 +115,37 @@ fun SaveDeleteButtons(
 
 private val ActionSpacing = 16.dp
 
-/** Where the user was going when asked "Discard changes?". */
-private enum class PendingExit { Back, License }
+/**
+ * Where the user was going when asked "Discard changes?": Back, or a footer
+ * screen. An enum, so rememberSaveable can keep it.
+ */
+private enum class PendingExit(val footerScreen: FooterScreen?) {
+    Back(null),
+    License(FooterScreen.License),
+    HowToPlay(FooterScreen.HowToPlay),
+    ;
+
+    companion object {
+        fun to(screen: FooterScreen) = entries.first { it.footerScreen == screen }
+    }
+}
 
 /**
  * Asks "Discard changes?", with Discard and Keep Editing, before leaving a
- * form with unsaved edits by Back, the Up arrow or the License & Credits link.
- * [content] gets the guarded Up and License actions to pass to the scaffold;
- * the system Back gesture is guarded here.
+ * form with unsaved edits by Back, the Up arrow or a footer link. [content]
+ * gets the guarded Up and footer actions to pass to the scaffold; the system
+ * Back gesture is guarded here.
  */
 @Composable
 fun DiscardChangesGuard(
     hasUnsavedChanges: Boolean,
     onBack: () -> Unit,
-    onLicenseClick: () -> Unit,
-    content: @Composable (onUp: () -> Unit, onLicenseClick: () -> Unit) -> Unit,
+    onFooterClick: (FooterScreen) -> Unit,
+    content: @Composable (onUp: () -> Unit, onFooterClick: (FooterScreen) -> Unit) -> Unit,
 ) {
     var pendingExit by rememberSaveable { mutableStateOf<PendingExit?>(null) }
 
-    fun go(exit: PendingExit) = when (exit) {
-        PendingExit.Back -> onBack()
-        PendingExit.License -> onLicenseClick()
-    }
+    fun go(exit: PendingExit) = exit.footerScreen?.let(onFooterClick) ?: onBack()
 
     fun leave(exit: PendingExit) {
         if (hasUnsavedChanges) pendingExit = exit else go(exit)
@@ -144,7 +153,7 @@ fun DiscardChangesGuard(
 
     BackHandler(enabled = hasUnsavedChanges) { pendingExit = PendingExit.Back }
 
-    content({ leave(PendingExit.Back) }, { leave(PendingExit.License) })
+    content({ leave(PendingExit.Back) }, { leave(PendingExit.to(it)) })
 
     pendingExit?.let { exit ->
         ConfirmDialog(

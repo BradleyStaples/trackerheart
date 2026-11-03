@@ -6,8 +6,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.trackerheart.ui.character.CharacterScreen
+import com.trackerheart.ui.components.FooterScreen
 import com.trackerheart.ui.game.GameScreen
 import com.trackerheart.ui.home.HomeScreen
+import com.trackerheart.ui.howtoplay.HowToPlayScreen
 import com.trackerheart.ui.license.LicenseScreen
 
 /**
@@ -18,7 +20,14 @@ import com.trackerheart.ui.license.LicenseScreen
 @Composable
 fun TrackerheartNavHost(navController: NavHostController = rememberNavController()) {
     val onUp: () -> Unit = { navController.navigateUp() }
-    val onLicenseClick: () -> Unit = { navController.navigate(Route.License) }
+    val onFooterClick: (FooterScreen) -> Unit = { screen ->
+        navController.navigate(
+            when (screen) {
+                FooterScreen.License -> Route.License
+                FooterScreen.HowToPlay -> Route.HowToPlay
+            },
+        )
+    }
     // Pops everything above Home, so Back can't return to a deleted Game or
     // Character.
     val onGoHome: () -> Unit = { navController.popBackStack(Route.Home, inclusive = false) }
@@ -30,7 +39,7 @@ fun TrackerheartNavHost(navController: NavHostController = rememberNavController
                 onCharacterClick = { navController.navigate(Route.Character(it)) },
                 onAddGameClick = { navController.navigate(Route.NewGame) },
                 onAddCharacterClick = { navController.navigate(Route.NewCharacter) },
-                onLicenseClick = onLicenseClick,
+                onFooterClick = onFooterClick,
             )
         }
         // New Game and Game share one screen; GameViewModel reads the Game's
@@ -38,7 +47,7 @@ fun TrackerheartNavHost(navController: NavHostController = rememberNavController
         composable<Route.NewGame> {
             GameScreen(
                 onBack = onUp,
-                onLicenseClick = onLicenseClick,
+                onFooterClick = onFooterClick,
                 // Back from the new Game goes where New Game was opened from,
                 // not to an empty form.
                 onCreated = { id ->
@@ -52,7 +61,7 @@ fun TrackerheartNavHost(navController: NavHostController = rememberNavController
         composable<Route.Game> {
             GameScreen(
                 onBack = onUp,
-                onLicenseClick = onLicenseClick,
+                onFooterClick = onFooterClick,
                 onCreated = {},
                 onGoHome = onGoHome,
             )
@@ -62,7 +71,7 @@ fun TrackerheartNavHost(navController: NavHostController = rememberNavController
         composable<Route.NewCharacter> {
             CharacterScreen(
                 onBack = onUp,
-                onLicenseClick = onLicenseClick,
+                onFooterClick = onFooterClick,
                 onCreated = { id ->
                     navController.navigate(Route.Character(id, saved = true)) {
                         popUpTo<Route.NewCharacter> { inclusive = true }
@@ -74,13 +83,16 @@ fun TrackerheartNavHost(navController: NavHostController = rememberNavController
         composable<Route.Character> {
             CharacterScreen(
                 onBack = onUp,
-                onLicenseClick = onLicenseClick,
+                onFooterClick = onFooterClick,
                 onCreated = {},
                 onGoHome = onGoHome,
             )
         }
         composable<Route.License> {
-            LicenseScreen(onUp = onUp)
+            LicenseScreen(onUp = onUp, onFooterClick = onFooterClick)
+        }
+        composable<Route.HowToPlay> {
+            HowToPlayScreen(onUp = onUp, onFooterClick = onFooterClick)
         }
     }
 }
