@@ -45,6 +45,8 @@ struct ContentView: View {
                 .id(id)
         case .license:
             LicenseView()
+        case .howToPlay:
+            HowToPlayView()
         }
     }
 }

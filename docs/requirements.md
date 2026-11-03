@@ -190,6 +190,11 @@ One form serves both creating and editing a Character.
   describing what it shows. They follow one example: the GM Rowan runs a Game
   called Sablewood, and the player Jules joins it with a Character called
   Marlowe Fablewind.
+- **Native apps:** take the screenshots in the app itself rather than reusing
+  the web's, and keep them in the app's own resources. iOS keeps them in the
+  `HowToPlay` folder of its asset catalog, captured on an iPhone with the
+  in-memory repository, and words the walkthrough for an app on a device rather
+  than a browser.
 
 ## Name fields
 

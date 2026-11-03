@@ -44,6 +44,8 @@ enum Theme {
         static let subtitle = Font.custom(heading, size: 24, relativeTo: .title2)
         /// Section headings, such as "As GM, Your Games:".
         static let sectionHeading = Font.custom(heading, size: 22, relativeTo: .title2)
+        /// Numbered steps under a section heading, on How To Play.
+        static let stepHeading = Font.custom(heading, size: 19, relativeTo: .title3)
         /// Body text, buttons and input fields.
         static let bodyText = Font.custom(body, size: 17, relativeTo: .body)
         /// Labels above form fields and resource rows.

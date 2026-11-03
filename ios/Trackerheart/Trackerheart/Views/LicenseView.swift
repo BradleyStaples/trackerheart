@@ -14,7 +14,7 @@ struct LicenseView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        ScreenContainer(subtitle: "License & Credits", showsLicenseLink: false) {
+        ScreenContainer(subtitle: "License & Credits", footerScreen: .license) {
             VStack(alignment: .leading, spacing: 16) {
                 Image(.daggerheartCompatible)
                     .resizable()

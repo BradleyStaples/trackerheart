@@ -7,8 +7,8 @@ import SwiftUI
 
 /// The frame around every screen: the "Trackerheart" title, an optional
 /// subtitle, a blue rule, the screen's content in a scrolling column on the
-/// purple background, and a "License & Credits" link at the bottom. Ported
-/// from web/src/components/Wrapper.tsx.
+/// purple background, and "License & Credits" and "How To Play" links at the
+/// bottom. Ported from web/src/components/Wrapper.tsx.
 ///
 /// The column starts the same distance from the top of the screen whether or
 /// not a navigation bar is showing, so the header doesn't drop below the Back
@@ -17,27 +17,27 @@ import SwiftUI
 /// below any bars.
 struct ScreenContainer<Content: View>: View {
     private let subtitle: String?
-    private let showsLicenseLink: Bool
+    private let footerScreen: FooterScreen?
     private let content: Content
 
     @Environment(\.screenTopInset) private var screenTopInset
 
-    /// - Parameter showsLicenseLink: pass `false` only on the License &
-    ///   Credits screen itself.
+    /// - Parameter footerScreen: the footer screen being shown, which the
+    ///   footer leaves out of its links. `nil` on every other screen.
     init(
         subtitle: String? = nil,
-        showsLicenseLink: Bool = true,
+        footerScreen: FooterScreen? = nil,
         @ViewBuilder content: () -> Content
     ) {
         self.subtitle = subtitle
-        self.showsLicenseLink = showsLicenseLink
+        self.footerScreen = footerScreen
         self.content = content()
     }
 
     var body: some View {
         // The column is at least as tall as the visible area, so the spacer
-        // pins the License & Credits link to the bottom of the screen when the
-        // content is short, and leaves it after the content when it scrolls.
+        // pins the footer links to the bottom of the screen when the content
+        // is short, and leaves them after the content when it scrolls.
         GeometryReader { geometry in
             ScrollView {
                 VStack(spacing: 16) {
@@ -48,12 +48,8 @@ struct ScreenContainer<Content: View>: View {
                         .padding(.horizontal, 16)
                         .frame(maxWidth: .infinity)
 
-                    if showsLicenseLink {
-                        Spacer(minLength: 32)
-                        NavigationLink("License & Credits", value: Route.license)
-                            .font(Theme.Fonts.fieldLabel)
-                            .foregroundStyle(Theme.Colors.tealLight)
-                    }
+                    Spacer(minLength: 32)
+                    footer
                 }
                 .padding(.top, 32 + (screenTopInset ?? 0))
                 .padding(.bottom, 32)
@@ -77,6 +73,25 @@ struct ScreenContainer<Content: View>: View {
         .font(Theme.Fonts.bodyText)
         .foregroundStyle(Theme.Colors.gray)
         .background(Theme.Colors.purple)
+    }
+
+    /// The links to the footer screens, except the one being shown, separated
+    /// by a pipe.
+    private var footer: some View {
+        let screens = FooterScreen.allCases.filter { $0 != footerScreen }
+        return HStack(spacing: 8) {
+            ForEach(Array(screens.enumerated()), id: \.element) { index, screen in
+                if index > 0 {
+                    // VoiceOver would read the pipe out as "vertical line".
+                    Text("|")
+                        .accessibilityHidden(true)
+                }
+                NavigationLink(screen.title, value: screen.route)
+            }
+        }
+        .font(Theme.Fonts.fieldLabel)
+        .foregroundStyle(Theme.Colors.tealLight)
+        .padding(.horizontal, 16)
     }
 
     private var header: some View {
@@ -112,6 +127,26 @@ struct ScreenContainer<Content: View>: View {
                 .frame(height: 3)
         }
         .padding(.bottom, 8)
+    }
+}
+
+/// The screens linked from the footer of every screen, in the order shown.
+enum FooterScreen: CaseIterable {
+    case license
+    case howToPlay
+
+    var title: String {
+        switch self {
+        case .license: "License & Credits"
+        case .howToPlay: "How To Play"
+        }
+    }
+
+    var route: Route {
+        switch self {
+        case .license: .license
+        case .howToPlay: .howToPlay
+        }
     }
 }
 
@@ -188,7 +223,7 @@ private struct ScreenTopInsetReader: ViewModifier {
 
 #Preview("Without License link") {
     NavigationStack {
-        ScreenContainer(subtitle: "License & Credits", showsLicenseLink: false) {
+        ScreenContainer(subtitle: "License & Credits", footerScreen: .license) {
             Text("License text")
         }
     }

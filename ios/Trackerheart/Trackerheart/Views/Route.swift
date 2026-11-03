@@ -17,6 +17,7 @@ enum Route: Hashable {
     /// its first save, so the screen shows "Character saved."
     case character(id: String, showsSavedMessage: Bool = false)
     case license
+    case howToPlay
 }
 
 /// The navigation path, shared through the environment so screens can go

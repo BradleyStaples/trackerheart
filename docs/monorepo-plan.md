@@ -173,6 +173,7 @@ comments that explain why, is the spec for the native apps.
 | `pages/characters/new.tsx`, `[id].tsx` | `Views/CharacterView.swift` (both)              | `ui/character/CharacterScreen.kt` (both)           |
 | `components/JoinGame.tsx`              | `Views/CharacterView.swift` (`joinGameForm`)    | `ui/character/CharacterScreen.kt` (`JoinGameForm`) |
 | `pages/license.tsx`                    | `Views/LicenseView.swift`                       | `ui/license/LicenseScreen.kt`                      |
+| `pages/how-to-play.tsx`                | `Views/HowToPlayView.swift`                     |                                                    |
 
 Notes on the iOS column:
 
