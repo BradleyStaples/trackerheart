@@ -31,11 +31,11 @@ describe('Home page', () => {
     expect(screen.queryByRole('link', {name: 'Back'})).not.toBeInTheDocument();
   });
 
-  it('ends with License & Credits', () => {
+  it('ends with License & Credits and How To Play', () => {
     render(<HomePage />);
 
-    expect(screen.getAllByRole('link').at(-1)).toHaveTextContent(
-      'License & Credits',
-    );
+    const links = screen.getAllByRole('link');
+    expect(links.at(-2)).toHaveTextContent('License & Credits');
+    expect(links.at(-1)).toHaveTextContent('How To Play');
   });
 });

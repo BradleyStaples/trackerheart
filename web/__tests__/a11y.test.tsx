@@ -10,6 +10,7 @@ import CharacterPage from '../src/pages/characters/[id]';
 import NewCharacterPage from '../src/pages/characters/new';
 import GamePage from '../src/pages/games/[id]';
 import NewGamePage from '../src/pages/games/new';
+import HowToPlayPage from '../src/pages/how-to-play';
 import HomePage from '../src/pages/index';
 import LicensePage from '../src/pages/license';
 import type {Character, Game} from '../src/utils/types';
@@ -139,6 +140,12 @@ describe('accessibility (axe-core)', () => {
 
   it('License & Credits', async () => {
     await renderPage(<LicensePage />);
+
+    await expectNoAxeViolations();
+  });
+
+  it('How To Play', async () => {
+    await renderPage(<HowToPlayPage />);
 
     await expectNoAxeViolations();
   });

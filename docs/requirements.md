@@ -68,7 +68,9 @@ Names below are the screen names used in the porting map in
 `docs/monorepo-plan.md`.
 
 Every screen except License & Credits ends with a "License & Credits" link to
-that screen.
+that screen. The same footer also links to How To Play, to the right of License
+& Credits and separated from it by a pipe (`|`). Each footer leaves out the link
+to the screen it's on.
 
 Every screen except Home has a **Back** arrow at the leading edge of the header
 that returns to the previous screen:
@@ -105,8 +107,8 @@ One form serves both creating and editing a Game.
 - **Invite Code** (existing Games only): read-only, shown with spaces between
   the characters (`A B C 1 2 3`), with a **Copy** button that copies the code
   without spaces. Confirm with "Invite Code copied." or report "Unable to copy,
-  please try again." On Android 13 and later, skip the confirmation: the
-  system shows its own clipboard preview, which would cover the Snackbar.
+  please try again." On Android 13 and later, skip the confirmation: the system
+  shows its own clipboard preview, which would cover the Snackbar.
 - **Fear**: tappable skull icons, 0 to 12, starting at 0 for a new Game.
 - Buttons: **Delete** (existing Games only) and **Save**, side by side and
   equally wide, with Delete on the left and Save on the right. A new Game has
@@ -177,6 +179,17 @@ One form serves both creating and editing a Character.
   https://www.daggerheart.com".
 - The MIT License for the rest of the software, as in
   `web/src/pages/license.tsx` and the repo's `LICENSE` file.
+
+### How To Play
+
+- A walkthrough of the app for a GM and a player, as in
+  `web/src/pages/how-to-play.tsx`: create a Game, share its Invite Code, set
+  Fear and watch the Characters in it; create a Character, join a Game and save
+  changes during play.
+- A screenshot of each step, in `web/public/how-to-play/`, each with alt text
+  describing what it shows. They follow one example: the GM Rowan runs a Game
+  called Sablewood, and the player Jules joins it with a Character called
+  Marlowe Fablewind.
 
 ## Name fields
 

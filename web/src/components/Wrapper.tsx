@@ -9,17 +9,25 @@ interface Props {
   subtitle?: string;
   // false only on Home, which has nowhere to go back to
   back?: boolean;
-  license?: boolean;
+  // the footer page being shown, which the footer leaves out of its links
+  footerPage?: 'license' | 'howToPlay';
   children: React.ReactNode;
 }
+
+const footerLinks = [
+  {page: 'license', href: '/license', label: 'License & Credits'},
+  {page: 'howToPlay', href: '/how-to-play', label: 'How To Play'},
+] as const;
 
 export default function Wrapper({
   title,
   subtitle,
   back = true,
-  license = true,
+  footerPage,
   children,
 }: Props) {
+  const links = footerLinks.filter(({page}) => page !== footerPage);
+
   return (
     <main className='flex flex-col py-8'>
       {title && (
@@ -55,11 +63,19 @@ export default function Wrapper({
           )}
         </div>
         <div className='mx-auto w-85 max-w-full'>{children}</div>
-        {license && (
-          <p className='text-dh-teal-light pt-8 text-center font-bold'>
-            <Link href='/license'>License & Credits</Link>
-          </p>
-        )}
+        <p className='text-dh-teal-light pt-8 text-center font-bold'>
+          {links.map(({href, label}, index) => (
+            <span key={href}>
+              {/* a screen reader would read the pipe out as "vertical bar" */}
+              {index > 0 && (
+                <span aria-hidden='true' className='px-2'>
+                  |
+                </span>
+              )}
+              <Link href={href}>{label}</Link>
+            </span>
+          ))}
+        </p>
       </div>
     </main>
   );

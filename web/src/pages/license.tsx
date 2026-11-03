@@ -6,7 +6,7 @@ export default function LicensePage() {
     <Wrapper
       title='License & Credits'
       subtitle='License & Credits'
-      license={false}
+      footerPage='license'
     >
       <div>
         <Image

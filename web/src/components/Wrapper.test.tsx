@@ -57,20 +57,45 @@ describe('Wrapper', () => {
     expect(screen.queryByRole('heading', {level: 2})).not.toBeInTheDocument();
   });
 
-  it('ends with a License & Credits link by default', () => {
+  it('ends with License & Credits and How To Play links by default', () => {
     render(<Wrapper>content</Wrapper>);
 
     const links = screen.getAllByRole('link');
-    expect(links.at(-1)).toHaveTextContent('License & Credits');
-    expect(links.at(-1)).toHaveAttribute('href', '/license');
+    expect(links.at(-2)).toHaveTextContent('License & Credits');
+    expect(links.at(-2)).toHaveAttribute('href', '/license');
+    expect(links.at(-1)).toHaveTextContent('How To Play');
+    expect(links.at(-1)).toHaveAttribute('href', '/how-to-play');
   });
 
-  it('leaves out the License & Credits link when asked, as on that page', () => {
-    render(<Wrapper license={false}>content</Wrapper>);
+  it('separates the footer links with a pipe that screen readers skip', () => {
+    render(<Wrapper>content</Wrapper>);
+
+    const footer = screen.getByRole('link', {name: 'How To Play'})
+      .parentElement!.parentElement!;
+    expect(footer).toHaveTextContent('License & Credits|How To Play');
+    expect(screen.getByText('|')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('leaves out the link to the License & Credits page on that page', () => {
+    render(<Wrapper footerPage='license'>content</Wrapper>);
 
     expect(
       screen.queryByRole('link', {name: 'License & Credits'}),
     ).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link').at(-1)).toHaveTextContent('How To Play');
+    expect(screen.queryByText('|')).not.toBeInTheDocument();
+  });
+
+  it('leaves out the link to the How To Play page on that page', () => {
+    render(<Wrapper footerPage='howToPlay'>content</Wrapper>);
+
+    expect(
+      screen.queryByRole('link', {name: 'How To Play'}),
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link').at(-1)).toHaveTextContent(
+      'License & Credits',
+    );
+    expect(screen.queryByText('|')).not.toBeInTheDocument();
   });
 
   it('titles the page after its name', () => {
