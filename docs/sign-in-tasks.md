@@ -284,7 +284,7 @@ win; mention the difference.
   > mirror", and replace "Identity is per device" under "Things to know". List
   > anything in docs/sign-in-tasks.md that you found ambiguous.
 
-- [ ] **2. Rules and rules tests**
+- [x] **2. Rules and rules tests**
 
   > Change signedIn() in firebase/firestore.rules so a request needs
   > request.auth.token.firebase.sign_in_provider to be google.com or apple.com,
