@@ -13,6 +13,7 @@ import NewGamePage from '../src/pages/games/new';
 import HowToPlayPage from '../src/pages/how-to-play';
 import HomePage from '../src/pages/index';
 import LicensePage from '../src/pages/license';
+import PrivacyPage from '../src/pages/privacy';
 import type {Character, Game} from '../src/utils/types';
 
 // Runs axe-core against every page, in each state it can show, so markup and
@@ -140,6 +141,12 @@ describe('accessibility (axe-core)', () => {
 
   it('License & Credits', async () => {
     await renderPage(<LicensePage />);
+
+    await expectNoAxeViolations();
+  });
+
+  it('Privacy Policy', async () => {
+    await renderPage(<PrivacyPage />);
 
     await expectNoAxeViolations();
   });

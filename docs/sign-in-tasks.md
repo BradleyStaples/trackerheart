@@ -297,7 +297,7 @@ win; mention the difference.
 
 ### Phase 2: Web
 
-- [ ] **3. Web privacy policy page**
+- [x] **3. Web privacy policy page**
 
   > Add a Privacy Policy page at web/src/pages/privacy.tsx (/privacy), styled
   > like License & Credits, with the usual Back arrow and footer. Draft the

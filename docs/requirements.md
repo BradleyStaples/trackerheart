@@ -337,6 +337,34 @@ Files for each app:
   `how_to_play_<step>.png`, captured on a Pixel emulator with the in-memory
   repository and resized to 720px wide, and words the walkthrough as iOS does.
 
+### Privacy Policy
+
+The web app only, at `/privacy` (`web/src/pages/privacy.tsx`), with the Back
+arrow and the License & Credits and How To Play footer. It works while signed
+out. The App Store, Google Play and Google's OAuth consent screen all link to
+`https://trackerheart.com/privacy`.
+
+- **Linked from** the sign-in panel (under the sign-in buttons) and the Account
+  screen. The iOS and Android apps link to the web page, opening it in the
+  system browser, rather than having a screen of their own.
+- **"Last updated <date>"** at the top. Change the date whenever the wording
+  changes.
+- **What it says** covers all three apps, and must match what they actually do:
+  - Firebase Authentication stores each user's Apple or Google account ID, email
+    address, linked providers, and the name and photo the provider shares, which
+    the apps never use.
+  - Firestore stores the Games and Characters the user creates, including the
+    names they type (see `docs/data-model.md`).
+  - A GM sees the Characters that join their Games; players see their Game's
+    name, GM name and Fear, as does anyone signed in with its Invite Code.
+  - There are no ads, analytics or sale of data.
+  - Google (Firebase) processes the data, and the web host keeps its usual
+    request logs.
+  - Delete Account on the Account screen deletes the user's data and account.
+  - How to contact us.
+- **Keep it current.** Adding a field, a third-party SDK, analytics or another
+  sign-in provider to any app means updating this page in the same change.
+
 ## Name fields
 
 The four name fields (Game name, GM name, Character name, Player name) accept at
