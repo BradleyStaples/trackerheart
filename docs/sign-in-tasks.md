@@ -317,7 +317,7 @@ win; mention the difference.
   >
   > Check: /privacy renders on localhost and on a preview deploy.
 
-- [ ] **4. Web auth module**
+- [x] **4. Web auth module**
 
   > Move sign-in out of web/src/utils/firestore.ts into web/src/utils/auth.ts.
   > It exposes: subscribeToAuth (from onAuthStateChanged, reporting signed out,

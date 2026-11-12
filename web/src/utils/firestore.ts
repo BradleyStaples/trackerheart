@@ -1,5 +1,4 @@
-import {initializeApp, getApp, getApps, FirebaseError} from 'firebase/app';
-import {getAuth, signInAnonymously} from 'firebase/auth';
+import {FirebaseError} from 'firebase/app';
 import {
   getFirestore,
   collection,
@@ -20,44 +19,11 @@ import {
 } from 'firebase/firestore';
 import type {Game, Character, GameInput, CharacterInput} from './types';
 import {createShareCode} from './utils';
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: 'AIzaSyDy_Hn_qARAWXuZCk8kWTOK5govmZqgS1A',
-  authDomain: 'trackerheart-ed2ae.firebaseapp.com',
-  projectId: 'trackerheart-ed2ae',
-  storageBucket: 'trackerheart-ed2ae.firebasestorage.app',
-  messagingSenderId: '256853352755',
-  appId: '1:256853352755:web:229456932fa00aabc01e46',
-  measurementId: 'G-G4P1CFDNCG',
-};
-
-function getFirebaseApp() {
-  return getApps().length ? getApp() : initializeApp(firebaseConfig);
-}
+import {ensureSignedIn} from './auth';
+import {getFirebaseApp} from './firebase';
 
 export function getDb() {
   return getFirestore(getFirebaseApp());
-}
-
-// Security rules identify users by their Firebase Auth uid, so every read and
-// write waits for this first. Anonymous Auth gives each browser a uid that
-// persists until its site data is cleared, without asking the user to log in.
-let signInPromise: Promise<string> | undefined;
-
-export function ensureSignedIn(): Promise<string> {
-  signInPromise ??= (async () => {
-    const auth = getAuth(getFirebaseApp());
-    await auth.authStateReady();
-    const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
-    return user.uid;
-  })().catch((error) => {
-    // let the next call try again
-    signInPromise = undefined;
-    throw error;
-  });
-  return signInPromise;
 }
 
 // Firestore Timestamp instances aren't plain data our types can describe, so
@@ -332,8 +298,8 @@ export async function removeCharacterFromGame(
 // that stops listening. Errors (for example rejected by security rules) go to
 // onError.
 
-// Signs in, then starts the listeners. Stopping before sign-in finishes means
-// they never start.
+// Waits for the signed-in user, then starts the listeners. Stopping before
+// then means they never start. Signed out, onError gets a NotSignedInError.
 function subscribeAfterSignIn(
   start: (uid: string) => Unsubscribe,
   onError: (error: Error) => void,
