@@ -7,9 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		1C41ADA130797AFE00FC0180 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 1C41ADA030797AFE00FC0180 /* GoogleService-Info.plist */; };
 		1C41ADA430797B7A00FC0180 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 1C41ADA330797B7A00FC0180 /* FirebaseAuth */; };
 		1C41ADA630797B7A00FC0180 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 1C41ADA530797B7A00FC0180 /* FirebaseFirestore */; };
+		1CA3074230A3FAD400E57F66 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 1CA3074130A3FAD400E57F66 /* GoogleService-Info.plist */; };
+		1CA3074730A3FC3200E57F66 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 1CA3074630A3FC3200E57F66 /* GoogleSignIn */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -33,12 +34,25 @@
 		1C41AD78307979FE00FC0180 /* Trackerheart.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Trackerheart.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C41AD85307979FF00FC0180 /* TrackerheartTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TrackerheartTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C41AD8F307979FF00FC0180 /* TrackerheartUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TrackerheartUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		1C41ADA030797AFE00FC0180 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		1CA3074130A3FAD400E57F66 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		1CA3074430A3FB2C00E57F66 /* Exceptions for "Trackerheart" folder in "Trackerheart" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 1C41AD77307979FE00FC0180 /* Trackerheart */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		1C41AD7A307979FE00FC0180 /* Trackerheart */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				1CA3074430A3FB2C00E57F66 /* Exceptions for "Trackerheart" folder in "Trackerheart" target */,
+			);
 			path = Trackerheart;
 			sourceTree = "<group>";
 		};
@@ -60,6 +74,7 @@
 			files = (
 				1C41ADA430797B7A00FC0180 /* FirebaseAuth in Frameworks */,
 				1C41ADA630797B7A00FC0180 /* FirebaseFirestore in Frameworks */,
+				1CA3074730A3FC3200E57F66 /* GoogleSignIn in Frameworks */,
 			);
 		};
 		1C41AD82307979FF00FC0180 /* Frameworks */ = {
@@ -81,7 +96,7 @@
 				1C41AD7A307979FE00FC0180 /* Trackerheart */,
 				1C41AD88307979FF00FC0180 /* TrackerheartTests */,
 				1C41AD92307979FF00FC0180 /* TrackerheartUITests */,
-				1C41ADA030797AFE00FC0180 /* GoogleService-Info.plist */,
+				1CA3074130A3FAD400E57F66 /* GoogleService-Info.plist */,
 				1C41AD79307979FE00FC0180 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -116,6 +131,7 @@
 			packageProductDependencies = (
 				1C41ADA330797B7A00FC0180 /* FirebaseAuth */,
 				1C41ADA530797B7A00FC0180 /* FirebaseFirestore */,
+				1CA3074630A3FC3200E57F66 /* GoogleSignIn */,
 			);
 			productName = Trackerheart;
 			productReference = 1C41AD78307979FE00FC0180 /* Trackerheart.app */;
@@ -197,6 +213,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				1C41ADA230797B7A00FC0180 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				1CA3074530A3FC3200E57F66 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 1C41AD79307979FE00FC0180 /* Products */;
@@ -214,7 +231,7 @@
 		1C41AD76307979FE00FC0180 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
-				1C41ADA130797AFE00FC0180 /* GoogleService-Info.plist in Resources */,
+				1CA3074230A3FAD400E57F66 /* GoogleService-Info.plist in Resources */,
 			);
 		};
 		1C41AD83307979FF00FC0180 /* Resources */ = {
@@ -387,11 +404,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Trackerheart/Trackerheart.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 3BA48S2JQA;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Trackerheart/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Trackerheart;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.role-playing-games";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -426,11 +445,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Trackerheart/Trackerheart.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 3BA48S2JQA;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Trackerheart/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Trackerheart;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.role-playing-games";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -594,6 +615,14 @@
 				minimumVersion = 13.1.1;
 			};
 		};
+		1CA3074530A3FC3200E57F66 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 10.1.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -606,6 +635,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1C41ADA230797B7A00FC0180 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseFirestore;
+		};
+		1CA3074630A3FC3200E57F66 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1CA3074530A3FC3200E57F66 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

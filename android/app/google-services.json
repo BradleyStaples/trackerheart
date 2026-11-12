@@ -12,7 +12,20 @@
           "package_name": "com.trackerheart"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "256853352755-p6uva6frqhh7cohghad5pk8pr41qc5h6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.trackerheart",
+            "certificate_hash": "0a23c2df1071acfe6af7e86462de068605325eb0"
+          }
+        },
+        {
+          "client_id": "256853352755-u2quqkb5vh0v4q35p0rg098qv7lin5aq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyC3NskE5afAEDsxYnq3qLjqwaEHhjfcHx0"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "256853352755-u2quqkb5vh0v4q35p0rg098qv7lin5aq.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "256853352755-8gnp5jtib5qdnembupqudskk030os277.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.trackerheart.TrackerHeart"
+              }
+            }
+          ]
         }
       }
     }
