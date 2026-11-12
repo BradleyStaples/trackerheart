@@ -162,24 +162,32 @@ GitHub Actions workflows filtered by path:
 The web app is the reference implementation. Its behavior, including the
 comments that explain why, is the spec for the native apps.
 
-| Web (`web/src/`)                       | iOS                                             | Android (`com.trackerheart`)                       |
-| -------------------------------------- | ----------------------------------------------- | -------------------------------------------------- |
-| `utils/types.ts`                       | `Models/Game.swift`, `Models/Character.swift`   | `model/Game.kt`, `model/Character.kt`              |
-| `utils/firestore.ts`                   | `Data/FirebaseRepository.swift`, `SignIn.swift` | `data/FirebaseRepository.kt`, `data/SignIn.kt`     |
-| `utils/utils.ts` (`createShareCode`)   | `Data/ShareCode.swift`                          | `data/ShareCode.kt`                                |
-| `hooks/use*.ts`                        | `Views/<Screen>ViewModel.swift`                 | `ui/<screen>/<Screen>ViewModel.kt`                 |
-| `pages/index.tsx`                      | `Views/HomeView.swift`                          | `ui/home/HomeScreen.kt`                            |
-| `pages/games/new.tsx`, `[id].tsx`      | `Views/GameView.swift` (both)                   | `ui/game/GameScreen.kt` (both)                     |
-| `pages/characters/new.tsx`, `[id].tsx` | `Views/CharacterView.swift` (both)              | `ui/character/CharacterScreen.kt` (both)           |
-| `components/JoinGame.tsx`              | `Views/CharacterView.swift` (`joinGameForm`)    | `ui/character/CharacterScreen.kt` (`JoinGameForm`) |
-| `pages/license.tsx`                    | `Views/LicenseView.swift`                       | `ui/license/LicenseScreen.kt`                      |
-| `pages/how-to-play.tsx`                | `Views/HowToPlayView.swift`                     | `ui/howtoplay/HowToPlayScreen.kt`                  |
+| Web (`web/src/`)                       | iOS                                           | Android (`com.trackerheart`)                       |
+| -------------------------------------- | --------------------------------------------- | -------------------------------------------------- |
+| `utils/types.ts`                       | `Models/Game.swift`, `Models/Character.swift` | `model/Game.kt`, `model/Character.kt`              |
+| `utils/firestore.ts`                   | `Data/FirebaseRepository.swift`               | `data/FirebaseRepository.kt`                       |
+| `utils/auth.ts`                        | `Data/SignIn.swift`                           | `data/SignIn.kt`                                   |
+| `hooks/useAuth.ts`, auth context       | auth model in the SwiftUI environment         | auth `StateFlow` in `AppContainer`                 |
+| `utils/utils.ts` (`createShareCode`)   | `Data/ShareCode.swift`                        | `data/ShareCode.kt`                                |
+| `hooks/use*.ts`                        | `Views/<Screen>ViewModel.swift`               | `ui/<screen>/<Screen>ViewModel.kt`                 |
+| `pages/index.tsx`                      | `Views/HomeView.swift`                        | `ui/home/HomeScreen.kt`                            |
+| `pages/games/new.tsx`, `[id].tsx`      | `Views/GameView.swift` (both)                 | `ui/game/GameScreen.kt` (both)                     |
+| `pages/characters/new.tsx`, `[id].tsx` | `Views/CharacterView.swift` (both)            | `ui/character/CharacterScreen.kt` (both)           |
+| `components/JoinGame.tsx`              | `Views/CharacterView.swift` (`joinGameForm`)  | `ui/character/CharacterScreen.kt` (`JoinGameForm`) |
+| `pages/account.tsx`                    | `Views/AccountView.swift`                     | `ui/account/AccountScreen.kt`                      |
+| `pages/license.tsx`                    | `Views/LicenseView.swift`                     | `ui/license/LicenseScreen.kt`                      |
+| `pages/how-to-play.tsx`                | `Views/HowToPlayView.swift`                   | `ui/howtoplay/HowToPlayScreen.kt`                  |
 
 Notes on the iOS column:
 
-- `Data/SignIn.swift` holds `ensureSignedIn`. `Data/Repository.swift` is the
-  protocol the view models use, so tests can swap in a fake.
-- The view models are `HomeViewModel`, `GameViewModel` and `CharacterViewModel`.
+- `Data/SignIn.swift` holds the auth service, behind a protocol so tests can
+  fake it: the auth state, Sign in with Apple and Google (through the
+  GoogleSignIn package), linking, signing out, and `ensureSignedIn`.
+  `Data/Repository.swift` is the protocol the view models use, so tests can swap
+  in a fake.
+- The view models are `HomeViewModel`, `GameViewModel`, `CharacterViewModel` and
+  `AccountViewModel` (`Views/AccountViewModel.swift`). The Account screen is
+  pushed as `Route.account`.
 - There are no separate New Game, New Character or Join Game views. One view
   serves both new and existing (`Route.newGame` and `Route.game`, and the same
   for Characters), and the Join a Game form is part of the Character screen.
@@ -200,14 +208,17 @@ The shared web components map to these iOS files:
 Notes on the Android column:
 
 - Paths are under `android/app/src/main/java/com/trackerheart/`.
-  `data/SignIn.kt` holds `ensureSignedIn`, behind an `AuthProvider` interface so
-  it can be unit tested. `data/Repository.kt` is the interface the ViewModels
-  use, so tests can swap in a fake; `data/ListenerGroup.kt` tracks the snapshot
+  `data/SignIn.kt` holds the `AuthProvider` interface and its Firebase
+  implementation, so it can be unit tested: the auth state `Flow`, Sign in with
+  Google (through Credential Manager) and Apple, linking, signing out, and
+  `ensureSignedIn`. `data/Repository.kt` is the interface the ViewModels use, so
+  tests can swap in a fake; `data/ListenerGroup.kt` tracks the snapshot
   listeners behind each `Flow`.
-- The ViewModels are `HomeViewModel`, `GameViewModel` and `CharacterViewModel`,
-  each next to its screen in `ui/home/`, `ui/game/` and `ui/character/`. They
-  get the repository from the `AppContainer` in `TrackerheartApplication.kt`
-  (manual dependency injection, no Hilt).
+- The ViewModels are `HomeViewModel`, `GameViewModel`, `CharacterViewModel` and
+  `AccountViewModel`, each next to its screen in `ui/home/`, `ui/game/`,
+  `ui/character/` and `ui/account/`. The Account screen's route is
+  `Route.Account`. They get the repository from the `AppContainer` in
+  `TrackerheartApplication.kt` (manual dependency injection, no Hilt).
 - As on iOS, there are no separate New Game, New Character or Join Game screens.
   One screen serves both new and existing (`Route.NewGame` and `Route.Game`, and
   the same for Characters), and the Join a Game form is part of the Character
@@ -235,11 +246,25 @@ in `ui/theme/`.
 
 ### Functions the repository must mirror
 
+From `utils/auth.ts`, for signing in (see Sign-in in `docs/requirements.md`):
+
+- `subscribeToAuth`: reports signed out, or signed in with the uid, linked
+  providers and email. An anonymous user counts as signed out.
+- `signInWithApple`, `signInWithGoogle`: always sign in fresh, replacing any
+  anonymous session; never link to an anonymous user. Report a cancel silently,
+  and `account-exists-with-different-credential` as the conflict message naming
+  the other provider.
+- `linkProvider`: link whichever of Apple or Google isn't linked yet to the
+  signed-in user.
+- `signOut`: sign out of Firebase (and, on iOS and Android, of the provider's
+  SDK: `GIDSignIn`, Credential Manager's credential state).
+- `ensureSignedIn`: no longer signs in. It waits for the auth state to be known
+  and returns the signed-in user's uid, or fails with a not-signed-in error.
+  Every read and write waits for it.
+
 From `utils/firestore.ts`. Keep the same write sequences, since the rules check
 them:
 
-- `ensureSignedIn`: anonymous sign-in once, then reuse the uid. Every read and
-  write waits for it.
 - `getGamesForCurrentUser`, `getCharactersForCurrentUser`: queries filtered on
   `ownerUid == uid` (the rules require the filter).
 - `createGame`: generate a share code, skip it if `ShareCodes/{code}` exists,
@@ -257,6 +282,11 @@ them:
   `GameCharacters/{characterId}`.
 - `removeCharacterFromGame`: delete `GameCharacters/{characterId}`, used both by
   the player leaving and by the GM removing a Character.
+- `deleteAccountData`: the Firestore steps of "Deleting an account" in
+  `docs/data-model.md`: delete each of the user's Games with `deleteGame`'s
+  batch, then each of their Characters with `deleteCharacter`'s. The Account
+  screen calls it after the user signs in again, and only then revokes the Apple
+  token and deletes the Firebase Auth user.
 - Live listeners: `subscribeToOwnedGame`, `subscribeToOwnedCharacter`,
   `subscribeToGameForCharacter` (follows the mapping, then the Game), and
   `subscribeToCharactersInGame`. The last one follows the mappings and opens
@@ -265,10 +295,12 @@ them:
 
 ## Things to know
 
-- **Identity is per device.** Anonymous Auth gives each browser and each app
-  install its own uid, so someone's web Characters won't appear on their phone.
-  Fixing that later means linking a sign-in provider (Sign in with Apple,
-  Google), which touches all three apps and the rules.
+- **Identity follows the account.** Users sign in with Google or Apple, and the
+  same Google account or Apple ID is the same Firebase user on every platform,
+  so someone's Characters appear on the web, iOS and Android alike. A user who
+  links both providers has one uid either way. Data made under the old anonymous
+  sign-in isn't carried over. Adding another provider later touches all three
+  apps and the rules, which accept only `google.com` and `apple.com`.
 - **Firebase config files are not secrets.** The web config is already
   committed; committing `GoogleService-Info.plist` and `google-services.json` is
   fine too. Consider Firebase App Check before the store launch.

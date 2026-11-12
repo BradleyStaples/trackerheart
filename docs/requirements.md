@@ -52,9 +52,59 @@ changes appear for everyone right away.
 - **Backend:** Google Cloud Firestore with real-time listeners, using the
   Firebase SDK for the platform. All three apps share one Firebase project
   (`trackerheart-ed2ae`) and must follow `docs/data-model.md` exactly.
-- **No accounts:** every user is signed in silently with Firebase Anonymous
-  Auth. What they create belongs to that browser or app install. There is no
-  sign-up, login or account screen.
+- **Sign-in:** every user signs in with **Sign in with Apple** or **Sign in with
+  Google**, through Firebase Authentication. There is no anonymous use and no
+  email-and-password sign-in.
+  - **Both providers in every app.** Wherever the app offers sign-in, it shows
+    "Sign in with Apple" first and "Sign in with Google" second, both the same
+    size, each in its provider's official button style. A Google account or an
+    Apple ID is the same user on the web, iOS and Android, so it sees the same
+    Games and Characters everywhere.
+  - **What a user owns belongs to their account,** not to a browser or app
+    install. There is no separate sign-up: the first sign-in creates the
+    account. Names are still typed into each Game and Character; the account's
+    name is never shown or stored in Firestore.
+  - **Old anonymous sessions count as signed out.** A browser or install that
+    still holds an anonymous Firebase session from an earlier version shows the
+    signed-out state. Signing in replaces that session; the app never links an
+    anonymous user to Google or Apple, so nothing made anonymously carries over.
+  - **Cancelling** the provider's popup, sheet or browser tab shows nothing. Any
+    other sign-in failure shows "Unable to sign in, please try again."
+  - **One account per email address.** Firebase refuses to create a second
+    account for an email address that already signed in with the other provider.
+    The app then shows "This email is already used with <other
+    provider>. Sign in with <other provider>, then link <this provider> from
+    your Account." For example, trying Google with an email already used with
+    Apple shows "This email is already used with Apple. Sign in with Apple, then
+    link Google from your Account." Since there are only two providers, the
+    other provider is always the one the user didn't just try.
+  - **Linking:** the Account screen offers to link whichever provider isn't
+    linked yet, after which the user can sign in either way. Apple's "Hide My
+    Email" relay addresses never match a Google address, so those users never
+    see the conflict above and link by hand if they want to.
+  - **Linking an account that's already in use.** If the provider being linked
+    has already signed in by itself, it has its own Firebase user, with its own
+    Games and Characters, and linking fails. This happens only when the two
+    emails differ, such as with "Hide My Email". The apps don't merge the two
+    accounts: the rules never let a document's owner change. Instead the app
+    shows "That <provider> account already has its own Trackerheart account. To
+    link it here, sign in with <provider> and delete that account first." The
+    user signs out, signs in with that provider, deletes that account from its
+    Account screen, then signs back in and links again. Firebase reports this as
+    "credential already in use" or "email already in use", and both get this
+    message:
+    - **Web:** `auth/credential-already-in-use` or `auth/email-already-in-use`.
+    - **iOS:** `AuthErrorCode.credentialAlreadyInUse` or `.emailAlreadyInUse`.
+    - **Android:** `FirebaseAuthUserCollisionException` with error code
+      `ERROR_CREDENTIAL_ALREADY_IN_USE` or `ERROR_EMAIL_ALREADY_IN_USE`.
+  - **Signing out** from the Account screen returns Home, signed out. On the
+    web, signing out in one tab signs out every tab of that browser. On iOS and
+    Android, it also clears the navigation stack back to Home.
+  - **Deleting an account** from the Account screen deletes every Game and
+    Character the user owns and then the account itself (see Account and
+    `docs/data-model.md`). App Store and Google Play rules require deletion in
+    the app, and Google Play also requires a web link for it, which the web
+    app's `/account` page serves.
 - **Layout:** web is fully responsive and works on phones and larger screens.
   Native apps are phone-sized and portrait only (see Mobile layout), and support
   both light and dark system appearance, keeping the brand colors in both.
@@ -82,18 +132,63 @@ that returns to the previous screen:
 - **Android:** the top app bar's navigation (Up) icon. The system Back gesture
   does the same.
 
+### Signed out
+
+Home, License & Credits, How To Play and the web's Privacy Policy page work
+while signed out. Every other screen (New Game, Game, New Character, Character
+and Account) needs a signed-in user:
+
+- **Web:** these pages can be opened by URL while signed out. New Game, Game,
+  New Character and Character show the sign-in panel (the signed-out message and
+  both sign-in buttons, as on Home) in place of their content, and stay on the
+  same page once the user signs in. Account goes Home instead.
+- **iOS and Android:** these screens are only reachable from a signed-in Home,
+  and signing out clears the navigation stack back to Home, so they never show
+  while signed out.
+
+**Before the sign-in state is known,** the app doesn't treat the user as signed
+out, so a signed-in user never sees the sign-in buttons flash before their
+content. The sign-in state has three values: unknown, signed out (including an
+old anonymous session) and signed in.
+
+- **Web:** the Firebase SDK restores a saved session asynchronously, and pages
+  are prerendered without one, so the state starts unknown. It becomes known
+  when `authStateReady()` resolves or `onAuthStateChanged` first reports. While
+  it's unknown:
+  - Home shows its title, subtitle and footer, and leaves the space for the
+    sign-in buttons or lists empty, with a minimum height so the footer doesn't
+    jump when they appear. There's no "Loading..." text, since the wait is
+    usually a fraction of a second.
+  - New Game, Game, New Character and Character show nothing in place of their
+    content, rather than the sign-in panel.
+  - Account waits, and goes Home only once the user is known to be signed out,
+    so opening or reloading `/account` while signed in stays on the page.
+- **iOS and Android:** the Firebase SDK restores the user synchronously at
+  launch (`Auth.auth().currentUser`, `FirebaseAuth.getInstance().currentUser`),
+  so the apps start from that user, counting an anonymous user as signed out,
+  and the state is never unknown.
+
 ### Home
 
 - App title "Trackerheart" and subtitle "An app to track GM & Player resources
   in Daggerheart".
+- **Signed out:** "Sign in to track your Games and Characters.", then the "Sign
+  in with Apple" and "Sign in with Google" buttons (see Sign-in), in place of
+  both lists and their Add buttons.
+- **Signed in:** an **"Account"** link to the Account screen, then the two lists
+  below. Home lists the signed-in user's Games and Characters, and refetches
+  them when a different user signs in.
 - **"As GM, Your Games:"**: the user's Games, each opening its Game screen, or
   "You do not have any Games." Then an "Add New Game" button.
 - **"As a Player, Your Characters:"**: the user's Characters, each opening its
   Character screen, or "You do not have any Characters." Then an "Add New
   Character" button.
-- **Loading:**
-  - **Web:** there is no separate loading state. Each list shows its empty
-    message until its documents arrive.
+- **Loading:** while the sign-in state is unknown, Home shows neither the
+  sign-in buttons nor the lists (see Signed out). Once signed in:
+  - **Web:** each list shows nothing until its first fetch finishes, then its
+    items or its empty message, so "You do not have any Games." never flashes
+    before the user's Games. The section headings and Add buttons show
+    throughout. A failed fetch shows the empty message.
   - **iOS and Android:** each list shows "Loading..." until its first fetch
     finishes, then its items or its empty message. A failed fetch shows the
     empty message, as on the web.
@@ -168,6 +263,50 @@ One form serves both creating and editing a Character.
     repository's share-code normalization (`ShareCode.normalize`).
 - Only saved Characters can join or leave Games.
 
+### Account
+
+Opened from the "Account" link on Home. Like every screen but Home, it has a
+Back arrow and the License & Credits and How To Play footer. It needs a
+signed-in user: signing out or deleting the account from it returns Home, signed
+out.
+
+- **"Signed in with <provider> as <email>"**, for example "Signed in with Google
+  as rowan@example.com". When both providers are linked, name both, Apple first:
+  "Signed in with Apple and Google as rowan@example.com". The email is the
+  Firebase user's email address, which for an Apple ID using "Hide My Email" is
+  its relay address.
+- **"Link Apple"** or **"Link Google"**, for whichever provider isn't linked
+  yet, and nothing once both are. It runs that provider's sign-in and links it
+  to this account, then shows "<provider> linked." (for example "Apple
+  linked."). If that provider already has its own account, it shows the message
+  under "Linking an account that's already in use" (see Sign-in). Cancelling
+  shows nothing; any other failure shows "Unable to sign in, please try again."
+- **Sign Out** signs out and returns Home, signed out. It doesn't ask first.
+- **Delete Account** asks "Delete your account and all your Games and
+  Characters? This cannot be undone." If confirmed:
+  1. The user signs in again with a linked provider, since deleting the account
+     needs a recent sign-in. If Apple is linked, use Apple, because its sign-in
+     also provides the token step 3 revokes; otherwise use Google. Cancelling
+     stops the delete and shows nothing.
+  2. Delete every Game and Character the user owns (see "Deleting an account" in
+     `docs/data-model.md`).
+  3. If Apple is linked, revoke the user's Apple token. Apple requires this on
+     iOS; the web and Android apps do it too, so an account is deleted the same
+     way everywhere.
+  4. Delete the Firebase Auth user and return Home, signed out.
+
+  If any step fails, stay on the Account screen and show "Error deleting, please
+  try again." Trying again redoes every step, so it finishes a delete that
+  stopped partway.
+
+Files for each app:
+
+- **Web:** `web/src/pages/account.tsx`, at `/account`.
+- **iOS:** `Views/AccountView.swift` and `Views/AccountViewModel.swift`, pushed
+  as `Route.account`.
+- **Android:** `ui/account/AccountScreen.kt` and
+  `ui/account/AccountViewModel.kt`, at `Route.Account`.
+
 ### License & Credits
 
 - The "Daggerheart Compatible" banner and Daggerheart logo, both in
@@ -218,6 +357,19 @@ than next to the button that triggered it. Each toast can be dismissed early,
 uses a blue color for success and red for errors, and is announced by screen
 readers.
 
+Sign-in and the Account screen add these:
+
+| Message                                                                                                                                     | Tone    | Shown when                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------------- |
+| "Unable to sign in, please try again."                                                                                                      | error   | signing in or linking fails                                     |
+| "This email is already used with <other provider>. Sign in with <other provider>, then link <this provider> from your Account."             | error   | signing in finds the email already used with the other provider |
+| "<provider> linked."                                                                                                                        | success | Link Apple or Link Google succeeds                              |
+| "That <provider> account already has its own Trackerheart account. To link it here, sign in with <provider> and delete that account first." | error   | linking finds the provider already has its own account          |
+| "Error deleting, please try again."                                                                                                         | error   | any step of Delete Account fails, including signing in again    |
+
+Cancelling a sign-in, a link or the sign-in again before deleting shows no
+message.
+
 - **Web:** a Flowbite `Toast` (`web/src/components/Toast.tsx`), fixed to the
   viewport with its top edge 100px below the top of the viewport and centered
   horizontally. It shows for 3 seconds.
@@ -236,14 +388,17 @@ readers.
 
 ## Confirmation dialogs
 
-Delete, Remove from Game, Leave Game and "Discard changes?" each ask in a dialog
-with the question, a confirm button and a cancel button. Dismissing the dialog
-any other way counts as cancel.
+Delete, Remove from Game, Leave Game, "Discard changes?" and Delete Account each
+ask in a dialog with the question, a confirm button and a cancel button.
+Dismissing the dialog any other way counts as cancel. Delete Account asks
+"Delete your account and all your Games and Characters? This cannot be undone."
+with the same buttons as the other delete dialogs. Sign Out doesn't ask.
 
 - **Web:** `ConfirmDialog` (`web/src/components/ConfirmDialog.tsx`), a Flowbite
   `Modal`. A visually hidden title names it for screen readers: "Delete Game",
-  "Delete Character", "Remove from Game", "Leave Game" or "Unsaved Changes".
-  Escape, its close (X) button and clicking outside it all cancel.
+  "Delete Character", "Remove from Game", "Leave Game", "Unsaved Changes" or
+  "Delete Account". Escape, its close (X) button and clicking outside it all
+  cancel.
 - **iOS and Android:** the system alert dialog, which screen readers announce
   with its text. Dismissing it the platform's usual way cancels.
 
