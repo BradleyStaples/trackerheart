@@ -3,6 +3,9 @@ import {
   onAuthStateChanged,
   signInWithPopup,
   linkWithPopup,
+  reauthenticateWithPopup,
+  revokeAccessToken,
+  deleteUser,
   signOut as firebaseSignOut,
   GoogleAuthProvider,
   OAuthProvider,
@@ -14,9 +17,11 @@ import {
   signInWithGoogle,
   linkProvider,
   signOut,
+  deleteAccount,
   ensureSignedIn,
   NotSignedInError,
   SIGN_IN_ERROR_MESSAGE,
+  DELETE_ERROR_MESSAGE,
   type AuthState,
 } from './auth';
 
@@ -27,18 +32,21 @@ jest.mock('firebase/auth', () => ({
   onAuthStateChanged: jest.fn(),
   signInWithPopup: jest.fn(),
   linkWithPopup: jest.fn(),
+  reauthenticateWithPopup: jest.fn(),
+  revokeAccessToken: jest.fn(),
+  deleteUser: jest.fn(),
   signOut: jest.fn(),
   GoogleAuthProvider: jest.fn(function (this: Record<string, unknown>) {
     this.providerId = 'google.com';
     this.setCustomParameters = jest.fn();
   }),
-  OAuthProvider: jest.fn(function (
-    this: Record<string, unknown>,
-    providerId: string,
-  ) {
-    this.providerId = providerId;
-    this.addScope = jest.fn();
-  }),
+  OAuthProvider: Object.assign(
+    jest.fn(function (this: Record<string, unknown>, providerId: string) {
+      this.providerId = providerId;
+      this.addScope = jest.fn();
+    }),
+    {credentialFromResult: jest.fn()},
+  ),
 }));
 
 interface FakeAuth {
@@ -315,6 +323,156 @@ describe('signOut', () => {
     jest.mocked(firebaseSignOut).mockResolvedValue();
     await signOut();
     expect(firebaseSignOut).toHaveBeenCalledWith(auth);
+  });
+});
+
+describe('deleteAccount', () => {
+  const deleteData = jest.fn();
+  // the order the steps ran in, across every mock
+  let steps: string[];
+
+  beforeEach(() => {
+    steps = [];
+    jest.mocked(reauthenticateWithPopup).mockImplementation(async () => {
+      steps.push('reauthenticate');
+      return {user: auth.currentUser} as never;
+    });
+    deleteData.mockImplementation(async () => {
+      steps.push('deleteData');
+    });
+    jest
+      .mocked(OAuthProvider.credentialFromResult)
+      .mockReturnValue({accessToken: 'apple-access-token'} as never);
+    jest.mocked(revokeAccessToken).mockImplementation(async () => {
+      steps.push('revoke');
+    });
+    jest.mocked(deleteUser).mockImplementation(async () => {
+      steps.push('deleteUser');
+    });
+  });
+
+  it('signs in again with Apple, deletes the data, revokes the Apple token, then deletes the user', async () => {
+    const user = makeUser(['apple.com', 'google.com']);
+    auth.currentUser = user;
+
+    await expect(deleteAccount(deleteData)).resolves.toEqual({
+      status: 'success',
+    });
+    expect(steps).toEqual([
+      'reauthenticate',
+      'deleteData',
+      'revoke',
+      'deleteUser',
+    ]);
+    expect(reauthenticateWithPopup).toHaveBeenCalledWith(
+      user,
+      expect.objectContaining({providerId: 'apple.com'}),
+    );
+    expect(revokeAccessToken).toHaveBeenCalledWith(auth, 'apple-access-token');
+    expect(deleteUser).toHaveBeenCalledWith(user);
+  });
+
+  it("signs in again with Google, and revokes nothing, when Apple isn't linked", async () => {
+    const user = makeUser(['google.com']);
+    auth.currentUser = user;
+
+    await expect(deleteAccount(deleteData)).resolves.toEqual({
+      status: 'success',
+    });
+    expect(steps).toEqual(['reauthenticate', 'deleteData', 'deleteUser']);
+    expect(reauthenticateWithPopup).toHaveBeenCalledWith(
+      user,
+      expect.objectContaining({providerId: 'google.com'}),
+    );
+    expect(revokeAccessToken).not.toHaveBeenCalled();
+  });
+
+  it.each(['auth/popup-closed-by-user', 'auth/cancelled-popup-request'])(
+    'stops silently when the sign-in again is cancelled (%s)',
+    async (code) => {
+      auth.currentUser = makeUser(['google.com']);
+      jest.mocked(reauthenticateWithPopup).mockRejectedValue(authError(code));
+
+      await expect(deleteAccount(deleteData)).resolves.toEqual({
+        status: 'cancelled',
+      });
+      expect(deleteData).not.toHaveBeenCalled();
+      expect(deleteUser).not.toHaveBeenCalled();
+    },
+  );
+
+  it('stops before deleting anything when the sign-in again fails', async () => {
+    auth.currentUser = makeUser(['apple.com']);
+    jest
+      .mocked(reauthenticateWithPopup)
+      .mockRejectedValue(authError('auth/user-mismatch'));
+
+    await expect(deleteAccount(deleteData)).resolves.toEqual({
+      status: 'error',
+      message: DELETE_ERROR_MESSAGE,
+    });
+    expect(deleteData).not.toHaveBeenCalled();
+    expect(deleteUser).not.toHaveBeenCalled();
+  });
+
+  it('keeps the user when deleting the data fails', async () => {
+    auth.currentUser = makeUser(['apple.com']);
+    deleteData.mockRejectedValue(new Error('denied'));
+
+    await expect(deleteAccount(deleteData)).resolves.toEqual({
+      status: 'error',
+      message: DELETE_ERROR_MESSAGE,
+    });
+    expect(revokeAccessToken).not.toHaveBeenCalled();
+    expect(deleteUser).not.toHaveBeenCalled();
+  });
+
+  it('keeps the user when Apple returns no access token', async () => {
+    auth.currentUser = makeUser(['apple.com']);
+    jest.mocked(OAuthProvider.credentialFromResult).mockReturnValue(null);
+
+    await expect(deleteAccount(deleteData)).resolves.toEqual({
+      status: 'error',
+      message: DELETE_ERROR_MESSAGE,
+    });
+    expect(deleteUser).not.toHaveBeenCalled();
+  });
+
+  it('keeps the user when revoking the Apple token fails', async () => {
+    auth.currentUser = makeUser(['apple.com']);
+    jest.mocked(revokeAccessToken).mockRejectedValue(new Error('revoke'));
+
+    await expect(deleteAccount(deleteData)).resolves.toEqual({
+      status: 'error',
+      message: DELETE_ERROR_MESSAGE,
+    });
+    expect(deleteUser).not.toHaveBeenCalled();
+  });
+
+  it('reports a failure to delete the user', async () => {
+    auth.currentUser = makeUser(['google.com']);
+    jest
+      .mocked(deleteUser)
+      .mockRejectedValue(authError('auth/requires-recent-login'));
+
+    await expect(deleteAccount(deleteData)).resolves.toEqual({
+      status: 'error',
+      message: DELETE_ERROR_MESSAGE,
+    });
+  });
+
+  it.each([
+    ['signed out', null],
+    ['anonymous', anonymousUser],
+  ])('fails without signing in when %s', async (_, user) => {
+    auth.currentUser = user;
+
+    await expect(deleteAccount(deleteData)).resolves.toEqual({
+      status: 'error',
+      message: DELETE_ERROR_MESSAGE,
+    });
+    expect(reauthenticateWithPopup).not.toHaveBeenCalled();
+    expect(deleteData).not.toHaveBeenCalled();
   });
 });
 

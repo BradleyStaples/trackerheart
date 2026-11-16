@@ -64,12 +64,12 @@ Task 1 writes these into `docs/requirements.md`, which every later task follows.
   both linked can sign in either way. Apple's "Hide My Email" relay addresses
   never collide, so those users link by hand if they want to.
 - **D4. A new Account screen in every app.** Confirmed. It's opened from an
-  "Account" link on Home, shown only while signed in, and shows how the user is
-  signed in (providers and email), a button to link the provider not yet linked
-  (D3), a **Sign Out** button and a **Delete Account** button (D5). Like every
-  screen but Home, it has a Back arrow and the License & Credits and How To Play
-  footer. It needs a signed-in user: signing out or deleting the account from it
-  returns Home.
+  "Account" link at the end of Home's footer, after How To Play, shown only
+  while signed in, and shows how the user is signed in (providers and email), a
+  button to link the provider not yet linked (D3), a **Sign Out** button and a
+  **Delete Account** button (D5). Like every screen but Home, it has a Back
+  arrow and the License & Credits and How To Play footer. It needs a signed-in
+  user: signing out or deleting the account from it returns Home.
   - **Web:** `web/src/pages/account.tsx`, at `/account`.
   - **iOS:** `Views/AccountView.swift` and `Views/AccountViewModel.swift`,
     pushed as `Route.account`.
@@ -110,9 +110,9 @@ words.
 | Sign-in failed              | "Unable to sign in, please try again."                                                                                                      |
 | Sign-in cancelled           | nothing; the user closed the popup, sheet or browser tab                                                                                    |
 | D3 conflict                 | "This email is already used with <other provider>. Sign in with <other provider>, then link <this provider> from your Account."             |
-| Home link                   | "Account"                                                                                                                                   |
+| Home footer link            | "Account"                                                                                                                                   |
 | Account                     | "Signed in with <provider> as <email>"                                                                                                      |
-| Link buttons                | "Link Apple", "Link Google"; on success "<provider> linked."                                                                                |
+| Link buttons                | "Link Apple to Google account", "Link Google to Apple account"; on success "<provider> linked."                                                                                |
 | Link conflict               | "That <provider> account already has its own Trackerheart account. To link it here, sign in with <provider> and delete that account first." |
 | Delete Account confirmation | "Delete your account and all your Games and Characters? This cannot be undone."                                                             |
 | Delete failed               | "Error deleting, please try again."                                                                                                         |
@@ -354,7 +354,7 @@ win; mention the difference.
   > signed-out Home, and signing in with either provider starts with empty
   > lists.
 
-- [ ] **6. Web Account screen and account deletion**
+- [x] **6. Web Account screen and account deletion**
 
   > Add the Account page at web/src/pages/account.tsx and its "Account" link on
   > Home, as D4 and docs/requirements.md describe: the providers and email, a

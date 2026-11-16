@@ -55,6 +55,9 @@ describe('Home page', () => {
 
     expect(screen.getByText('Sign-in panel')).toBeInTheDocument();
     expect(screen.queryByText('Games and Characters')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', {name: 'Account'}),
+    ).not.toBeInTheDocument();
   });
 
   it('shows neither while the sign-in state is unknown', () => {
@@ -99,11 +102,31 @@ describe('Home page', () => {
     expect(screen.queryByRole('link', {name: 'Back'})).not.toBeInTheDocument();
   });
 
-  it('ends with License & Credits and How To Play', () => {
+  it('ends with License & Credits, How To Play and Account once signed in', () => {
     render(<HomePage />);
 
     const links = screen.getAllByRole('link');
+    expect(links.at(-3)).toHaveTextContent('Account');
+    expect(links.at(-3)).toHaveAttribute('href', '/account');
     expect(links.at(-2)).toHaveTextContent('License & Credits');
     expect(links.at(-1)).toHaveTextContent('How To Play');
   });
+
+  it.each([
+    ['signed out', {status: 'signedOut'}],
+    ['the sign-in state is unknown', {status: 'unknown'}],
+  ] as [string, AuthStatus][])(
+    'ends with License & Credits and How To Play while %s',
+    (_, status) => {
+      jest.mocked(useAuth).mockReturnValue(status);
+      render(<HomePage />);
+
+      const links = screen.getAllByRole('link');
+      expect(links.at(-2)).toHaveTextContent('License & Credits');
+      expect(links.at(-1)).toHaveTextContent('How To Play');
+      expect(
+        screen.queryByRole('link', {name: 'Account'}),
+      ).not.toBeInTheDocument();
+    },
+  );
 });

@@ -238,6 +238,25 @@ export async function deleteCharacter(characterId: string): Promise<void> {
   }
 }
 
+// The Firestore steps of "Deleting an account" in docs/data-model.md: each of
+// the user's Games with deleteGame's batch, then each of their Characters with
+// deleteCharacter's, one batch apiece. Deleting the Games first removes every
+// Character from them, including other players'. The Account page signs the
+// user in again before this, and deletes the Auth user after it.
+//
+// Not atomic: a retry queries again and finds only what's left.
+export async function deleteAccountData(): Promise<void> {
+  try {
+    const games = await queryOwnedBy<Game>('Games');
+    for (const game of games) await deleteGame(game.id);
+    const characters = await queryOwnedBy<Character>('Characters');
+    for (const character of characters) await deleteCharacter(character.id);
+  } catch (error) {
+    console.error('Error deleting account data:', error);
+    throw error;
+  }
+}
+
 // Links the Character to the Game with the given share code. Resolves to the
 // Game, or undefined when no Game has that share code.
 //

@@ -11,6 +11,8 @@ interface Props {
   back?: boolean;
   // the footer page being shown, which the footer leaves out of its links
   footerPage?: 'license' | 'howToPlay';
+  // adds an Account link at the end of the footer, as on Home while signed in
+  accountLink?: boolean;
   children: React.ReactNode;
 }
 
@@ -24,9 +26,13 @@ export default function Wrapper({
   subtitle,
   back = true,
   footerPage,
+  accountLink = false,
   children,
 }: Props) {
-  const links = footerLinks.filter(({page}) => page !== footerPage);
+  const links = [
+    ...(accountLink ? [{href: '/account', label: 'Account'}] : []),
+    ...footerLinks.filter(({page}) => page !== footerPage),
+  ];
 
   return (
     <main className='flex flex-col py-8'>

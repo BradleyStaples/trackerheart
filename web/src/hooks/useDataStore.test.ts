@@ -2,6 +2,7 @@ import {renderHook} from '@testing-library/react';
 import {
   createCharacter,
   createGame,
+  deleteAccountData,
   deleteCharacter,
   deleteGame,
   getCharactersForCurrentUser,
@@ -25,6 +26,7 @@ jest.mock('../utils/firestore', () => ({
   deleteCharacter: jest.fn(),
   joinGame: jest.fn(),
   removeCharacterFromGame: jest.fn(),
+  deleteAccountData: jest.fn(),
 }));
 
 const gameInput: GameInput = {
@@ -142,6 +144,7 @@ describe('useDataStore', () => {
   });
 
   it('passes deletes, joins and leaves straight to Firestore', () => {
+    expect(store.deleteAccountData).toBe(deleteAccountData);
     expect(store.deleteGame).toBe(deleteGame);
     expect(store.deleteCharacter).toBe(deleteCharacter);
     expect(store.joinGame).toBe(joinGame);

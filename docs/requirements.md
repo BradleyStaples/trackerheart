@@ -120,7 +120,9 @@ Names below are the screen names used in the porting map in
 Every screen except License & Credits ends with a "License & Credits" link to
 that screen. The same footer also links to How To Play, to the right of License
 & Credits and separated from it by a pipe (`|`). Each footer leaves out the link
-to the screen it's on.
+to the screen it's on. On Home, while signed in, the footer ends with an
+**"Account"** link to the Account screen, to the right of How To Play and
+separated from it by another pipe.
 
 Every screen except Home has a **Back** arrow at the leading edge of the header
 that returns to the previous screen:
@@ -175,9 +177,9 @@ old anonymous session) and signed in.
 - **Signed out:** "Sign in to track your Games and Characters.", then the "Sign
   in with Apple" and "Sign in with Google" buttons (see Sign-in), in place of
   both lists and their Add buttons.
-- **Signed in:** an **"Account"** link to the Account screen, then the two lists
-  below. Home lists the signed-in user's Games and Characters, and refetches
-  them when a different user signs in.
+- **Signed in:** the two lists below, and an **"Account"** link at the end of
+  the footer (see Screens). Home lists the signed-in user's Games and
+  Characters, and refetches them when a different user signs in.
 - **"As GM, Your Games:"**: the user's Games, each opening its Game screen, or
   "You do not have any Games." Then an "Add New Game" button.
 - **"As a Player, Your Characters:"**: the user's Characters, each opening its
@@ -265,8 +267,8 @@ One form serves both creating and editing a Character.
 
 ### Account
 
-Opened from the "Account" link on Home. Like every screen but Home, it has a
-Back arrow and the License & Credits and How To Play footer. It needs a
+Opened from the "Account" link in Home's footer. Like every screen but Home, it
+has a Back arrow and the License & Credits and How To Play footer. It needs a
 signed-in user: signing out or deleting the account from it returns Home, signed
 out.
 
@@ -275,8 +277,9 @@ out.
   "Signed in with Apple and Google as rowan@example.com". The email is the
   Firebase user's email address, which for an Apple ID using "Hide My Email" is
   its relay address.
-- **"Link Apple"** or **"Link Google"**, for whichever provider isn't linked
-  yet, and nothing once both are. It runs that provider's sign-in and links it
+- **"Link Apple to Google account"** or **"Link Google to Apple account"**,
+  naming the provider that isn't linked yet and then the one that is, and
+  nothing once both are. It runs that provider's sign-in and links it
   to this account, then shows "<provider> linked." (for example "Apple
   linked."). If that provider already has its own account, it shows the message
   under "Linking an account that's already in use" (see Sign-in). Cancelling
@@ -391,7 +394,7 @@ Sign-in and the Account screen add these:
 | ------------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------------- |
 | "Unable to sign in, please try again."                                                                                                      | error   | signing in or linking fails                                     |
 | "This email is already used with <other provider>. Sign in with <other provider>, then link <this provider> from your Account."             | error   | signing in finds the email already used with the other provider |
-| "<provider> linked."                                                                                                                        | success | Link Apple or Link Google succeeds                              |
+| "<provider> linked."                                                                                                                        | success | linking Apple or Google succeeds                                |
 | "That <provider> account already has its own Trackerheart account. To link it here, sign in with <provider> and delete that account first." | error   | linking finds the provider already has its own account          |
 | "Error deleting, please try again."                                                                                                         | error   | any step of Delete Account fails, including signing in again    |
 

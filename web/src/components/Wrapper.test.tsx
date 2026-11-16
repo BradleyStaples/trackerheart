@@ -98,6 +98,26 @@ describe('Wrapper', () => {
     expect(screen.queryByText('|')).not.toBeInTheDocument();
   });
 
+  it('adds an Account link after How To Play when asked, as on Home', () => {
+    render(<Wrapper accountLink>content</Wrapper>);
+
+    const links = screen.getAllByRole('link');
+    expect(links.at(-3)).toHaveTextContent('Account');
+    expect(links.at(-3)).toHaveAttribute('href', '/account');
+    expect(links.at(-1)).toHaveTextContent('How To Play');
+    expect(links.at(-1)!.parentElement!.parentElement).toHaveTextContent(
+      'Account|License & Credits|How To Play',
+    );
+  });
+
+  it('has no Account link by default', () => {
+    render(<Wrapper>content</Wrapper>);
+
+    expect(
+      screen.queryByRole('link', {name: 'Account'}),
+    ).not.toBeInTheDocument();
+  });
+
   it('titles the page after its name', () => {
     render(<Wrapper title='New Game'>content</Wrapper>);
 

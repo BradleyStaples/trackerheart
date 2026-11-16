@@ -15,7 +15,8 @@ import HowToPlayPage from '../src/pages/how-to-play';
 import HomePage from '../src/pages/index';
 import LicensePage from '../src/pages/license';
 import PrivacyPage from '../src/pages/privacy';
-import {signInWithGoogle} from '../src/utils/auth';
+import AccountPage from '../src/pages/account';
+import {deleteAccount, linkProvider, signInWithGoogle} from '../src/utils/auth';
 import type {Character, Game} from '../src/utils/types';
 
 // Runs axe-core against every page, in each state it can show, so markup and
@@ -64,6 +65,7 @@ const store = {
   deleteCharacter: jest.fn(),
   joinGame: jest.fn(),
   leaveGame: jest.fn(),
+  deleteAccountData: jest.fn(),
 };
 jest.mock('../src/hooks/useDataStore', () => ({
   __esModule: true,
@@ -73,10 +75,18 @@ jest.mock('../src/hooks/useAuth', () => ({
   __esModule: true,
   default: jest.fn(),
 }));
-jest.mock('../src/utils/auth', () => ({
-  signInWithApple: jest.fn(),
-  signInWithGoogle: jest.fn(),
-}));
+jest.mock('../src/utils/auth', () => {
+  // the real module loads Firebase, so its constants are copied here
+  return {
+    AUTH_PROVIDERS: ['apple', 'google'],
+    PROVIDER_LABELS: {apple: 'Apple', google: 'Google'},
+    signInWithApple: jest.fn(),
+    signInWithGoogle: jest.fn(),
+    linkProvider: jest.fn(),
+    signOut: jest.fn(),
+    deleteAccount: jest.fn(),
+  };
+});
 jest.mock('../src/hooks/useGame', () => ({
   __esModule: true,
   default: jest.fn(),
@@ -184,6 +194,80 @@ describe('accessibility (axe-core)', () => {
       await renderPage(<HomePage />);
       await userEvent.click(
         screen.getByRole('button', {name: 'Sign in with Google'}),
+      );
+      await screen.findByTestId('flowbite-toast');
+
+      await expectNoAxeViolations();
+    });
+  });
+
+  describe('Account', () => {
+    it('with one provider linked, offering the other', async () => {
+      await renderPage(<AccountPage />);
+      expect(
+        screen.getByRole('button', {name: 'Link Apple to Google account'}),
+      ).toBeVisible();
+
+      await expectNoAxeViolations();
+    });
+
+    it('with both providers linked', async () => {
+      jest
+        .mocked(useAuth)
+        .mockReturnValue({
+          status: 'signedIn',
+          uid: 'user1',
+          providers: ['apple', 'google'],
+          email: 'rowan@example.com',
+        });
+      await renderPage(<AccountPage />);
+
+      await expectNoAxeViolations();
+    });
+
+    it('before the sign-in state is known', async () => {
+      jest.mocked(useAuth).mockReturnValue({status: 'unknown'});
+      await renderPage(<AccountPage />);
+
+      await expectNoAxeViolations();
+    });
+
+    it('showing a linked toast', async () => {
+      jest.mocked(linkProvider).mockResolvedValue({status: 'success'});
+      await renderPage(<AccountPage />);
+      await userEvent.click(
+        screen.getByRole('button', {name: 'Link Apple to Google account'}),
+      );
+      await screen.findByTestId('flowbite-toast');
+
+      await expectNoAxeViolations();
+    });
+
+    it('with the Delete Account dialog open', async () => {
+      await renderPage(<AccountPage />);
+      await userEvent.click(
+        screen.getByRole('button', {name: 'Delete Account'}),
+      );
+      await waitFor(() =>
+        expect(screen.getByRole('button', {name: 'Cancel'})).toHaveFocus(),
+      );
+
+      await expectNoAxeViolations();
+    });
+
+    it('showing a delete error', async () => {
+      jest
+        .mocked(deleteAccount)
+        .mockResolvedValue({
+          status: 'error',
+          message: 'Error deleting, please try again.',
+        });
+      await renderPage(<AccountPage />);
+      await userEvent.click(
+        screen.getByRole('button', {name: 'Delete Account'}),
+      );
+      await userEvent.click(
+        await screen.findByRole('button', {name: 'Delete'}),
       );
       await screen.findByTestId('flowbite-toast');
 

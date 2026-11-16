@@ -3,6 +3,9 @@ import {
   onAuthStateChanged,
   signInWithPopup,
   linkWithPopup,
+  reauthenticateWithPopup,
+  revokeAccessToken,
+  deleteUser,
   signOut as firebaseSignOut,
   GoogleAuthProvider,
   OAuthProvider,
@@ -52,6 +55,7 @@ export type AuthResult =
   | {status: 'error'; message: string};
 
 export const SIGN_IN_ERROR_MESSAGE = 'Unable to sign in, please try again.';
+export const DELETE_ERROR_MESSAGE = 'Error deleting, please try again.';
 
 export class NotSignedInError extends Error {
   constructor() {
@@ -202,6 +206,56 @@ export async function linkProvider(
 
 export function signOut(): Promise<void> {
   return firebaseSignOut(getFirebaseAuth());
+}
+
+// Deletes the signed-in user's account (D5), following "Deleting an account"
+// in docs/data-model.md:
+//
+// 1. Sign in again, since deleting the Auth user needs a recent sign-in. Apple
+//    when it's linked, because its sign-in also returns the access token step
+//    3 revokes; otherwise Google. Cancelling stops here and shows nothing.
+// 2. deleteData deletes every Game and Character the user owns. It's passed in
+//    so this module doesn't depend on Firestore.
+// 3. If Apple is linked, revoke the Apple token. revokeAccessToken needs a
+//    current user, so this comes before step 4.
+// 4. Delete the Firebase Auth user, which signs out.
+//
+// Any failure reports DELETE_ERROR_MESSAGE. A retry redoes every step, so it
+// finishes a delete that stopped partway.
+export async function deleteAccount(
+  deleteData: () => Promise<void>,
+): Promise<AuthResult> {
+  const auth = getFirebaseAuth();
+  const user = auth.currentUser;
+  if (!isSignedIn(user)) {
+    console.error('Cannot delete an account while signed out.');
+    return {status: 'error', message: DELETE_ERROR_MESSAGE};
+  }
+  const state = toAuthState(user);
+  const providers = state.status === 'signedIn' ? state.providers : [];
+  const provider: AuthProviderName = providers.includes('apple')
+    ? 'apple'
+    : 'google';
+
+  try {
+    const result = await reauthenticateWithPopup(
+      user,
+      createProvider(provider),
+    );
+    await deleteData();
+    if (provider === 'apple') {
+      const token = OAuthProvider.credentialFromResult(result)?.accessToken;
+      if (!token) throw new Error('Apple returned no access token to revoke.');
+      await revokeAccessToken(auth, token);
+    }
+    await deleteUser(user);
+    return {status: 'success'};
+  } catch (error) {
+    const code = errorCode(error);
+    if (code && CANCEL_CODES.has(code)) return {status: 'cancelled'};
+    console.error('Error deleting account:', error);
+    return {status: 'error', message: DELETE_ERROR_MESSAGE};
+  }
 }
 
 // Security rules identify users by their Firebase Auth uid, so every read and
