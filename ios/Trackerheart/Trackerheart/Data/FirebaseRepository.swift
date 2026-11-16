@@ -542,6 +542,27 @@ nonisolated final class FirebaseRepository: Sendable {
         }
     }
 
+    // MARK: - Signing out
+
+    /// Deletes Firestore's on-disk cache, so the next user to sign in on this
+    /// device can't read the last user's Games and Characters from it, as the
+    /// web app's memory-only cache never keeps them. Call after signing out.
+    ///
+    /// The cache can only be cleared once its instance is terminated, which
+    /// stops its listeners and drops writes the server hasn't confirmed; those
+    /// already showed as failed saves. The next `Firestore.firestore()` starts
+    /// a new, empty instance. A failure is only logged, since the user is
+    /// signed out either way.
+    func clearLocalCache() async {
+        let db = db
+        do {
+            try await db.terminate()
+            try await db.clearPersistence()
+        } catch {
+            logger.error("Error clearing the local cache: \(error)")
+        }
+    }
+
     static func isPermissionDenied(_ error: any Error) -> Bool {
         let error = error as NSError
         return error.domain == FirestoreErrorDomain

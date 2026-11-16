@@ -33,6 +33,9 @@ nonisolated protocol Repository: Sendable {
     func ownedCharacterUpdates(id characterId: String) -> AsyncThrowingStream<Character?, any Error>
     func gameUpdates(forCharacterId characterId: String) -> AsyncThrowingStream<Game?, any Error>
     func charactersInGameUpdates(gameId: String) -> AsyncThrowingStream<[Character], any Error>
+
+    /// Deletes everything cached on the device, after signing out.
+    func clearLocalCache() async
 }
 
 extension FirebaseRepository: Repository {}

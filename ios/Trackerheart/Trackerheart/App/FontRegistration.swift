@@ -14,7 +14,7 @@ import OSLog
 /// file also makes its named instances (such as "Geist-Bold") available by
 /// PostScript name.
 enum FontRegistration {
-    private static let fontFiles = ["TikTokSans-Variable", "Geist-Variable"]
+    private static let fontFiles = ["TikTokSans-Variable", "Geist-Variable", "Roboto-Variable"]
     private static let logger = Logger(subsystem: "com.trackerheart.TrackerHeart", category: "Fonts")
 
     static func registerBundledFonts() {

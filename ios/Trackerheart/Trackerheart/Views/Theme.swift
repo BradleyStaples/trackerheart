@@ -54,6 +54,9 @@ enum Theme {
         static let requiredTag = Font.custom(body, size: 13, relativeTo: .footnote)
         /// Button labels and status messages.
         static let button = Font.custom(label, size: 15, relativeTo: .subheadline)
+        /// The "Sign in with Google" button's label, in the Roboto Medium that
+        /// Google's branding guidelines require.
+        static let googleButton = Font.custom("Roboto-Medium", size: 15, relativeTo: .subheadline)
     }
 }
 

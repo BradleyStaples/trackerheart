@@ -11,6 +11,7 @@ import SwiftUI
 /// pushed as a `Route`.
 struct ContentView: View {
     @State private var router = Router()
+    @State private var auth = AuthModel()
 
     var body: some View {
         NavigationStack(path: $router.path) {
@@ -23,6 +24,15 @@ struct ContentView: View {
         // The Back button, in the brand's link color.
         .tint(Theme.Colors.tealLight)
         .environment(router)
+        .environment(auth)
+        .task {
+            await auth.observe()
+        }
+        // Every screen but Home needs the user who opened it, so signing out
+        // (or any change of user) returns Home, signed out.
+        .onChange(of: auth.state.uid) {
+            router.goHome()
+        }
         .providesScreenTopInset()
     }
 

@@ -22,7 +22,7 @@ struct HomeViewModelTests {
         repository.charactersResult = .success([.saved()])
         let model = HomeViewModel(repository: repository)
 
-        await model.load()
+        await model.load(forUid: "uid-1")
 
         #expect(model.games == [.saved()])
         #expect(model.characters == [.saved()])
@@ -33,9 +33,38 @@ struct HomeViewModelTests {
         repository.charactersResult = .success([.saved()])
         let model = HomeViewModel(repository: repository)
 
-        await model.load()
+        await model.load(forUid: "uid-1")
 
         #expect(model.games == [])
         #expect(model.characters == [.saved()])
+    }
+
+    @Test func aDifferentUserStartsLoadingAgain() async {
+        repository.gamesResult = .success([.saved()])
+        repository.charactersResult = .success([.saved()])
+        let model = HomeViewModel(repository: repository)
+        await model.load(forUid: "uid-1")
+        repository.gamesResult = .success([])
+        repository.charactersResult = .success([])
+
+        // Cancelled before it finishes, so only the reset shows.
+        let task = Task { await model.load(forUid: "uid-2") }
+        task.cancel()
+        await task.value
+
+        #expect(model.games == nil)
+        #expect(model.characters == nil)
+    }
+
+    @Test func reloadingForTheSameUserKeepsTheListsShown() async {
+        repository.gamesResult = .success([.saved()])
+        let model = HomeViewModel(repository: repository)
+        await model.load(forUid: "uid-1")
+
+        let task = Task { await model.load(forUid: "uid-1") }
+        task.cancel()
+        await task.value
+
+        #expect(model.games == [.saved()])
     }
 }

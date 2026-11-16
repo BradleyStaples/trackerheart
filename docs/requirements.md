@@ -99,7 +99,9 @@ changes appear for everyone right away.
       `ERROR_CREDENTIAL_ALREADY_IN_USE` or `ERROR_EMAIL_ALREADY_IN_USE`.
   - **Signing out** from the Account screen returns Home, signed out. On the
     web, signing out in one tab signs out every tab of that browser. On iOS and
-    Android, it also clears the navigation stack back to Home.
+    Android, it also clears the navigation stack back to Home, and clears
+    Firestore's on-disk cache, so the next user on the device can't read the
+    last user's documents from it (the web's cache is in memory only).
   - **Deleting an account** from the Account screen deletes every Game and
     Character the user owns and then the account itself (see Account and
     `docs/data-model.md`). App Store and Google Play rules require deletion in

@@ -11,25 +11,6 @@ import Testing
 @testable import Trackerheart
 
 struct SignInTests {
-    /// Only its state matters to `ensureSignedIn`; it never signs in.
-    final class FakeAuthService: AuthService {
-        let state: AuthState
-
-        init(state: AuthState) {
-            self.state = state
-        }
-
-        func stateUpdates() -> AsyncStream<AuthState> {
-            AsyncStream { $0.yield(state) }
-        }
-
-        func prepare(_ request: ASAuthorizationAppleIDRequest) {}
-        func signInWithApple(_ credential: ASAuthorizationAppleIDCredential) async throws {}
-        func signInWithGoogle() async throws {}
-        func link(with signIn: ProviderSignIn) async throws {}
-        func signOut() throws {}
-    }
-
     struct SomeError: Error {}
 
     private static func authError(_ code: AuthErrorCode) -> NSError {

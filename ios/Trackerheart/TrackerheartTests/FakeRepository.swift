@@ -39,6 +39,8 @@ final class FakeRepository: Repository, @unchecked Sendable {
     var deleteError: (any Error)?
     /// Thrown by `removeCharacterFromGame`.
     var removeError: (any Error)?
+    /// How many times `clearLocalCache` was called.
+    private(set) var clearLocalCacheCount = 0
 
     let ownedGame = AsyncThrowingStream<Game?, any Error>.makeStream()
     let ownedCharacter = AsyncThrowingStream<Character?, any Error>.makeStream()
@@ -113,6 +115,12 @@ final class FakeRepository: Repository, @unchecked Sendable {
 
     func charactersInGameUpdates(gameId: String) -> AsyncThrowingStream<[Character], any Error> {
         charactersInGame.stream
+    }
+
+    // MARK: - Signing out
+
+    func clearLocalCache() async {
+        clearLocalCacheCount += 1
     }
 }
 

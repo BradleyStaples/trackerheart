@@ -17,7 +17,8 @@ import Foundation
 nonisolated final class InMemoryRepository: Repository, @unchecked Sendable {
     static let launchArgument = "-useInMemoryRepository"
 
-    private static let ownerUid = "in-memory-user"
+    /// The uid that owns everything, which `InMemoryAuthService` signs in as.
+    static let ownerUid = "in-memory-user"
 
     private struct State {
         var games: [String: Game] = [:]
@@ -132,6 +133,12 @@ nonisolated final class InMemoryRepository: Repository, @unchecked Sendable {
                 .compactMap { state.characters[$0] }
         }
     }
+
+    // MARK: - Signing out
+
+    /// Nothing to do: the data stands in for the server's, not a device's
+    /// cache, so it's kept for the next sign-in.
+    func clearLocalCache() async {}
 
     // MARK: - Helpers
 

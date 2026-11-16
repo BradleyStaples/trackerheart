@@ -397,7 +397,7 @@ win; mention the difference.
   > longer signs in; it throws notSignedIn when there's no signed-in user.
   > Update SignInTests. No UI yet.
 
-- [ ] **9. iOS sign-in UI and gating**
+- [x] **9. iOS sign-in UI and gating**
 
   > Put the auth state in the environment as an @Observable model. HomeView
   > shows the signed-out message, a SignInWithAppleButton (white style on the
