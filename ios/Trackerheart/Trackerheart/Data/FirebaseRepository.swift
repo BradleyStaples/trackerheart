@@ -11,7 +11,8 @@ import os
 /// Mirrors web/src/utils/firestore.ts; the write sequences and batches must
 /// match it exactly, because the security rules check them across documents.
 ///
-/// Every call signs in first, since the rules identify users by their uid.
+/// Every call checks for a signed-in user first, since the rules identify
+/// users by their uid.
 nonisolated final class FirebaseRepository: Sendable {
     static let shared = FirebaseRepository()
 
@@ -24,14 +25,14 @@ nonisolated final class FirebaseRepository: Sendable {
     /// without this a save would wait until the device reconnects.
     static let serverTimeout: Duration = .seconds(10)
 
-    private let signIn: SignIn
+    private let auth: any AuthService
     private let logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "Trackerheart",
         category: "FirebaseRepository"
     )
 
-    init(signIn: SignIn = .shared) {
-        self.signIn = signIn
+    init(auth: any AuthService = FirebaseAuthService.shared) {
+        self.auth = auth
     }
 
     /// `Firestore` isn't Sendable, so it's looked up when needed rather than
@@ -73,7 +74,7 @@ nonisolated final class FirebaseRepository: Sendable {
     /// Throws `ServerTimeout` if the server doesn't confirm the Game in time.
     func createGame(_ input: GameInput) async throws -> String {
         try await write("creating Game") { [self] in
-            let uid = try await signIn.ensureSignedIn()
+            let uid = try auth.ensureSignedIn()
             // As in the web app, skipped codes count as attempts, but only a
             // rejected batch ends the loop.
             var attempt = 0
@@ -113,7 +114,7 @@ nonisolated final class FirebaseRepository: Sendable {
     /// not editable after creation.
     func updateGame(id gameId: String, _ input: GameInput) async throws {
         try await write("updating Game") { [self] in
-            _ = try await signIn.ensureSignedIn()
+            _ = try auth.ensureSignedIn()
             try await db.collection("Games").document(gameId)
                 .updateData(Self.updateFields(input))
         }
@@ -124,7 +125,7 @@ nonisolated final class FirebaseRepository: Sendable {
     /// that no longer exists.
     func deleteGame(id gameId: String) async throws {
         try await write("deleting Game") { [self] in
-            let uid = try await signIn.ensureSignedIn()
+            let uid = try auth.ensureSignedIn()
             let gameRef = db.collection("Games").document(gameId)
             let gameSnapshot = try await gameRef.getDocument()
             guard gameSnapshot.exists,
@@ -158,7 +159,7 @@ nonisolated final class FirebaseRepository: Sendable {
     /// time.
     func createCharacter(_ input: CharacterInput) async throws -> String {
         try await write("creating Character") { [self] in
-            let uid = try await signIn.ensureSignedIn()
+            let uid = try auth.ensureSignedIn()
             let characterRef = db.collection("Characters").document()
             let character = Character(input: input, ownerUid: uid)
             // setData(from:) has no async variant, so encode first to await
@@ -172,7 +173,7 @@ nonisolated final class FirebaseRepository: Sendable {
     /// after creation.
     func updateCharacter(id characterId: String, _ input: CharacterInput) async throws {
         try await write("updating Character") { [self] in
-            _ = try await signIn.ensureSignedIn()
+            _ = try auth.ensureSignedIn()
             try await db.collection("Characters").document(characterId)
                 .updateData(Self.updateFields(input))
         }
@@ -183,7 +184,7 @@ nonisolated final class FirebaseRepository: Sendable {
     /// query because the rules reject deleting one that doesn't exist.
     func deleteCharacter(id characterId: String) async throws {
         try await write("deleting Character") { [self] in
-            let uid = try await signIn.ensureSignedIn()
+            let uid = try auth.ensureSignedIn()
             let mappings = try await db.collection("GameCharacters")
                 .whereField("characterId", isEqualTo: characterId)
                 .whereField("playerUid", isEqualTo: uid)
@@ -210,7 +211,7 @@ nonisolated final class FirebaseRepository: Sendable {
     /// is stored so the rules can confirm the player was invited.
     func joinGame(characterId: String, shareCode: String) async throws -> Game? {
         try await write("joining Game") { [self] in
-            let uid = try await signIn.ensureSignedIn()
+            let uid = try auth.ensureSignedIn()
             guard let shareCode = ShareCode.normalize(shareCode) else { return nil }
 
             let shareCodeSnapshot = try await db.collection("ShareCodes")
@@ -244,7 +245,7 @@ nonisolated final class FirebaseRepository: Sendable {
     /// and by the GM removing the Character.
     func removeCharacterFromGame(characterId: String) async throws {
         try await write("removing Character from Game") { [self] in
-            _ = try await signIn.ensureSignedIn()
+            _ = try auth.ensureSignedIn()
             try await db.collection("GameCharacters").document(characterId).delete()
         }
     }
@@ -430,8 +431,9 @@ nonisolated final class FirebaseRepository: Sendable {
 
     // MARK: - Helpers
 
-    /// Makes a stream that signs in, then calls `start` with the uid to add
-    /// its listeners to the group. Ending the stream removes them all.
+    /// Makes a stream that checks for a signed-in user, then calls `start`
+    /// with the uid to add its listeners to the group. Ending the stream
+    /// removes them all.
     private func listen<Element: Sendable>(
         _ action: String,
         start: @escaping @Sendable (_ uid: String, _ group: ListenerGroup<Element>) -> Void
@@ -439,12 +441,10 @@ nonisolated final class FirebaseRepository: Sendable {
         let (stream, continuation) = AsyncThrowingStream.makeStream(of: Element.self)
         let group = ListenerGroup(continuation: continuation, action: action, logger: logger)
         continuation.onTermination = { _ in group.removeAll() }
-        Task { [signIn] in
-            do {
-                start(try await signIn.ensureSignedIn(), group)
-            } catch {
-                group.finish(throwing: error)
-            }
+        do {
+            start(try auth.ensureSignedIn(), group)
+        } catch {
+            group.finish(throwing: error)
         }
         return stream
     }
@@ -472,7 +472,7 @@ nonisolated final class FirebaseRepository: Sendable {
         _ collectionName: String,
         as type: T.Type
     ) async throws -> [T] {
-        let uid = try await signIn.ensureSignedIn()
+        let uid = try auth.ensureSignedIn()
         let snapshot = try await db.collection(collectionName)
             .whereField("ownerUid", isEqualTo: uid)
             .getDocuments()

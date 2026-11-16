@@ -112,7 +112,7 @@ words.
 | D3 conflict                 | "This email is already used with <other provider>. Sign in with <other provider>, then link <this provider> from your Account."             |
 | Home footer link            | "Account"                                                                                                                                   |
 | Account                     | "Signed in with <provider> as <email>"                                                                                                      |
-| Link buttons                | "Link Apple to Google account", "Link Google to Apple account"; on success "<provider> linked."                                                                                |
+| Link buttons                | "Link Apple to Google account", "Link Google to Apple account"; on success "<provider> linked."                                             |
 | Link conflict               | "That <provider> account already has its own Trackerheart account. To link it here, sign in with <provider> and delete that account first." |
 | Delete Account confirmation | "Delete your account and all your Games and Characters? This cannot be undone."                                                             |
 | Delete failed               | "Error deleting, please try again."                                                                                                         |
@@ -334,7 +334,7 @@ win; mention the difference.
 
 - [x] **5. Web sign-in UI and gating**
 
-  > Add a useAuth hook and an auth context in _app.tsx. Home shows the
+  > Add a useAuth hook and an auth context in \_app.tsx. Home shows the
   > signed-out message and the "Sign in with Apple" and "Sign in with Google"
   > buttons in place of the lists, following each provider's button branding
   > guidelines, and lists the user's Games and Characters once signed in,
@@ -379,14 +379,14 @@ win; mention the difference.
 
 ### Phase 3: iOS
 
-- [ ] **8. iOS auth service**
+- [x] **8. iOS auth service**
 
-  > Commit the Xcode changes from setup S5. Replace Data/SignIn.swift's
-  > anonymous sign-in with an auth service behind a protocol, so tests can fake
-  > it. It publishes the auth state (signed out, or signed in with uid, linked
-  > providers and email; an anonymous user counts as signed out). It offers
-  > signInWithApple from an ASAuthorizationAppleIDCredential, using a random
-  > nonce whose SHA-256 goes in the request and
+  > Replace Data/SignIn.swift's anonymous sign-in with an auth service behind a
+  > protocol, so tests can fake it. It publishes the auth state (signed out, or
+  > signed in with uid, linked providers and email; an anonymous user counts as
+  > signed out). It offers signInWithApple from an
+  > ASAuthorizationAppleIDCredential, using a random nonce whose SHA-256 goes in
+  > the request and
   > OAuthProvider.appleCredential(withIDToken:rawNonce:fullName:), and
   > signInWithGoogle through GIDSignIn (configured with the plist's CLIENT_ID,
   > with the URL scheme handled in onOpenURL) and
@@ -498,7 +498,7 @@ win; mention the difference.
   > set that starts signed in, with a way for a test to start signed out and
   > sign in with fake Apple and Google accounts. Update the UI tests and add one
   > that signs in with each provider from Home. Update HowToPlayScreen's
-  > walkthrough with a sign-in step and tell me which how_to_play_<step>.png
+  > walkthrough with a sign-in step and tell me which how*to_play*<step>.png
   > screenshots to retake. Make sure ./gradlew test assembleDebug and ./gradlew
   > connectedDebugAndroidTest pass.
 
