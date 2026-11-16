@@ -36,6 +36,38 @@ function mockGames(result: Game[]) {
 }
 
 describe('GameMaster', () => {
+  it('shows no Games and no empty message until the fetch finishes', async () => {
+    let resolve: (result: Game[]) => void = () => {};
+    const getGames = jest.fn(
+      () => new Promise<Game[]>((done) => (resolve = done)),
+    );
+    jest
+      .mocked(useDataStore)
+      .mockReturnValue({getGames} as unknown as ReturnType<
+        typeof useDataStore
+      >);
+    render(<GameMaster />);
+
+    expect(
+      screen.queryByText('You do not have any Games.'),
+    ).not.toBeInTheDocument();
+    // the heading and Add button show throughout
+    expect(
+      screen.getByRole('heading', {name: 'As GM, Your Games:'}),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', {name: 'Add New Game'}),
+    ).toBeInTheDocument();
+
+    resolve(games);
+    expect(
+      await screen.findByRole('link', {name: 'The Sunken Keep'}),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('You do not have any Games.'),
+    ).not.toBeInTheDocument();
+  });
+
   it("links to each of the user's Games", async () => {
     mockGames(games);
     render(<GameMaster />);

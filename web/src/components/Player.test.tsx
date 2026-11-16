@@ -36,6 +36,35 @@ function mockCharacters(result: Character[]) {
 }
 
 describe('Player', () => {
+  it('shows no Characters and no empty message until the fetch finishes', async () => {
+    let resolve: (result: Character[]) => void = () => {};
+    const getCharacters = jest.fn(
+      () => new Promise<Character[]>((done) => (resolve = done)),
+    );
+    jest
+      .mocked(useDataStore)
+      .mockReturnValue({getCharacters} as unknown as ReturnType<
+        typeof useDataStore
+      >);
+    render(<Player />);
+
+    expect(
+      screen.queryByText('You do not have any Characters.'),
+    ).not.toBeInTheDocument();
+    // the heading and Add button show throughout
+    expect(
+      screen.getByRole('heading', {name: 'As a Player, Your Characters:'}),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', {name: 'Add New Character'}),
+    ).toBeInTheDocument();
+
+    resolve([]);
+    expect(
+      await screen.findByText('You do not have any Characters.'),
+    ).toBeInTheDocument();
+  });
+
   it('has its heading', async () => {
     mockCharacters([]);
     render(<Player />);
@@ -64,13 +93,10 @@ describe('Player', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('says so when the user has no Characters, including while loading', async () => {
+  it('says so when the user has no Characters', async () => {
     mockCharacters([]);
     render(<Player />);
 
-    expect(
-      screen.getByText('You do not have any Characters.'),
-    ).toBeInTheDocument();
     expect(
       await screen.findByText('You do not have any Characters.'),
     ).toBeInTheDocument();

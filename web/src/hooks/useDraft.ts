@@ -8,8 +8,10 @@ import {hasChanges} from '../utils/utils';
 //
 // When the saved values change, the draft follows them unless the user has
 // unsaved edits of their own. Only the owner can save, so the changes come
-// from this tab's own save or from another tab of the same browser, which
-// shares its anonymous sign-in.
+// from this tab's own save, from another tab of the same browser, which
+// shares its sign-in, or from another browser or app signed in to the same
+// account. Signing out in one tab signs out every tab, which replaces the form
+// with the sign-in panel, so a draft never outlives its user's sign-in.
 export default function useDraft<T extends object>(
   saved: T,
   toInput: (draft: T) => T,

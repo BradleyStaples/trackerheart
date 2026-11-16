@@ -332,7 +332,7 @@ win; mention the difference.
   > or rejects with a NotSignedInError. Unit-test it with firebase/auth mocked
   > through a jest.mock factory. No UI yet.
 
-- [ ] **5. Web sign-in UI and gating**
+- [x] **5. Web sign-in UI and gating**
 
   > Add a useAuth hook and an auth context in _app.tsx. Home shows the
   > signed-out message and the "Sign in with Apple" and "Sign in with Google"

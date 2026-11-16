@@ -1,6 +1,7 @@
 import {render, screen} from '@testing-library/react';
 import {useRouter, type NextRouter} from 'next/router';
 import {useState} from 'react';
+import useAuth from '../../../src/hooks/useAuth';
 import useCharacter from '../../../src/hooks/useCharacter';
 import CharacterPage from '../../../src/pages/characters/[id]';
 import type {Character} from '../../../src/utils/types';
@@ -12,6 +13,14 @@ jest.mock('next/head', () => ({
 }));
 
 jest.mock('next/router', () => ({useRouter: jest.fn()}));
+jest.mock('../../../src/hooks/useAuth', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+jest.mock('../../../src/components/SignIn', () => ({
+  __esModule: true,
+  default: () => <p>Sign-in panel</p>,
+}));
 jest.mock('../../../src/hooks/useCharacter', () => ({
   __esModule: true,
   default: jest.fn(),
@@ -51,6 +60,64 @@ function mockQuery(query: NextRouter['query']) {
 describe('Character page', () => {
   beforeEach(() => {
     mockQuery({id: 'char1'});
+    jest
+      .mocked(useAuth)
+      .mockReturnValue({
+        status: 'signedIn',
+        uid: 'player',
+        providers: ['apple'],
+        email: null,
+      });
+  });
+
+  it.each([
+    ['signed out', 'signedOut'],
+    ['the sign-in state is unknown', 'unknown'],
+  ] as const)("doesn't follow the Character while %s", (_, status) => {
+    jest.mocked(useAuth).mockReturnValue({status});
+    jest.mocked(useCharacter).mockReturnValue(undefined);
+    render(<CharacterPage />);
+
+    expect(useCharacter).toHaveBeenCalledWith(undefined);
+    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+  });
+
+  it('shows the sign-in panel in place of the Character while signed out', () => {
+    jest.mocked(useAuth).mockReturnValue({status: 'signedOut'});
+    jest.mocked(useCharacter).mockReturnValue(undefined);
+    render(<CharacterPage />);
+
+    expect(screen.getByText('Sign-in panel')).toBeInTheDocument();
+    expect(document.title).toBe('Character | Trackerheart');
+  });
+
+  it('shows nothing in place of the Character while the state is unknown', () => {
+    jest.mocked(useAuth).mockReturnValue({status: 'unknown'});
+    jest.mocked(useCharacter).mockReturnValue(undefined);
+    render(<CharacterPage />);
+
+    expect(screen.queryByText('Sign-in panel')).not.toBeInTheDocument();
+  });
+
+  it('follows the Character once the user signs in, staying on the page', () => {
+    jest.mocked(useAuth).mockReturnValue({status: 'signedOut'});
+    jest.mocked(useCharacter).mockReturnValue(undefined);
+    const {rerender} = render(<CharacterPage />);
+
+    jest
+      .mocked(useAuth)
+      .mockReturnValue({
+        status: 'signedIn',
+        uid: 'player',
+        providers: ['google'],
+        email: null,
+      });
+    jest.mocked(useCharacter).mockReturnValue(character);
+    rerender(<CharacterPage />);
+
+    expect(useCharacter).toHaveBeenLastCalledWith('char1');
+    expect(screen.getByText('Form for Ember')).toBeInTheDocument();
+    expect(screen.queryByText('Sign-in panel')).not.toBeInTheDocument();
   });
 
   it('follows the Character in the URL', () => {

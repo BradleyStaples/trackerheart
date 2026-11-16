@@ -1,6 +1,7 @@
 import {render, screen} from '@testing-library/react';
 import {useRouter, type NextRouter} from 'next/router';
 import {useState} from 'react';
+import useAuth from '../../../src/hooks/useAuth';
 import useGame from '../../../src/hooks/useGame';
 import GamePage from '../../../src/pages/games/[id]';
 import type {Game} from '../../../src/utils/types';
@@ -12,6 +13,14 @@ jest.mock('next/head', () => ({
 }));
 
 jest.mock('next/router', () => ({useRouter: jest.fn()}));
+jest.mock('../../../src/hooks/useAuth', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+jest.mock('../../../src/components/SignIn', () => ({
+  __esModule: true,
+  default: () => <p>Sign-in panel</p>,
+}));
 jest.mock('../../../src/hooks/useGame', () => ({
   __esModule: true,
   default: jest.fn(),
@@ -42,6 +51,64 @@ function mockQuery(query: NextRouter['query']) {
 describe('Game page', () => {
   beforeEach(() => {
     mockQuery({id: 'game1'});
+    jest
+      .mocked(useAuth)
+      .mockReturnValue({
+        status: 'signedIn',
+        uid: 'gm',
+        providers: ['google'],
+        email: null,
+      });
+  });
+
+  it.each([
+    ['signed out', 'signedOut'],
+    ['the sign-in state is unknown', 'unknown'],
+  ] as const)("doesn't follow the Game while %s", (_, status) => {
+    jest.mocked(useAuth).mockReturnValue({status});
+    jest.mocked(useGame).mockReturnValue(undefined);
+    render(<GamePage />);
+
+    expect(useGame).toHaveBeenCalledWith(undefined);
+    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+  });
+
+  it('shows the sign-in panel in place of the Game while signed out', () => {
+    jest.mocked(useAuth).mockReturnValue({status: 'signedOut'});
+    jest.mocked(useGame).mockReturnValue(undefined);
+    render(<GamePage />);
+
+    expect(screen.getByText('Sign-in panel')).toBeInTheDocument();
+    expect(document.title).toBe('Game | Trackerheart');
+  });
+
+  it('shows nothing in place of the Game while the state is unknown', () => {
+    jest.mocked(useAuth).mockReturnValue({status: 'unknown'});
+    jest.mocked(useGame).mockReturnValue(undefined);
+    render(<GamePage />);
+
+    expect(screen.queryByText('Sign-in panel')).not.toBeInTheDocument();
+  });
+
+  it('follows the Game once the user signs in, staying on the page', () => {
+    jest.mocked(useAuth).mockReturnValue({status: 'signedOut'});
+    jest.mocked(useGame).mockReturnValue(undefined);
+    const {rerender} = render(<GamePage />);
+
+    jest
+      .mocked(useAuth)
+      .mockReturnValue({
+        status: 'signedIn',
+        uid: 'gm',
+        providers: ['apple'],
+        email: null,
+      });
+    jest.mocked(useGame).mockReturnValue(game);
+    rerender(<GamePage />);
+
+    expect(useGame).toHaveBeenLastCalledWith('game1');
+    expect(screen.getByText('Form for The Sunken Keep')).toBeInTheDocument();
+    expect(screen.queryByText('Sign-in panel')).not.toBeInTheDocument();
   });
 
   it('follows the Game in the URL', () => {

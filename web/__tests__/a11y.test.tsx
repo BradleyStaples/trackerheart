@@ -2,6 +2,7 @@ import {act, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import type {NextRouter} from 'next/router';
+import useAuth from '../src/hooks/useAuth';
 import useCharacter from '../src/hooks/useCharacter';
 import useCharactersInGame from '../src/hooks/useCharactersInGame';
 import useGame from '../src/hooks/useGame';
@@ -14,6 +15,7 @@ import HowToPlayPage from '../src/pages/how-to-play';
 import HomePage from '../src/pages/index';
 import LicensePage from '../src/pages/license';
 import PrivacyPage from '../src/pages/privacy';
+import {signInWithGoogle} from '../src/utils/auth';
 import type {Character, Game} from '../src/utils/types';
 
 // Runs axe-core against every page, in each state it can show, so markup and
@@ -67,6 +69,14 @@ jest.mock('../src/hooks/useDataStore', () => ({
   __esModule: true,
   default: () => store,
 }));
+jest.mock('../src/hooks/useAuth', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+jest.mock('../src/utils/auth', () => ({
+  signInWithApple: jest.fn(),
+  signInWithGoogle: jest.fn(),
+}));
 jest.mock('../src/hooks/useGame', () => ({
   __esModule: true,
   default: jest.fn(),
@@ -86,6 +96,14 @@ jest.mock('../src/hooks/useCharactersInGame', () => ({
 
 beforeEach(() => {
   router.query = {id: 'x'};
+  jest
+    .mocked(useAuth)
+    .mockReturnValue({
+      status: 'signedIn',
+      uid: 'user1',
+      providers: ['google'],
+      email: 'rowan@example.com',
+    });
   jest.mocked(useGame).mockReturnValue(game);
   jest.mocked(useCharacter).mockReturnValue(character);
   jest.mocked(useGameForCharacter).mockReturnValue(null);
@@ -137,6 +155,40 @@ describe('accessibility (axe-core)', () => {
 
       await expectNoAxeViolations();
     });
+
+    it('before the sign-in state is known', async () => {
+      jest.mocked(useAuth).mockReturnValue({status: 'unknown'});
+      await renderPage(<HomePage />);
+
+      await expectNoAxeViolations();
+    });
+
+    it('signed out', async () => {
+      jest.mocked(useAuth).mockReturnValue({status: 'signedOut'});
+      await renderPage(<HomePage />);
+      expect(
+        screen.getByRole('button', {name: 'Sign in with Apple'}),
+      ).toBeVisible();
+
+      await expectNoAxeViolations();
+    });
+
+    it('signed out, showing a sign-in error', async () => {
+      jest.mocked(useAuth).mockReturnValue({status: 'signedOut'});
+      jest
+        .mocked(signInWithGoogle)
+        .mockResolvedValue({
+          status: 'error',
+          message: 'Unable to sign in, please try again.',
+        });
+      await renderPage(<HomePage />);
+      await userEvent.click(
+        screen.getByRole('button', {name: 'Sign in with Google'}),
+      );
+      await screen.findByTestId('flowbite-toast');
+
+      await expectNoAxeViolations();
+    });
   });
 
   it('License & Credits', async () => {
@@ -160,6 +212,19 @@ describe('accessibility (axe-core)', () => {
   describe('Game', () => {
     it('new', async () => {
       await renderPage(<NewGamePage />);
+
+      await expectNoAxeViolations();
+    });
+
+    it.each([
+      ['new', <NewGamePage key='new' />],
+      ['existing', <GamePage key='existing' />],
+    ])('%s, signed out', async (_, page) => {
+      jest.mocked(useAuth).mockReturnValue({status: 'signedOut'});
+      await renderPage(page);
+      expect(
+        screen.getByRole('button', {name: 'Sign in with Google'}),
+      ).toBeVisible();
 
       await expectNoAxeViolations();
     });
@@ -207,6 +272,19 @@ describe('accessibility (axe-core)', () => {
   describe('Character', () => {
     it('new', async () => {
       await renderPage(<NewCharacterPage />);
+
+      await expectNoAxeViolations();
+    });
+
+    it.each([
+      ['new', <NewCharacterPage key='new' />],
+      ['existing', <CharacterPage key='existing' />],
+    ])('%s, signed out', async (_, page) => {
+      jest.mocked(useAuth).mockReturnValue({status: 'signedOut'});
+      await renderPage(page);
+      expect(
+        screen.getByRole('button', {name: 'Sign in with Apple'}),
+      ).toBeVisible();
 
       await expectNoAxeViolations();
     });
