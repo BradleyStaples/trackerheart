@@ -65,18 +65,29 @@ export default function HowToPlayPage() {
           <strong>Hit Points</strong>, <strong>Stress</strong> and{' '}
           <strong>Armor Slots</strong>.
         </p>
-        <p className='mb-4'>
-          There&apos;s no account to sign up for. Trackerheart remembers you by
-          the browser you use, so your Games and Characters only appear in the
-          browser you made them in. Use the same one each session.
-        </p>
-
         <Heading>Getting started</Heading>
+
+        <Step>1. Sign in</Step>
         <p className='mb-4'>
-          The Home page lists the Games you run as GM and the Characters you
-          play. You can be a GM, a player, or both. The walkthrough below does
-          both in one browser: the GM Rowan runs a Game called Sablewood, and
-          the player Jules joins it with a Character called Marlowe Fablewind.
+          On the Home page, choose <strong>Sign in with Apple</strong> or{' '}
+          <strong>Sign in with Google</strong>. There&apos;s no separate
+          sign-up: your first sign-in creates your Trackerheart account. Your
+          Games and Characters belong to that account, so they appear wherever
+          you sign in with it, on the web, iPhone or Android.
+        </p>
+        <Screenshot
+          name='sign-in'
+          alt='The Home page while signed out, saying Sign in to track your Games and Characters, with the Sign in with Apple and Sign in with Google buttons and a Privacy Policy link.'
+          height={848}
+        />
+
+        <Step>2. Find your way around</Step>
+        <p className='mb-4'>
+          Once you&apos;re signed in, the Home page lists the Games you run as
+          GM and the Characters you play. You can be a GM, a player, or both.
+          The walkthrough below does both in one account: the GM Rowan runs a
+          Game called Sablewood, and the player Jules joins it with a Character
+          called Marlowe Fablewind.
         </p>
         <Screenshot
           name='home-empty'
@@ -198,6 +209,18 @@ export default function HowToPlayPage() {
           <li className='mb-2'>
             <strong>Delete</strong> removes a Game or Character for good.
             Deleting a Game also removes every Character from it.
+          </li>
+          <li className='mb-2'>
+            The <strong>Account</strong> link at the bottom of the Home page
+            shows how you&apos;re signed in. From there you can link your other
+            sign-in (Apple or Google) so either one opens the same account,{' '}
+            <strong>Sign Out</strong>, or <strong>Delete Account</strong>, which
+            deletes your account and all your Games and Characters.
+          </li>
+          <li className='mb-2'>
+            If Trackerheart says your email is already used with the other
+            sign-in, sign in that way instead, then link this one from your
+            Account.
           </li>
         </ul>
         <p className='mb-4'>

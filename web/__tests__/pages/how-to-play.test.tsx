@@ -22,13 +22,15 @@ describe('How To Play page', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('walks through the GM and player steps', () => {
+  it('starts with signing in, then walks through the GM and player steps', () => {
     expect(
       screen.getAllByRole('heading', {level: 3}).map((h) => h.textContent),
     ).toEqual(['Getting started', 'For the GM', 'For players', 'Good to know']);
     expect(
       screen.getAllByRole('heading', {level: 4}).map((h) => h.textContent),
     ).toEqual([
+      '1. Sign in',
+      '2. Find your way around',
       '1. Create a Game',
       '2. Share the Invite Code',
       '3. Set Fear and watch the table',
@@ -48,7 +50,7 @@ describe('How To Play page', () => {
         ),
       );
 
-    expect(screenshots).toHaveLength(8);
+    expect(screenshots).toHaveLength(9);
     for (const screenshot of screenshots) {
       expect(screenshot.getAttribute('alt')).not.toBe('');
     }
