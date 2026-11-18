@@ -34,6 +34,10 @@ nonisolated protocol Repository: Sendable {
     func gameUpdates(forCharacterId characterId: String) -> AsyncThrowingStream<Game?, any Error>
     func charactersInGameUpdates(gameId: String) -> AsyncThrowingStream<[Character], any Error>
 
+    /// Deletes every Game and Character the signed-in user owns, before their
+    /// account is deleted.
+    func deleteAccountData() async throws
+
     /// Deletes everything cached on the device, after signing out.
     func clearLocalCache() async
 }

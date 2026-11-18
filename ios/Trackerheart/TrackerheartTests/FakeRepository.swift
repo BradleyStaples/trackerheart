@@ -23,6 +23,7 @@ final class FakeRepository: Repository, @unchecked Sendable {
         case deleteCharacter(id: String)
         case joinGame(characterId: String, shareCode: String)
         case removeCharacterFromGame(characterId: String)
+        case deleteAccountData
     }
 
     /// The writes made, in order.
@@ -39,6 +40,8 @@ final class FakeRepository: Repository, @unchecked Sendable {
     var deleteError: (any Error)?
     /// Thrown by `removeCharacterFromGame`.
     var removeError: (any Error)?
+    /// Thrown by `deleteAccountData`.
+    var deleteAccountDataError: (any Error)?
     /// How many times `clearLocalCache` was called.
     private(set) var clearLocalCacheCount = 0
 
@@ -97,6 +100,11 @@ final class FakeRepository: Repository, @unchecked Sendable {
     func removeCharacterFromGame(characterId: String) async throws {
         calls.append(.removeCharacterFromGame(characterId: characterId))
         if let removeError { throw removeError }
+    }
+
+    func deleteAccountData() async throws {
+        calls.append(.deleteAccountData)
+        if let deleteAccountDataError { throw deleteAccountDataError }
     }
 
     // MARK: - Live updates

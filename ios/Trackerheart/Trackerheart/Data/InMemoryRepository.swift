@@ -134,6 +134,17 @@ nonisolated final class InMemoryRepository: Repository, @unchecked Sendable {
         }
     }
 
+    // MARK: - Deleting an account
+
+    /// One user owns everything, so this deletes everything.
+    func deleteAccountData() async throws {
+        write {
+            $0.games = [:]
+            $0.characters = [:]
+            $0.gameIdsByCharacterId = [:]
+        }
+    }
+
     // MARK: - Signing out
 
     /// Nothing to do: the data stands in for the server's, not a device's

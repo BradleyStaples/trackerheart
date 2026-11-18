@@ -64,12 +64,12 @@ Task 1 writes these into `docs/requirements.md`, which every later task follows.
   both linked can sign in either way. Apple's "Hide My Email" relay addresses
   never collide, so those users link by hand if they want to.
 - **D4. A new Account screen in every app.** Confirmed. It's opened from an
-  "Account" link at the end of Home's footer, after How To Play, shown only
-  while signed in, and shows how the user is signed in (providers and email), a
-  button to link the provider not yet linked (D3), a **Sign Out** button and a
-  **Delete Account** button (D5). Like every screen but Home, it has a Back
-  arrow and the License & Credits and How To Play footer. It needs a signed-in
-  user: signing out or deleting the account from it returns Home.
+  "Account" link at the start of Home's footer, before License & Credits, shown
+  only while signed in, and shows how the user is signed in (providers and
+  email), a button to link the provider not yet linked (D3), a **Sign Out**
+  button and a **Delete Account** button (D5). Like every screen but Home, it
+  has a Back arrow and the License & Credits and How To Play footer. It needs a
+  signed-in user: signing out or deleting the account from it returns Home.
   - **Web:** `web/src/pages/account.tsx`, at `/account`.
   - **iOS:** `Views/AccountView.swift` and `Views/AccountViewModel.swift`,
     pushed as `Route.account`.
@@ -369,7 +369,7 @@ win; mention the difference.
   > tests, and the Account page's states (including the open Delete dialog) to
   > `web/__tests__/a11y.test.tsx`.
 
-- [ ] **7. Web How To Play and check**
+- [x] **7. Web How To Play and check**
 
   > Update web/src/pages/how-to-play.tsx with a first step for signing in, and
   > tell me which screenshots in web/public/how-to-play/ need retaking and how,
@@ -415,7 +415,7 @@ win; mention the difference.
   > Check: on a device that used the app anonymously, Home shows signed out, and
   > signing in with either provider starts with empty lists.
 
-- [ ] **10. iOS Account screen and account deletion**
+- [x] **10. iOS Account screen and account deletion**
 
   > Add Route.account, AccountView and AccountViewModel, with the "Account" link
   > on Home, as D4 and docs/requirements.md describe, matching the web Account

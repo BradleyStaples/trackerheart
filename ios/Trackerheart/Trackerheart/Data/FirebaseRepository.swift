@@ -250,6 +250,28 @@ nonisolated final class FirebaseRepository: Sendable {
         }
     }
 
+    // MARK: - Deleting an account
+
+    /// Deletes every Game the user owns, then every Character, each with its
+    /// own delete's batch, following "Deleting an account" in
+    /// docs/data-model.md. The Account screen calls this after the user signs
+    /// in again, and only then revokes the Apple token and deletes the
+    /// Firebase user.
+    ///
+    /// Not one atomic write: if a delete fails, a retry queries again and
+    /// finds only what's left. Only the document IDs are read, so a document
+    /// that no longer decodes can't block the delete.
+    func deleteAccountData() async throws {
+        try await logging("deleting account data") {
+            for gameId in try await ownedDocumentIds("Games") {
+                try await deleteGame(id: gameId)
+            }
+            for characterId in try await ownedDocumentIds("Characters") {
+                try await deleteCharacter(id: characterId)
+            }
+        }
+    }
+
     // MARK: - Live updates
     //
     // Each stream yields the current data as soon as it's available and again
@@ -477,6 +499,14 @@ nonisolated final class FirebaseRepository: Sendable {
             .whereField("ownerUid", isEqualTo: uid)
             .getDocuments()
         return try snapshot.documents.map { try $0.data(as: T.self) }
+    }
+
+    private func ownedDocumentIds(_ collectionName: String) async throws -> [String] {
+        let uid = try auth.ensureSignedIn()
+        let snapshot = try await db.collection(collectionName)
+            .whereField("ownerUid", isEqualTo: uid)
+            .getDocuments()
+        return snapshot.documents.map(\.documentID)
     }
 
     /// The editable fields plus `lastModifiedAt` as a server timestamp, for

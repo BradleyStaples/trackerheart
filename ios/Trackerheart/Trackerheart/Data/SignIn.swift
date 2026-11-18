@@ -53,6 +53,12 @@ nonisolated enum AuthState: Equatable, Sendable {
         return uid
     }
 
+    /// The linked providers, Apple first; none while signed out.
+    var providers: [SignInProvider] {
+        guard case .signedIn(_, let providers, _) = self else { return [] }
+        return providers
+    }
+
     /// `linked` pairs each linked provider's ID with the email it reported,
     /// which is used when the user has no email of their own. An anonymous
     /// user from an earlier version of the app counts as signed out (D2).
@@ -167,20 +173,6 @@ nonisolated enum AuthError: LocalizedError, Equatable {
     }
 }
 
-/// What linking needs from each provider: Apple's credential comes from the
-/// Sign in with Apple button, while the service shows Google's sheet itself.
-enum ProviderSignIn {
-    case apple(ASAuthorizationAppleIDCredential)
-    case google
-
-    var provider: SignInProvider {
-        switch self {
-        case .apple: .apple
-        case .google: .google
-        }
-    }
-}
-
 /// Sign-in with Apple and Google through Firebase Authentication (see Sign-in
 /// in docs/requirements.md). Mirrors web/src/utils/auth.ts.
 /// `FirebaseAuthService` is the real one; tests fake it.
@@ -196,8 +188,7 @@ nonisolated protocol AuthService: Sendable {
     func stateUpdates() -> AsyncStream<AuthState>
 
     /// Sets up a Sign in with Apple request, from `SignInWithAppleButton`'s
-    /// `onRequest`, before its credential is passed to `signInWithApple` or
-    /// `link(with:)`.
+    /// `onRequest`, before its credential is passed to `signInWithApple`.
     @MainActor func prepare(_ request: ASAuthorizationAppleIDRequest)
 
     @MainActor func signInWithApple(_ credential: ASAuthorizationAppleIDCredential) async throws
@@ -205,9 +196,16 @@ nonisolated protocol AuthService: Sendable {
     /// Shows Google's sign-in sheet, then signs in.
     @MainActor func signInWithGoogle() async throws
 
-    /// Links a provider not yet linked to the signed-in user, so they can sign
-    /// in either way (D3).
-    @MainActor func link(with signIn: ProviderSignIn) async throws
+    /// Shows the sign-in sheet of a provider not yet linked, then links it to
+    /// the signed-in user, so they can sign in either way (D3).
+    @MainActor func link(_ provider: SignInProvider) async throws
+
+    /// Deletes the account (see Account in docs/requirements.md): shows a
+    /// linked provider's sheet to sign in again, Apple if it's linked, then
+    /// calls `deleteData` to delete the user's Games and Characters, revokes
+    /// the Apple token if Apple is linked, and deletes the Firebase user,
+    /// which signs out. Closing the sheet throws `AuthError.cancelled`.
+    @MainActor func deleteAccount(deletingData deleteData: () async throws -> Void) async throws
 
     /// Signs out of Firebase and of the provider's SDK.
     @MainActor func signOut() throws
@@ -263,7 +261,7 @@ nonisolated final class FirebaseAuthService: AuthService {
         let auth = Auth.auth()
         shared = OSAllocatedUnfairLock(initialState: Shared(state: AuthState(user: auth.currentUser)))
         // Fires on sign-in and sign-out, but not when a provider is linked,
-        // since the user stays the same, so `link(with:)` publishes that
+        // since the user stays the same, so `link(_:)` publishes that
         // itself. The service lives as long as the app, so the listener is
         // never removed.
         _ = auth.addStateDidChangeListener { [weak self] _, user in
@@ -328,16 +326,15 @@ nonisolated final class FirebaseAuthService: AuthService {
         }
     }
 
-    @MainActor func link(with signIn: ProviderSignIn) async throws {
-        let provider = signIn.provider
+    @MainActor func link(_ provider: SignInProvider) async throws {
         // Never link to an anonymous user (D2).
         guard let user = Auth.auth().currentUser, !user.isAnonymous else {
             logger.error("Cannot link \(provider.label, privacy: .public) while signed out.")
             throw AuthError.notSignedIn
         }
         do {
-            let credential = switch signIn {
-            case .apple(let appleIDCredential): try appleCredential(from: appleIDCredential)
+            let credential = switch provider {
+            case .apple: try appleCredential(from: await showAppleSheet())
             case .google: try await googleCredential()
             }
             let result = try await user.link(with: credential)
@@ -345,6 +342,47 @@ nonisolated final class FirebaseAuthService: AuthService {
         } catch {
             throw failure(AuthError(linking: provider, error: error), "linking \(provider.label)", error)
         }
+    }
+
+    @MainActor func deleteAccount(deletingData deleteData: () async throws -> Void) async throws {
+        guard let user = Auth.auth().currentUser, !user.isAnonymous else {
+            logger.error("Cannot delete an account while signed out.")
+            throw AuthError.notSignedIn
+        }
+        // Apple if it's linked, since its sheet also gives the authorization
+        // code to revoke.
+        let provider: SignInProvider = AuthState(user: user).providers.contains(.apple) ? .apple : .google
+        do {
+            var appleAuthorizationCode: String?
+            switch provider {
+            case .apple:
+                let appleIDCredential = try await showAppleSheet()
+                guard let codeData = appleIDCredential.authorizationCode,
+                      let code = String(data: codeData, encoding: .utf8) else {
+                    logger.error("Sign in with Apple returned no authorization code.")
+                    throw AuthError.failed
+                }
+                try await user.reauthenticate(with: appleCredential(from: appleIDCredential))
+                appleAuthorizationCode = code
+            case .google:
+                try await user.reauthenticate(with: googleCredential())
+            }
+            try await deleteData()
+            // Apple's code is single-use and lasts five minutes, so it's
+            // fetched fresh for each attempt.
+            if let appleAuthorizationCode {
+                try await Auth.auth().revokeToken(withAuthorizationCode: appleAuthorizationCode)
+            }
+            try await user.delete()
+        } catch {
+            if AuthError(signingInWith: provider, error: error) == .cancelled {
+                throw AuthError.cancelled
+            }
+            logger.error("Error deleting account: \(error)")
+            throw error
+        }
+        GIDSignIn.sharedInstance.signOut()
+        publish(.signedOut)
     }
 
     @MainActor func signOut() throws {
@@ -392,6 +430,14 @@ nonisolated final class FirebaseAuthService: AuthService {
         )
     }
 
+    /// Shows Sign in with Apple's sheet without its button, for linking Apple
+    /// and for signing in again before deleting the account.
+    @MainActor private func showAppleSheet() async throws -> ASAuthorizationAppleIDCredential {
+        let request = ASAuthorizationAppleIDProvider().createRequest()
+        prepare(request)
+        return try await AppleSignInSheet().present(request)
+    }
+
     /// Shows Google's sign-in sheet and returns its credential for Firebase.
     @MainActor private func googleCredential() async throws -> AuthCredential {
         guard let presenter = Self.presentingViewController() else {
@@ -412,14 +458,20 @@ nonisolated final class FirebaseAuthService: AuthService {
     /// The topmost view controller of the active window, which GIDSignIn
     /// presents its sheet from.
     @MainActor private static func presentingViewController() -> UIViewController? {
-        let scene = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first { $0.activationState == .foregroundActive }
-        var controller = scene?.keyWindow?.rootViewController
+        var controller = activeWindow()?.rootViewController
         while let presented = controller?.presentedViewController {
             controller = presented
         }
         return controller
+    }
+
+    /// The key window of the active scene, which the providers' sheets
+    /// present over.
+    @MainActor static func activeWindow() -> UIWindow? {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }?
+            .keyWindow
     }
 
     private func publish(_ state: AuthState) {
@@ -438,6 +490,53 @@ nonisolated final class FirebaseAuthService: AuthService {
             logger.error("Error \(action, privacy: .public): \(error)")
         }
         return authError
+    }
+}
+
+/// Shows Sign in with Apple's sheet for one request and returns its
+/// credential, as `SignInWithAppleButton` does when tapped. Closing the sheet
+/// throws `ASAuthorizationError.canceled`.
+private final class AppleSignInSheet: NSObject, ASAuthorizationControllerDelegate,
+    ASAuthorizationControllerPresentationContextProviding {
+    private var continuation: CheckedContinuation<ASAuthorizationAppleIDCredential, any Error>?
+    /// Kept until the sheet finishes, since nothing else holds it, and it
+    /// holds its delegate weakly.
+    private var controller: ASAuthorizationController?
+
+    func present(_ request: ASAuthorizationAppleIDRequest) async throws -> ASAuthorizationAppleIDCredential {
+        let controller = ASAuthorizationController(authorizationRequests: [request])
+        controller.delegate = self
+        controller.presentationContextProvider = self
+        self.controller = controller
+        return try await withCheckedThrowingContinuation { continuation in
+            self.continuation = continuation
+            controller.performRequests()
+        }
+    }
+
+    func authorizationController(
+        controller: ASAuthorizationController,
+        didCompleteWithAuthorization authorization: ASAuthorization
+    ) {
+        if let credential = authorization.credential as? ASAuthorizationAppleIDCredential {
+            finish(.success(credential))
+        } else {
+            finish(.failure(AuthError.failed))
+        }
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: any Error) {
+        finish(.failure(error))
+    }
+
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        FirebaseAuthService.activeWindow() ?? ASPresentationAnchor()
+    }
+
+    private func finish(_ result: Result<ASAuthorizationAppleIDCredential, any Error>) {
+        continuation?.resume(with: result)
+        continuation = nil
+        controller = nil
     }
 }
 

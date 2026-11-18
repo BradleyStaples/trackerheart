@@ -122,9 +122,10 @@ Names below are the screen names used in the porting map in
 Every screen except License & Credits ends with a "License & Credits" link to
 that screen. The same footer also links to How To Play, to the right of License
 & Credits and separated from it by a pipe (`|`). Each footer leaves out the link
-to the screen it's on. On Home, while signed in, the footer ends with an
-**"Account"** link to the Account screen, to the right of How To Play and
-separated from it by another pipe.
+to the screen it's on. On Home, while signed in, the footer starts with an
+**"Account"** link to the Account screen, to the left of License & Credits and
+separated from it by another pipe. Where the links stack, as at the iOS app's
+accessibility text sizes, Account is the first, at the top.
 
 Every screen except Home has a **Back** arrow at the leading edge of the header
 that returns to the previous screen:
@@ -179,7 +180,7 @@ old anonymous session) and signed in.
 - **Signed out:** "Sign in to track your Games and Characters.", then the "Sign
   in with Apple" and "Sign in with Google" buttons (see Sign-in), in place of
   both lists and their Add buttons.
-- **Signed in:** the two lists below, and an **"Account"** link at the end of
+- **Signed in:** the two lists below, and an **"Account"** link at the start of
   the footer (see Screens). Home lists the signed-in user's Games and
   Characters, and refetches them when a different user signs in.
 - **"As GM, Your Games:"**: the user's Games, each opening its Game screen, or

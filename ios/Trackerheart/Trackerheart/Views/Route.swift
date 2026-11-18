@@ -18,6 +18,7 @@ enum Route: Hashable {
     case character(id: String, showsSavedMessage: Bool = false)
     case license
     case howToPlay
+    case account
 }
 
 /// The navigation path, shared through the environment so screens can go

@@ -9,7 +9,9 @@ import Foundation
 
 /// An `AuthService` whose state and failures the test sets up. Signing in
 /// with Google signs in as `signedInState` unless `signInError` is set;
-/// signing out signs out unless `signOutError` is set.
+/// signing out signs out unless `signOutError` is set. Linking adds the
+/// provider unless `linkError` is set, and deleting the account deletes the
+/// data and signs out unless `reauthenticateError` or `revokeError` is set.
 ///
 /// `@unchecked Sendable` because it's only used from the main actor, like
 /// `FakeRepository`.
@@ -19,6 +21,18 @@ final class FakeAuthService: AuthService, @unchecked Sendable {
     var signInError: (any Error)?
     /// Thrown by `signOut`.
     var signOutError: (any Error)?
+    /// Thrown by `link(_:)`.
+    var linkError: (any Error)?
+    /// Thrown by `deleteAccount` before it deletes the data, as when the
+    /// user closes the sheet or signing in again fails.
+    var reauthenticateError: (any Error)?
+    /// Thrown by `deleteAccount` after it deletes the data, as when revoking
+    /// the Apple token or deleting the Firebase user fails.
+    var revokeError: (any Error)?
+    /// The providers linked, in order.
+    private(set) var linked: [SignInProvider] = []
+    /// How many times `deleteAccount` signed in again.
+    private(set) var reauthenticateCount = 0
     var signedInState = AuthState.signedIn(uid: "uid-1", providers: [.google], email: "rowan@example.com")
 
     private var continuations: [AsyncStream<AuthState>.Continuation] = []
@@ -54,7 +68,21 @@ final class FakeAuthService: AuthService, @unchecked Sendable {
         publish(signedInState)
     }
 
-    func link(with signIn: ProviderSignIn) async throws {}
+    func link(_ provider: SignInProvider) async throws {
+        if let linkError { throw linkError }
+        linked.append(provider)
+        guard case .signedIn(let uid, let providers, let email) = state else { return }
+        let all = Set(providers + [provider])
+        publish(.signedIn(uid: uid, providers: SignInProvider.allCases.filter(all.contains), email: email))
+    }
+
+    func deleteAccount(deletingData deleteData: () async throws -> Void) async throws {
+        reauthenticateCount += 1
+        if let reauthenticateError { throw reauthenticateError }
+        try await deleteData()
+        if let revokeError { throw revokeError }
+        publish(.signedOut)
+    }
 
     func signOut() throws {
         if let signOutError { throw signOutError }

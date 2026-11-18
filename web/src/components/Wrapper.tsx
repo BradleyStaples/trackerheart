@@ -11,7 +11,7 @@ interface Props {
   back?: boolean;
   // the footer page being shown, which the footer leaves out of its links
   footerPage?: 'license' | 'howToPlay';
-  // adds an Account link at the end of the footer, as on Home while signed in
+  // adds an Account link at the start of the footer, as on Home while signed in
   accountLink?: boolean;
   children: React.ReactNode;
 }

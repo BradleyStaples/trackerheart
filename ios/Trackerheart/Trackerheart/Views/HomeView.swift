@@ -56,7 +56,10 @@ private struct HomeContent: View {
     @Binding var message: StatusMessage?
 
     var body: some View {
-        ScreenContainer(subtitle: "An app to track GM & Player resources in Daggerheart") {
+        ScreenContainer(
+            subtitle: "An app to track GM & Player resources in Daggerheart",
+            showsAccountLink: lists != nil
+        ) {
             if let lists {
                 VStack(alignment: .leading, spacing: 16) {
                     HomeSection(

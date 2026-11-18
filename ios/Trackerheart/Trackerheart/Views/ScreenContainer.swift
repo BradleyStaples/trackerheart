@@ -18,19 +18,26 @@ import SwiftUI
 struct ScreenContainer<Content: View>: View {
     private let subtitle: String?
     private let footerScreen: FooterScreen?
+    private let showsAccountLink: Bool
     private let content: Content
 
     @Environment(\.screenTopInset) private var screenTopInset
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// - Parameter footerScreen: the footer screen being shown, which the
-    ///   footer leaves out of its links. `nil` on every other screen.
+    /// - Parameters:
+    ///   - footerScreen: the footer screen being shown, which the footer
+    ///     leaves out of its links. `nil` on every other screen.
+    ///   - showsAccountLink: true on Home while signed in, which adds an
+    ///     "Account" link at the start of the footer.
     init(
         subtitle: String? = nil,
         footerScreen: FooterScreen? = nil,
+        showsAccountLink: Bool = false,
         @ViewBuilder content: () -> Content
     ) {
         self.subtitle = subtitle
         self.footerScreen = footerScreen
+        self.showsAccountLink = showsAccountLink
         self.content = content()
     }
 
@@ -75,18 +82,29 @@ struct ScreenContainer<Content: View>: View {
         .background(Theme.Colors.purple)
     }
 
-    /// The links to the footer screens, except the one being shown, separated
-    /// by a pipe.
+    /// Account if shown, then the links to the footer screens, except the one
+    /// being shown, separated by a pipe.
     private var footer: some View {
-        let screens = FooterScreen.allCases.filter { $0 != footerScreen }
-        return HStack(spacing: 8) {
-            ForEach(Array(screens.enumerated()), id: \.element) { index, screen in
-                if index > 0 {
+        var links = FooterScreen.allCases
+            .filter { $0 != footerScreen }
+            .map { (title: $0.title, route: $0.route) }
+        if showsAccountLink {
+            links.insert((title: "Account", route: .account), at: 0)
+        }
+        // At accessibility text sizes the links stack, without the pipes, so
+        // three still fit.
+        let isStacked = dynamicTypeSize.isAccessibilitySize
+        let layout = isStacked
+            ? AnyLayout(VStackLayout(spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
+            ForEach(Array(links.enumerated()), id: \.element.route) { index, link in
+                if index > 0 && !isStacked {
                     // VoiceOver would read the pipe out as "vertical line".
                     Text("|")
                         .accessibilityHidden(true)
                 }
-                NavigationLink(screen.title, value: screen.route)
+                NavigationLink(link.title, value: link.route)
             }
         }
         .font(Theme.Fonts.fieldLabel)

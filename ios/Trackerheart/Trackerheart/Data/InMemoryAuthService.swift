@@ -12,8 +12,9 @@ import os
 /// used alongside `InMemoryRepository`. Debug builds only.
 ///
 /// It starts signed in as the in-memory repository's user unless given
-/// another state. Signing in with either provider signs in as that user at
-/// once, without showing a sheet, and signing out signs out.
+/// another state. Signing in or linking with either provider happens at
+/// once, without showing a sheet, signing out signs out, and deleting the
+/// account deletes the data and signs out.
 nonisolated final class InMemoryAuthService: AuthService {
     private struct Shared {
         var state: AuthState
@@ -56,12 +57,18 @@ nonisolated final class InMemoryAuthService: AuthService {
         signIn(with: .google)
     }
 
-    @MainActor func link(with signIn: ProviderSignIn) async throws {
+    @MainActor func link(_ provider: SignInProvider) async throws {
         guard case .signedIn(let uid, let providers, let email) = state else {
             throw AuthError.notSignedIn
         }
-        let linked = Set(providers + [signIn.provider])
+        let linked = Set(providers + [provider])
         publish(.signedIn(uid: uid, providers: SignInProvider.allCases.filter(linked.contains), email: email))
+    }
+
+    @MainActor func deleteAccount(deletingData deleteData: () async throws -> Void) async throws {
+        guard state.uid != nil else { throw AuthError.notSignedIn }
+        try await deleteData()
+        publish(.signedOut)
     }
 
     @MainActor func signOut() throws {

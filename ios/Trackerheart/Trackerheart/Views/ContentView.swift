@@ -57,6 +57,8 @@ struct ContentView: View {
             LicenseView()
         case .howToPlay:
             HowToPlayView()
+        case .account:
+            AccountView()
         }
     }
 }
