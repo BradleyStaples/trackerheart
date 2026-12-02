@@ -206,6 +206,17 @@ class HomeViewModelTest {
         assertEquals(listOf("signInWithApple"), auth.calls)
     }
 
+    @Test
+    fun anInterruptedAppleSignInsFailureShows() = test {
+        val auth = FakeAuth().apply { pendingError = IllegalStateException("network") }
+        val signIn = fakeSignIn(auth)
+        val viewModel = HomeViewModel(FakeRepository(), signIn)
+        viewModel.messages.test {
+            signIn.finishPendingAppleFlow()
+            assertEquals(StatusMessage.error("Unable to sign in, please try again."), awaitItem())
+        }
+    }
+
     private val signedIn = AuthState.SignedIn("uid-1", listOf(SignInProvider.GOOGLE), "rowan@example.com")
 
     private fun game(id: String) = Game(

@@ -100,6 +100,14 @@ class FakeRepository(
         removed = characterId
     }
 
+    var accountDataDeletes = 0
+        private set
+
+    override suspend fun deleteAccountData() {
+        write()
+        accountDataDeletes++
+    }
+
     var cacheClears = 0
         private set
 

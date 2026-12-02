@@ -24,6 +24,9 @@ sealed interface Route {
     data class Character(val id: String, val saved: Boolean = false) : Route
 
     @Serializable
+    data object Account : Route
+
+    @Serializable
     data object License : Route
 
     @Serializable

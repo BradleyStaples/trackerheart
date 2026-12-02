@@ -477,7 +477,7 @@ win; mention the difference.
   > Check: on an emulator that used the app anonymously, Home shows signed out,
   > and signing in with either provider starts with empty lists.
 
-- [ ] **14. Android Account screen and account deletion**
+- [x] **14. Android Account screen and account deletion**
 
   > Add Route.Account, AccountScreen and AccountViewModel in ui/account/, with
   > the "Account" link on Home, as D4 and docs/requirements.md describe,

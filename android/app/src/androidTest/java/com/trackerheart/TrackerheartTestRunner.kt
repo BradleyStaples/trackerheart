@@ -31,7 +31,7 @@ class InMemoryTrackerheartApplication : TrackerheartApplication() {
 
 /**
  * Always signed in with Google, so the tests start on Home's lists.
- * Signing in and linking aren't used by the tests.
+ * Signing in, linking and deleting the account aren't used by the tests.
  */
 private class SignedInAuthProvider : AuthProvider {
     override val authState: StateFlow<AuthState> = MutableStateFlow(
@@ -43,4 +43,9 @@ private class SignedInAuthProvider : AuthProvider {
     override suspend fun linkGoogle(idToken: String) {}
     override suspend fun linkApple(launcher: SignInLauncher) {}
     override suspend fun signOut() {}
+    override suspend fun reauthenticateWithGoogle(idToken: String) {}
+    override suspend fun reauthenticateWithApple(launcher: SignInLauncher) = ""
+    override suspend fun revokeAppleToken(accessToken: String) {}
+    override suspend fun deleteUser() {}
+    override suspend fun finishPendingAppleFlow() {}
 }

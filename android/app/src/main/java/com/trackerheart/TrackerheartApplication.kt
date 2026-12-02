@@ -2,11 +2,13 @@ package com.trackerheart
 
 import android.app.Application
 import com.google.firebase.FirebaseApp
+import com.trackerheart.data.AuthException
 import com.trackerheart.data.AuthState
 import com.trackerheart.data.FirebaseAuthProvider
 import com.trackerheart.data.FirebaseRepository
 import com.trackerheart.data.Repository
 import com.trackerheart.data.SignIn
+import com.trackerheart.data.SignInLauncher
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -29,6 +31,17 @@ class AppContainer(
      */
     suspend fun signOut() {
         signIn.signOut()
+        repository.clearLocalCache()
+    }
+
+    /**
+     * Signs in again from [launcher]'s Activity, deletes the user's Games and
+     * Characters and then the account (see [SignIn.deleteAccount]), and
+     * clears the cache as [signOut] does. Throws [AuthException] if any step
+     * fails, or [AuthException.Cancelled] if the user closes the sign-in.
+     */
+    suspend fun deleteAccount(launcher: SignInLauncher) {
+        signIn.deleteAccount(launcher) { repository.deleteAccountData() }
         repository.clearLocalCache()
     }
 }

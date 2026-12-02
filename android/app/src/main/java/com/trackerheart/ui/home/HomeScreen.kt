@@ -47,6 +47,7 @@ fun HomeScreen(
     onAddGameClick: () -> Unit,
     onAddCharacterClick: () -> Unit,
     onFooterClick: (FooterScreen) -> Unit,
+    onAccountClick: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -76,6 +77,7 @@ fun HomeScreen(
         onAddGameClick = onAddGameClick,
         onAddCharacterClick = onAddCharacterClick,
         onFooterClick = onFooterClick,
+        onAccountClick = onAccountClick,
         snackbarHostState = snackbarHostState,
     )
 }
@@ -96,11 +98,14 @@ private fun HomeContent(
     onAddGameClick: () -> Unit,
     onAddCharacterClick: () -> Unit,
     onFooterClick: (FooterScreen) -> Unit,
+    onAccountClick: () -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     TrackerScaffold(
         subtitle = stringResource(R.string.home_subtitle),
         onFooterClick = onFooterClick,
+        // Only while signed in, since Account needs a signed-in user.
+        onAccountClick = onAccountClick.takeIf { isSignedIn },
         snackbarHostState = snackbarHostState,
     ) {
         if (!isSignedIn) {
@@ -186,6 +191,7 @@ private fun HomeContentPreview(games: List<HomeItem>?, characters: List<HomeItem
             onAddGameClick = {},
             onAddCharacterClick = {},
             onFooterClick = {},
+            onAccountClick = {},
         )
     }
 }

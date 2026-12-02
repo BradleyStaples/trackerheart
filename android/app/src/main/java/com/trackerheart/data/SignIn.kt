@@ -12,11 +12,15 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.OAuthCredential
 import com.google.firebase.auth.OAuthProvider
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.tasks.await
 
 /** A provider the user can sign in with, listed Apple first, the order every
@@ -106,8 +110,12 @@ sealed class AuthException(message: String?, cause: Throwable? = null) : Excepti
     /** Any other failure. */
     class Failed(cause: Throwable? = null) : AuthException(SIGN_IN_ERROR_MESSAGE, cause)
 
+    /** Any step of deleting the account failed, including signing in again. */
+    class DeleteFailed(cause: Throwable? = null) : AuthException(DELETE_ERROR_MESSAGE, cause)
+
     companion object {
         const val SIGN_IN_ERROR_MESSAGE = "Unable to sign in, please try again."
+        const val DELETE_ERROR_MESSAGE = "Error deleting, please try again."
 
         /** Maps an error from signing in with [provider], given its
          *  `FirebaseAuthException` error [code], if it has one. */
@@ -124,6 +132,29 @@ sealed class AuthException(message: String?, cause: Throwable? = null) : Excepti
             isCancel(error, code) -> Cancelled(error)
             code in ACCOUNT_IN_USE_CODES -> AccountInUse(provider, error)
             else -> Failed(error)
+        }
+
+        /**
+         * Maps an error from an Apple flow that finished after Android
+         * restarted the app. Which flow it was isn't known, so the error
+         * code decides: the email used with Google is a sign-in's D3
+         * conflict, and an Apple account in use is a link's.
+         */
+        fun pendingApple(error: Throwable, code: String?): AuthException = when {
+            error is AuthException -> error
+            isCancel(error, code) -> Cancelled(error)
+            code == "ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL" -> EmailInUse(SignInProvider.APPLE, error)
+            code in ACCOUNT_IN_USE_CODES -> AccountInUse(SignInProvider.APPLE, error)
+            else -> Failed(error)
+        }
+
+        /** Maps an error from deleting the account. Only a cancel while
+         *  signing in again is told apart; every other failure, even one
+         *  that would say "Unable to sign in", is a [DeleteFailed]. */
+        fun deleting(error: Throwable, code: String?): AuthException = when {
+            error is Cancelled -> error
+            isCancel(error, code) -> Cancelled(error)
+            else -> DeleteFailed(error)
         }
 
         /** The code of a `FirebaseAuthException`, or null for any other error. */
@@ -171,6 +202,30 @@ interface AuthProvider {
     /** Signs out of Firebase and clears Credential Manager's state, so the
      *  next sign-in offers every Google account again. */
     suspend fun signOut()
+
+    /** Signs the signed-in user in again with the ID token from Google's
+     *  sheet, since deleting the user needs a recent sign-in. */
+    suspend fun reauthenticateWithGoogle(idToken: String)
+
+    /** Opens Apple's sign-in page and signs the signed-in user in again,
+     *  returning the Apple access token for [revokeAppleToken]. */
+    suspend fun reauthenticateWithApple(launcher: SignInLauncher): String
+
+    /** Revokes an Apple access token from [reauthenticateWithApple], as
+     *  Apple requires when an account is deleted. Needs a signed-in user. */
+    suspend fun revokeAppleToken(accessToken: String)
+
+    /** Deletes the signed-in Firebase user, which signs out, and clears
+     *  Credential Manager's state as [signOut] does. */
+    suspend fun deleteUser()
+
+    /**
+     * Waits for an Apple sign-in, link or reauthentication that Firebase
+     * finished after Android restarted the app while Apple's page was open,
+     * then publishes the user it left. Does nothing if there isn't one, or
+     * while this launch's own Apple flow is open. Throws that flow's error.
+     */
+    suspend fun finishPendingAppleFlow()
 }
 
 /** The production [AuthProvider], backed by [FirebaseAuth]. */
@@ -214,6 +269,31 @@ class FirebaseAuthProvider(context: Context) : AuthProvider {
     override suspend fun signOut() {
         auth.signOut()
         state.value = AuthState.SignedOut
+        clearCredentialState()
+    }
+
+    override suspend fun reauthenticateWithGoogle(idToken: String) {
+        signedInUser().reauthenticate(GoogleAuthProvider.getCredential(idToken, null)).await()
+    }
+
+    override suspend fun reauthenticateWithApple(launcher: SignInLauncher): String {
+        val user = signedInUser()
+        val result = appleResult { user.startActivityForReauthenticateWithProvider(launcher.activity, appleProvider()) }
+        return (result.credential as? OAuthCredential)?.accessToken
+            ?: error("Apple returned no access token to revoke.")
+    }
+
+    override suspend fun revokeAppleToken(accessToken: String) {
+        auth.revokeAccessToken(accessToken).await()
+    }
+
+    override suspend fun deleteUser() {
+        signedInUser().delete().await()
+        state.value = AuthState.SignedOut
+        clearCredentialState()
+    }
+
+    private suspend fun clearCredentialState() {
         try {
             credentialManager.clearCredentialState(ClearCredentialStateRequest())
         } catch (e: ClearCredentialException) {
@@ -226,13 +306,52 @@ class FirebaseAuthProvider(context: Context) : AuthProvider {
     private fun signedInUser(): FirebaseUser =
         auth.currentUser?.takeUnless { it.isAnonymous } ?: throw AuthException.NotSignedIn()
 
+    override suspend fun finishPendingAppleFlow() {
+        if (isAppleFlowOpen) return
+        val pending = auth.pendingAuthResult ?: return
+        if (pending === handledPendingResult) return
+        handledPendingResult = pending
+        try {
+            pending.await()
+        } finally {
+            // A link doesn't fire the state listener, so this publishes it.
+            state.value = auth.currentUser.toAuthState()
+        }
+    }
+
+    // Only touched on the main thread, where the Apple flows start and
+    // finishPendingAppleFlow runs.
+
+    /** True while an Apple flow started by this launch is open, when
+     *  Firebase may report it as pending too. */
+    private var isAppleFlowOpen = false
+
+    /** The pending result already handled, so it's only reported once. */
+    private var handledPendingResult: Task<AuthResult>? = null
+
     /**
-     * Finishes an Apple flow that's still pending, or else starts one with
-     * [start]. Android can kill the app while Apple's Custom Tab is open, and
-     * Firebase then holds the result until it's asked for.
+     * Starts a fresh Apple flow with [start] and waits for it. A result
+     * still pending from before a restart is never reused, so it can't
+     * finish the wrong flow; [finishPendingAppleFlow] handles it instead.
+     *
+     * If the wait is cancelled, as when Android destroys the Activity, the
+     * flow carries on and is left pending for [finishPendingAppleFlow].
      */
-    private suspend fun appleResult(start: () -> Task<AuthResult>): AuthResult =
-        (auth.pendingAuthResult ?: start()).await()
+    private suspend fun appleResult(start: () -> Task<AuthResult>): AuthResult {
+        isAppleFlowOpen = true
+        try {
+            val result = start().await()
+            handledPendingResult = auth.pendingAuthResult
+            return result
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handledPendingResult = auth.pendingAuthResult
+            throw e
+        } finally {
+            isAppleFlowOpen = false
+        }
+    }
 
     /** Publishes now rather than waiting for the state listener, so callers
      *  see the new user as soon as a sign-in or link returns. */
@@ -312,6 +431,69 @@ class SignIn(
     }
 
     suspend fun signOut() = authProvider.signOut()
+
+    private val _pendingAppleFailures = Channel<AuthException>(Channel.BUFFERED)
+
+    /**
+     * Failures of an Apple flow that finished after Android restarted the
+     * app, each to show once, by whichever of Home and Account is showing:
+     * the restarted app returns to the screen the flow started from. A
+     * cancel isn't reported.
+     */
+    val pendingAppleFailures: Flow<AuthException> = _pendingAppleFailures.receiveAsFlow()
+
+    /**
+     * Finishes an Apple flow that Android interrupted by restarting the app
+     * while Apple's page was open, reporting a failure to
+     * [pendingAppleFailures]. Firebase finishes the flow itself; this picks
+     * up its result. MainActivity calls it each time it resumes.
+     */
+    suspend fun finishPendingAppleFlow() {
+        try {
+            authProvider.finishPendingAppleFlow()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val failure = failure(AuthException.pendingApple(e, errorCode(e)), "finishing a pending Apple flow", e)
+            if (failure !is AuthException.Cancelled) _pendingAppleFailures.send(failure)
+        }
+    }
+
+    /**
+     * Deletes the account, as Delete Account in docs/requirements.md
+     * describes. Mirrors `deleteAccount` in web/src/utils/auth.ts:
+     *
+     * 1. Sign in again, since deleting the Firebase user needs a recent
+     *    sign-in. Apple when it's linked, because its sign-in also returns
+     *    the access token step 3 revokes; otherwise Google. Closing the
+     *    provider's UI stops here and throws [AuthException.Cancelled].
+     * 2. [deleteData] deletes every Game and Character the user owns. It's
+     *    passed in so auth doesn't depend on the repository.
+     * 3. If Apple is linked, revoke the Apple token. Revoking needs a
+     *    signed-in user, so this comes before step 4.
+     * 4. Delete the Firebase user, which signs out.
+     *
+     * Any other failure throws [AuthException.DeleteFailed]. A retry redoes
+     * every step, so it finishes a delete that stopped partway.
+     */
+    suspend fun deleteAccount(launcher: SignInLauncher, deleteData: suspend () -> Unit) {
+        try {
+            val state = authState.value as? AuthState.SignedIn ?: throw AuthException.NotSignedIn()
+            val appleToken = if (SignInProvider.APPLE in state.providers) {
+                authProvider.reauthenticateWithApple(launcher)
+            } else {
+                authProvider.reauthenticateWithGoogle(launcher.googleIdToken())
+                null
+            }
+            deleteData()
+            if (appleToken != null) authProvider.revokeAppleToken(appleToken)
+            authProvider.deleteUser()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw failure(AuthException.deleting(e, errorCode(e)), "deleting account", e)
+        }
+    }
 
     /**
      * Security rules identify users by their uid, so every repository call

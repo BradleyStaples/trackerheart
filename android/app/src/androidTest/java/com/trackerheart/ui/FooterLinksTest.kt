@@ -1,7 +1,9 @@
 package com.trackerheart.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -14,8 +16,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The License & Credits and How To Play links at the end of every screen. Each
- * footer leaves out the link to the screen it's on.
+ * The License & Credits and How To Play links at the end of every screen, and
+ * the Account link that starts Home's while signed in. Each footer leaves out
+ * the link to the screen it's on.
  */
 @RunWith(AndroidJUnit4::class)
 class FooterLinksTest {
@@ -42,6 +45,17 @@ class FooterLinksTest {
 
         compose.onNodeWithText(string(R.string.license_mit_copyright)).performScrollTo().assertExists()
         link(R.string.how_to_play).performScrollTo().assertExists()
+    }
+
+    @Test
+    fun homeLinksToAccount_whoseFooterHasNoAccountLink() {
+        link(R.string.account).performScrollTo().performClick()
+
+        compose.onNodeWithText("Signed in with Google as rowan@example.com").assertExists()
+        link(R.string.privacy_policy).performScrollTo().assertExists()
+        link(R.string.license_and_credits).performScrollTo().assertExists()
+        link(R.string.account).assertExists() // the subtitle
+        compose.onAllNodesWithText(string(R.string.account)).assertCountEquals(1)
     }
 
     @Test

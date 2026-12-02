@@ -6,7 +6,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -59,7 +59,9 @@ import kotlinx.coroutines.launch
  * and a blue rule under it; the screen's [subtitle] and content in a scrolling,
  * full-width column with 16dp of horizontal padding inside the system bar
  * insets; and links to the [FooterScreen]s at the end, leaving out
- * [footerScreen], the one being shown, when [onFooterClick] is given.
+ * [footerScreen], the one being shown, when [onFooterClick] is given. Home,
+ * while signed in, passes [onAccountClick] to start the footer with an
+ * "Account" link.
  *
  * Status messages show through [snackbarHostState] (see [showStatus]).
  */
@@ -70,6 +72,7 @@ fun TrackerScaffold(
     onUp: (() -> Unit)? = null,
     footerScreen: FooterScreen? = null,
     onFooterClick: ((FooterScreen) -> Unit)? = null,
+    onAccountClick: (() -> Unit)? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -108,7 +111,7 @@ fun TrackerScaffold(
             Column(Modifier.fillMaxWidth(), content = content)
             if (onFooterClick != null) {
                 Spacer(Modifier.height(16.dp))
-                Footer(footerScreen, onFooterClick)
+                Footer(footerScreen, onFooterClick, onAccountClick)
             }
         }
     }
@@ -120,11 +123,22 @@ enum class FooterScreen(@StringRes val title: Int) {
     HowToPlay(R.string.how_to_play),
 }
 
-/** The links to the footer screens except [current], separated by a pipe. */
+/**
+ * The links to the footer screens except [current], separated by a pipe,
+ * after an "Account" link when [onAccountClick] is given. They wrap onto more
+ * lines at large font sizes, Account first.
+ */
 @Composable
-private fun Footer(current: FooterScreen?, onClick: (FooterScreen) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        FooterScreen.entries.filter { it != current }.forEachIndexed { index, screen ->
+private fun Footer(current: FooterScreen?, onClick: (FooterScreen) -> Unit, onAccountClick: (() -> Unit)?) {
+    val links = buildList {
+        if (onAccountClick != null) add(R.string.account to onAccountClick)
+        FooterScreen.entries.filter { it != current }.forEach { add(it.title to { onClick(it) }) }
+    }
+    FlowRow(
+        horizontalArrangement = Arrangement.Center,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        links.forEachIndexed { index, (title, onLinkClick) ->
             if (index > 0) {
                 // TalkBack would read the pipe out as "vertical line".
                 Text(
@@ -135,10 +149,10 @@ private fun Footer(current: FooterScreen?, onClick: (FooterScreen) -> Unit) {
                 )
             }
             TextButton(
-                onClick = { onClick(screen) },
+                onClick = onLinkClick,
                 colors = ButtonDefaults.textButtonColors(contentColor = BrandTealLight),
             ) {
-                Text(stringResource(screen.title), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(title), style = MaterialTheme.typography.labelLarge)
             }
         }
     }

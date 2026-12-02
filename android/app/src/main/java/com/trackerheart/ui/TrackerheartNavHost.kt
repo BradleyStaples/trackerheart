@@ -12,6 +12,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.trackerheart.data.AuthState
+import com.trackerheart.ui.account.AccountScreen
 import com.trackerheart.ui.character.CharacterScreen
 import com.trackerheart.ui.components.FooterScreen
 import com.trackerheart.ui.game.GameScreen
@@ -67,6 +68,7 @@ fun TrackerheartNavHost(
                 onAddGameClick = { navController.navigate(Route.NewGame) },
                 onAddCharacterClick = { navController.navigate(Route.NewCharacter) },
                 onFooterClick = onFooterClick,
+                onAccountClick = { navController.navigate(Route.Account) },
             )
         }
         // New Game and Game share one screen; GameViewModel reads the Game's
@@ -114,6 +116,11 @@ fun TrackerheartNavHost(
                 onCreated = {},
                 onGoHome = onGoHome,
             )
+        }
+        // Signing out or deleting the account changes the user, which pops
+        // back to Home.
+        composable<Route.Account> {
+            AccountScreen(onUp = onUp, onFooterClick = onFooterClick)
         }
         composable<Route.License> {
             LicenseScreen(onUp = onUp, onFooterClick = onFooterClick)

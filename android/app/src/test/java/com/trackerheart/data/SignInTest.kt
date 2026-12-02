@@ -2,6 +2,8 @@ package com.trackerheart.data
 
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
+import app.cash.turbine.test
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -217,6 +219,153 @@ class SignInTest {
             signIn(auth).link(SignInProvider.GOOGLE, FakeLauncher(GetCredentialCancellationException()))
         }
         assertTrue(e is AuthException.Cancelled)
+    }
+
+    // MARK: - Deleting the account
+
+    private val appleAndGoogle =
+        AuthState.SignedIn("uid-1", listOf(SignInProvider.APPLE, SignInProvider.GOOGLE), "rowan@example.com")
+
+    /** Deletes the account, recording "deleteData" among [auth]'s calls. */
+    private suspend fun deleteAccount(
+        auth: FakeAuth,
+        launcher: SignInLauncher = FakeLauncher(),
+        logged: MutableList<String> = mutableListOf(),
+    ) = signIn(auth, logged).deleteAccount(launcher) { auth.calls += "deleteData" }
+
+    @Test
+    fun deletingAGoogleAccountSignsInAgainWithGoogle() = runTest {
+        val auth = FakeAuth(signedIn)
+        deleteAccount(auth)
+        assertEquals(listOf("reauthenticateWithGoogle(google-token)", "deleteData", "deleteUser"), auth.calls)
+        assertEquals(AuthState.SignedOut, auth.state.value)
+    }
+
+    @Test
+    fun deletingAnAccountWithAppleLinkedSignsInWithAppleAndRevokesItsToken() = runTest {
+        val auth = FakeAuth(appleAndGoogle)
+        deleteAccount(auth)
+        assertEquals(
+            listOf("reauthenticateWithApple", "deleteData", "revokeAppleToken(apple-token)", "deleteUser"),
+            auth.calls,
+        )
+    }
+
+    @Test
+    fun closingTheSignInStopsTheDeleteSilently() = runTest {
+        val auth = FakeAuth(signedIn)
+        val logged = mutableListOf<String>()
+        val e = assertThrows { deleteAccount(auth, FakeLauncher(GetCredentialCancellationException()), logged) }
+        assertTrue(e is AuthException.Cancelled)
+        assertNull(e.message)
+        assertTrue(auth.calls.isEmpty())
+        assertTrue(logged.isEmpty())
+    }
+
+    @Test
+    fun closingApplesCustomTabStopsTheDeleteSilently() = runTest {
+        val auth = FakeAuth(appleAndGoogle).apply { error = FirebaseError("ERROR_WEB_CONTEXT_CANCELED") }
+        val e = assertThrows { deleteAccount(auth) }
+        assertTrue(e is AuthException.Cancelled)
+        assertEquals(listOf("reauthenticateWithApple"), auth.calls)
+    }
+
+    @Test
+    fun aFailedSignInBeforeDeletingIsADeleteError() = runTest {
+        val logged = mutableListOf<String>()
+        val e = assertThrows { deleteAccount(FakeAuth(signedIn), FakeLauncher(NoCredentialException()), logged) }
+        assertTrue(e is AuthException.DeleteFailed)
+        assertEquals("Error deleting, please try again.", e.message)
+        assertEquals(listOf("Error deleting account"), logged)
+    }
+
+    @Test
+    fun aFailedDataDeleteKeepsTheUser() = runTest {
+        val auth = FakeAuth(signedIn)
+        val e = assertThrows {
+            signIn(auth).deleteAccount(FakeLauncher()) { throw IllegalStateException("offline") }
+        }
+        assertTrue(e is AuthException.DeleteFailed)
+        assertEquals(listOf("reauthenticateWithGoogle(google-token)"), auth.calls)
+        assertEquals(signedIn, auth.state.value)
+    }
+
+    @Test
+    fun aFailedRevokeKeepsTheUser() = runTest {
+        val auth = FakeAuth(appleAndGoogle).apply {
+            error = IllegalStateException("network")
+            errorOn = "revokeAppleToken"
+        }
+        val e = assertThrows { deleteAccount(auth) }
+        assertTrue(e is AuthException.DeleteFailed)
+        assertEquals(listOf("reauthenticateWithApple", "deleteData", "revokeAppleToken(apple-token)"), auth.calls)
+        assertEquals(appleAndGoogle, auth.state.value)
+    }
+
+    @Test
+    fun neverDeletesWhileSignedOut() = runTest {
+        val auth = FakeAuth()
+        val e = assertThrows { deleteAccount(auth) }
+        assertTrue(e is AuthException.DeleteFailed)
+        assertTrue(auth.calls.isEmpty())
+    }
+
+    // MARK: - An Apple flow interrupted by a restart
+
+    /** Finishes a pending Apple flow that failed with [code], returning
+     *  what [SignIn.pendingAppleFailures] reported. */
+    private suspend fun pendingFailure(code: String, logged: MutableList<String> = mutableListOf()): AuthException {
+        val auth = FakeAuth(signedIn).apply { pendingError = FirebaseError(code) }
+        val signIn = signIn(auth, logged)
+        signIn.finishPendingAppleFlow()
+        return signIn.pendingAppleFailures.first()
+    }
+
+    @Test
+    fun aPendingAppleFlowThatFinishedReportsNothing() = runTest {
+        val auth = FakeAuth(signedIn)
+        val signIn = signIn(auth)
+        signIn.finishPendingAppleFlow()
+        assertEquals(listOf("finishPendingAppleFlow"), auth.calls)
+        signIn.pendingAppleFailures.test { expectNoEvents() }
+    }
+
+    @Test
+    fun aPendingSignInWithAnEmailUsedWithGoogleReportsTheConflict() = runTest {
+        val logged = mutableListOf<String>()
+        val e = pendingFailure("ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL", logged)
+        assertTrue(e is AuthException.EmailInUse)
+        assertEquals(
+            "This email is already used with Google. Sign in with Google, then link Apple from your Account.",
+            e.message,
+        )
+        assertEquals(listOf("Error finishing a pending Apple flow"), logged)
+    }
+
+    @Test
+    fun aPendingLinkOfAnAppleAccountInUseReportsTheAccountInUse() = runTest {
+        for (code in listOf("ERROR_CREDENTIAL_ALREADY_IN_USE", "ERROR_EMAIL_ALREADY_IN_USE")) {
+            val e = pendingFailure(code)
+            assertTrue(code, e is AuthException.AccountInUse)
+            assertEquals(SignInProvider.APPLE, (e as AuthException.AccountInUse).provider)
+        }
+    }
+
+    @Test
+    fun anyOtherPendingFailureIsASignInFailure() = runTest {
+        val e = pendingFailure("ERROR_USER_MISMATCH")
+        assertTrue(e is AuthException.Failed)
+        assertEquals("Unable to sign in, please try again.", e.message)
+    }
+
+    @Test
+    fun aPendingAppleFlowThatWasClosedReportsNothing() = runTest {
+        val auth = FakeAuth(signedIn).apply { pendingError = FirebaseError("ERROR_WEB_CONTEXT_CANCELED") }
+        val logged = mutableListOf<String>()
+        val signIn = signIn(auth, logged)
+        signIn.finishPendingAppleFlow()
+        signIn.pendingAppleFailures.test { expectNoEvents() }
+        assertTrue(logged.isEmpty())
     }
 
     // MARK: - Signing out

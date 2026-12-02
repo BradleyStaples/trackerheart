@@ -66,6 +66,13 @@ class HomeViewModel(
     private val uid: String? get() = (signIn.authState.value as? AuthState.SignedIn)?.uid
 
     init {
+        // Signing in with Apple happens on Home, so an Apple sign-in that
+        // Android interrupted reports here.
+        viewModelScope.launch {
+            signIn.pendingAppleFailures.collect { e ->
+                e.message?.let { _messages.send(StatusMessage.error(it)) }
+            }
+        }
         // The lists belong to one user, so a different user (or none) starts
         // them over. The first value is the user Home opened with, which
         // load() fetches for when Home starts.

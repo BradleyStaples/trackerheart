@@ -204,6 +204,24 @@ class FirebaseRepository(
             db.collection("GameCharacters").document(characterId).delete().await()
         }
 
+    // MARK: - Deleting an account
+
+    /**
+     * The Firestore steps of "Deleting an account" in docs/data-model.md:
+     * each of the user's Games with [deleteGame]'s batch, then each of their
+     * Characters with [deleteCharacter]'s. Called after the user signs in
+     * again, and before the Apple token is revoked and the Firebase user
+     * deleted. A retry finds only what's left.
+     *
+     * Each delete waits for the server, so offline it throws
+     * [ServerTimeoutException] rather than going on to delete the user while
+     * the deletes are still queued.
+     */
+    override suspend fun deleteAccountData(): Unit = logged("deleting account data") {
+        for (gameId in queryOwnedBy("Games") { it.id }) deleteGame(gameId)
+        for (characterId in queryOwnedBy("Characters") { it.id }) deleteCharacter(characterId)
+    }
+
     /**
      * Clears Firestore's on-disk cache, so the next user on the device can't
      * read the last user's Games and Characters from it, as the web app's

@@ -33,6 +33,10 @@ interface Repository {
     suspend fun joinGame(characterId: String, shareCode: String): Game?
     suspend fun removeCharacterFromGame(characterId: String)
 
+    /** Deletes every Game and Character the user owns, before their account
+     *  is deleted. */
+    suspend fun deleteAccountData()
+
     /** Clears the device's cache of the signed-out user's data. Never throws. */
     suspend fun clearLocalCache()
 

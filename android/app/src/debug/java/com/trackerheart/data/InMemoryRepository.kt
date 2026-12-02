@@ -107,6 +107,13 @@ class InMemoryRepository : Repository {
         state.update { it.copy(gameIdsByCharacterId = it.gameIdsByCharacterId - characterId) }
     }
 
+    // Deleting an account
+
+    /** One user owns everything, so this deletes it all. */
+    override suspend fun deleteAccountData() {
+        state.value = State()
+    }
+
     /** Nothing is cached on disk. */
     override suspend fun clearLocalCache() {}
 
