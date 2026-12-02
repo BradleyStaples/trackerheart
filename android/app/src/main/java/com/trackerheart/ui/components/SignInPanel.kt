@@ -33,7 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.trackerheart.R
-import com.trackerheart.data.ActivitySignInLauncher
+import com.trackerheart.TrackerheartApplication
 import com.trackerheart.data.SignInLauncher
 import com.trackerheart.data.SignInProvider
 
@@ -126,12 +126,15 @@ private fun ProviderButton(
 
 /**
  * A [SignInLauncher] for the screen's Activity, which Google's sheet and
- * Apple's Custom Tab open from.
+ * Apple's Custom Tab open from, made by the [com.trackerheart.AppContainer].
  */
 @Composable
 fun rememberSignInLauncher(): SignInLauncher {
     val context = LocalContext.current
-    return remember(context) { ActivitySignInLauncher(context.findActivity()) }
+    return remember(context) {
+        val activity = context.findActivity()
+        (activity.application as TrackerheartApplication).container.signInLauncher(activity)
+    }
 }
 
 private tailrec fun Context.findActivity(): Activity = when (this) {

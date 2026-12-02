@@ -147,7 +147,9 @@ class InMemoryRepository : Repository {
         armorSlots = armorSlots, maxArmorSlots = maxArmorSlots, ownerUid = OWNER_UID,
     )
 
-    private companion object {
+    companion object {
+        /** The one user who owns everything, whom [InMemoryAuthProvider]
+         *  signs in as. */
         const val OWNER_UID = "in-memory-user"
     }
 }

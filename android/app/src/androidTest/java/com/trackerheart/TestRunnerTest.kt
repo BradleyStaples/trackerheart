@@ -12,6 +12,7 @@ class TestRunnerTest {
     @Test
     fun instrumentedTestsNeverUseFirebase() {
         val application = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+        assertTrue(application is InMemoryTrackerheartApplication)
         assertTrue((application as TrackerheartApplication).container.repository is InMemoryRepository)
     }
 }

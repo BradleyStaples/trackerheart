@@ -117,9 +117,12 @@
          example: the GM Rowan runs Sablewood, and the player Jules joins it
          with Marlowe Fablewind. -->
     <string name="how_to_play_intro"><![CDATA[Trackerheart keeps track of the resources in a game of <a href="https://www.daggerheart.com">Daggerheart</a>, so everyone at the table can see them. The Game Master (GM) runs a Game and tracks its <b>Fear</b>. Each player brings a Character and tracks its <b>Hope</b>, <b>Hit Points</b>, <b>Stress</b> and <b>Armor Slots</b>.]]></string>
-    <string name="how_to_play_no_account">There’s no account to sign up for. Trackerheart remembers you by this app on this device, so your Games and Characters only appear on the device you made them on. Use the same one each session.</string>
     <string name="how_to_play_getting_started">Getting started</string>
-    <string name="how_to_play_getting_started_text">The Home screen lists the Games you run as GM and the Characters you play. You can be a GM, a player, or both. The walkthrough below does both on one device: the GM Rowan runs a Game called Sablewood, and the player Jules joins it with a Character called Marlowe Fablewind.</string>
+    <string name="how_to_play_sign_in">1. Sign in</string>
+    <string name="how_to_play_sign_in_text"><![CDATA[On the Home screen, choose <b>Sign in with Apple</b> or <b>Sign in with Google</b>. There’s no separate sign-up: your first sign-in creates your Trackerheart account. Your Games and Characters belong to that account, so they appear wherever you sign in with it, on the web, iPhone or Android.]]></string>
+    <string name="how_to_play_sign_in_description">The Home screen while signed out, saying Sign in to track your Games and Characters, with the Sign in with Apple and Sign in with Google buttons and a Privacy Policy link.</string>
+    <string name="how_to_play_find_your_way">2. Find your way around</string>
+    <string name="how_to_play_find_your_way_text">Once you’re signed in, the Home screen lists the Games you run as GM and the Characters you play. You can be a GM, a player, or both. The walkthrough below does both in one account: the GM Rowan runs a Game called Sablewood, and the player Jules joins it with a Character called Marlowe Fablewind.</string>
     <string name="how_to_play_home_empty_description">The Home screen, with no Games and no Characters yet, and the Add New Game and Add New Character buttons.</string>
 
     <string name="how_to_play_for_the_gm">For the GM</string>
@@ -153,6 +156,8 @@
     <string name="how_to_play_tip_discard">If you leave a screen with unsaved changes, Trackerheart asks before discarding them.</string>
     <string name="how_to_play_tip_one_game">A Character can be in one Game at a time. To move it to another Game, leave the first one, then join the next.</string>
     <string name="how_to_play_tip_delete"><![CDATA[<b>Delete</b> removes a Game or Character for good. Deleting a Game also removes every Character from it.]]></string>
+    <string name="how_to_play_tip_account"><![CDATA[The <b>Account</b> link at the bottom of the Home screen shows how you’re signed in. From there you can link your other sign-in (Apple or Google) so either one opens the same account, <b>Sign Out</b>, or <b>Delete Account</b>, which deletes your account and all your Games and Characters.]]></string>
+    <string name="how_to_play_tip_email_in_use">If Trackerheart says your email is already used with the other sign-in, sign in that way instead, then link this one from your Account.</string>
     <string name="how_to_play_reopen_text">Your Games and Characters are listed on the Home screen. Choose one to open it again.</string>
     <string name="how_to_play_home_description">The Home screen listing the Game Sablewood and the Character Marlowe Fablewind.</string>
 

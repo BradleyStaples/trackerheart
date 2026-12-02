@@ -56,10 +56,18 @@ fun HowToPlayScreen(onUp: () -> Unit, onFooterClick: (FooterScreen) -> Unit) {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             HtmlText(R.string.how_to_play_intro)
-            Text(stringResource(R.string.how_to_play_no_account))
 
             SectionHeading(R.string.how_to_play_getting_started)
-            Text(stringResource(R.string.how_to_play_getting_started_text))
+
+            StepHeading(R.string.how_to_play_sign_in)
+            HtmlText(R.string.how_to_play_sign_in_text)
+            Screenshot(
+                R.drawable.how_to_play_sign_in,
+                stringResource(R.string.how_to_play_sign_in_description),
+            )
+
+            StepHeading(R.string.how_to_play_find_your_way)
+            Text(stringResource(R.string.how_to_play_find_your_way_text))
             Screenshot(
                 R.drawable.how_to_play_home_empty,
                 stringResource(R.string.how_to_play_home_empty_description),
@@ -122,6 +130,8 @@ fun HowToPlayScreen(onUp: () -> Unit, onFooterClick: (FooterScreen) -> Unit) {
                 BulletItem(R.string.how_to_play_tip_discard)
                 BulletItem(R.string.how_to_play_tip_one_game)
                 BulletItem(R.string.how_to_play_tip_delete)
+                BulletItem(R.string.how_to_play_tip_account)
+                BulletItem(R.string.how_to_play_tip_email_in_use)
             }
             Text(stringResource(R.string.how_to_play_reopen_text))
             Screenshot(
@@ -157,7 +167,7 @@ private fun SectionHeading(@StringRes id: Int) {
     )
 }
 
-/** A numbered step under For the GM or For players. */
+/** A numbered step under Getting started, For the GM or For players. */
 @Composable
 private fun StepHeading(@StringRes id: Int) {
     Text(

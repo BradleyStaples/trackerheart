@@ -2,15 +2,13 @@ package com.trackerheart
 
 import android.app.Application
 import android.content.Context
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.AndroidJUnitRunner
-import com.trackerheart.data.AuthProvider
-import com.trackerheart.data.AuthState
+import com.trackerheart.data.InMemoryAuthProvider
 import com.trackerheart.data.InMemoryRepository
+import com.trackerheart.data.InMemorySignInLauncher
 import com.trackerheart.data.SignIn
-import com.trackerheart.data.SignInLauncher
-import com.trackerheart.data.SignInProvider
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import org.junit.rules.ExternalResource
 
 /**
  * Runs the instrumented tests with [InMemoryTrackerheartApplication], so no
@@ -22,30 +20,40 @@ class TrackerheartTestRunner : AndroidJUnitRunner() {
         super.newApplication(cl, InMemoryTrackerheartApplication::class.java.name, context)
 }
 
-/** The app with an empty [InMemoryRepository] in place of Firebase, signed
- *  in for the whole run. */
+/**
+ * The app with an empty [InMemoryRepository] and an [InMemoryAuthProvider] in
+ * place of Firebase. It starts signed in with Google, so the tests start on
+ * Home's lists; [InMemoryAuthRule] starts a test signed out instead.
+ */
 class InMemoryTrackerheartApplication : TrackerheartApplication() {
-    override fun createContainer() =
-        AppContainer(repository = InMemoryRepository(), signIn = SignIn(SignedInAuthProvider()))
+    val auth = InMemoryAuthProvider()
+
+    override fun createContainer() = AppContainer(
+        repository = InMemoryRepository(),
+        signIn = SignIn(auth),
+        signInLauncher = ::InMemorySignInLauncher,
+    )
 }
 
 /**
- * Always signed in with Google, so the tests start on Home's lists.
- * Signing in, linking and deleting the account aren't used by the tests.
+ * Sets the sign-in state a test starts in, and signs back in with Google
+ * afterwards, since the tests share one application. Order it before the
+ * Compose rule, so the state is set before the Activity launches:
+ *
+ * ```
+ * @get:Rule(order = 0) val auth = InMemoryAuthRule(signedOut = true)
+ * @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
+ * ```
  */
-private class SignedInAuthProvider : AuthProvider {
-    override val authState: StateFlow<AuthState> = MutableStateFlow(
-        AuthState.SignedIn("test-uid", listOf(SignInProvider.GOOGLE), "rowan@example.com"),
-    )
+class InMemoryAuthRule(private val signedOut: Boolean = false) : ExternalResource() {
+    val auth: InMemoryAuthProvider
+        get() = (InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+            as InMemoryTrackerheartApplication).auth
 
-    override suspend fun signInWithGoogle(idToken: String) {}
-    override suspend fun signInWithApple(launcher: SignInLauncher) {}
-    override suspend fun linkGoogle(idToken: String) {}
-    override suspend fun linkApple(launcher: SignInLauncher) {}
-    override suspend fun signOut() {}
-    override suspend fun reauthenticateWithGoogle(idToken: String) {}
-    override suspend fun reauthenticateWithApple(launcher: SignInLauncher) = ""
-    override suspend fun revokeAppleToken(accessToken: String) {}
-    override suspend fun deleteUser() {}
-    override suspend fun finishPendingAppleFlow() {}
+    override fun before() {
+        auth.reset()
+        if (signedOut) auth.startSignedOut()
+    }
+
+    override fun after() = auth.reset()
 }

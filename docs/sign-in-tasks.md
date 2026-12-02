@@ -492,7 +492,7 @@ win; mention the difference.
   > Add a "Privacy Policy" link to the Account screen, as on the web and iOS,
   > using the link and URL constant from task 13. Add ViewModel tests.
 
-- [ ] **15. Android tests and How To Play**
+- [x] **15. Android tests and How To Play**
 
   > Give the instrumented tests an in-memory AuthProvider in the debug source
   > set that starts signed in, with a way for a test to start signed out and

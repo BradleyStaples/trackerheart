@@ -1,7 +1,9 @@
 package com.trackerheart
 
+import android.app.Activity
 import android.app.Application
 import com.google.firebase.FirebaseApp
+import com.trackerheart.data.ActivitySignInLauncher
 import com.trackerheart.data.AuthException
 import com.trackerheart.data.AuthState
 import com.trackerheart.data.FirebaseAuthProvider
@@ -19,6 +21,9 @@ import kotlinx.coroutines.flow.StateFlow
 class AppContainer(
     val repository: Repository,
     val signIn: SignIn,
+    /** Makes the [SignInLauncher] a screen signs in from. The instrumented
+     *  tests swap in one that skips Google's sheet. */
+    val signInLauncher: (Activity) -> SignInLauncher = ::ActivitySignInLauncher,
 ) {
     /** Who's signed in. Home shows the sign-in panel while signed out, and
      *  the navigation graph returns to Home when the user changes. */

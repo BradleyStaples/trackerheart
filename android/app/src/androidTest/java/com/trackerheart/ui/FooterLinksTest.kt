@@ -9,8 +9,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.trackerheart.InMemoryAuthRule
 import com.trackerheart.MainActivity
 import com.trackerheart.R
+import com.trackerheart.data.InMemoryAuthProvider
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,7 +25,10 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class FooterLinksTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
+    val auth = InMemoryAuthRule()
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
     private fun string(@StringRes id: Int) = compose.activity.getString(id)
@@ -51,7 +56,7 @@ class FooterLinksTest {
     fun homeLinksToAccount_whoseFooterHasNoAccountLink() {
         link(R.string.account).performScrollTo().performClick()
 
-        compose.onNodeWithText("Signed in with Google as rowan@example.com").assertExists()
+        compose.onNodeWithText("Signed in with Google as ${InMemoryAuthProvider.GOOGLE_EMAIL}").assertExists()
         link(R.string.privacy_policy).performScrollTo().assertExists()
         link(R.string.license_and_credits).performScrollTo().assertExists()
         link(R.string.account).assertExists() // the subtitle

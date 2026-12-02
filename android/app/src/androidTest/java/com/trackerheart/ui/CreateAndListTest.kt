@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.trackerheart.InMemoryAuthRule
 import com.trackerheart.MainActivity
 import com.trackerheart.R
 import org.junit.Rule
@@ -16,15 +17,18 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Creating a Game or Character and finding it listed on Home. Runs on the
- * InMemoryRepository (see TrackerheartTestRunner), which starts empty. The
- * tests share it, since there's one application per test run, so each test
- * checks a different list.
+ * Creating a Game or Character and finding it listed on Home, signed in.
+ * Runs on the InMemoryRepository (see TrackerheartTestRunner), which starts
+ * empty. The tests share it, since there's one application per test run, so
+ * each test checks a different list.
  */
 @RunWith(AndroidJUnit4::class)
 class CreateAndListTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
+    val auth = InMemoryAuthRule()
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
     private fun string(@StringRes id: Int, vararg args: Any) = compose.activity.getString(id, *args)
