@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TrackerheartTheme {
-                TrackerheartNavHost()
+                TrackerheartNavHost(authState = (application as TrackerheartApplication).container.authState)
             }
         }
     }

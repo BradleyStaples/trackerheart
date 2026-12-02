@@ -1,24 +1,39 @@
 package com.trackerheart.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.trackerheart.data.AuthState
 import com.trackerheart.ui.character.CharacterScreen
 import com.trackerheart.ui.components.FooterScreen
 import com.trackerheart.ui.game.GameScreen
 import com.trackerheart.ui.home.HomeScreen
 import com.trackerheart.ui.howtoplay.HowToPlayScreen
 import com.trackerheart.ui.license.LicenseScreen
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The app's navigation graph, starting at Home. The system Back gesture pops
  * the back stack, and every screen but Home shows an Up arrow that does the
  * same.
+ *
+ * Every screen but Home, License & Credits and How To Play needs a signed-in
+ * user, so when the user in [authState] changes, as on signing out, the back
+ * stack pops to Home.
  */
 @Composable
-fun TrackerheartNavHost(navController: NavHostController = rememberNavController()) {
+fun TrackerheartNavHost(
+    authState: StateFlow<AuthState>,
+    navController: NavHostController = rememberNavController(),
+) {
     val onUp: () -> Unit = { navController.navigateUp() }
     val onFooterClick: (FooterScreen) -> Unit = { screen ->
         navController.navigate(
@@ -31,6 +46,18 @@ fun TrackerheartNavHost(navController: NavHostController = rememberNavController
     // Pops everything above Home, so Back can't return to a deleted Game or
     // Character.
     val onGoHome: () -> Unit = { navController.popBackStack(Route.Home, inclusive = false) }
+
+    // Compared with the user the back stack was built for, which survives
+    // the Activity being recreated, so restoring the same user's back stack
+    // doesn't pop it.
+    val uid = authState.collectAsStateWithLifecycle().value.let { (it as? AuthState.SignedIn)?.uid }
+    var backStackUid by rememberSaveable { mutableStateOf(uid) }
+    LaunchedEffect(uid) {
+        if (uid != backStackUid) {
+            backStackUid = uid
+            onGoHome()
+        }
+    }
 
     NavHost(navController = navController, startDestination = Route.Home) {
         composable<Route.Home> {

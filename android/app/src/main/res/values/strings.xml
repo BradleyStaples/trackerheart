@@ -21,6 +21,10 @@
     <string name="home_characters_empty">You do not have any Characters.</string>
     <string name="add_new_character">Add New Character</string>
     <string name="loading">Loading…</string>
+    <string name="sign_in_message">Sign in to track your Games and Characters.</string>
+    <string name="sign_in_with_apple">Sign in with Apple</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="privacy_policy">Privacy Policy</string>
     <string name="loading_slow">This is taking a while. Check your internet connection.</string>
 
     <!-- Screen titles -->

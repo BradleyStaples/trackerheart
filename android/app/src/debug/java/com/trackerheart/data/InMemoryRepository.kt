@@ -107,6 +107,9 @@ class InMemoryRepository : Repository {
         state.update { it.copy(gameIdsByCharacterId = it.gameIdsByCharacterId - characterId) }
     }
 
+    /** Nothing is cached on disk. */
+    override suspend fun clearLocalCache() {}
+
     // Live updates
 
     override fun ownedGameUpdates(gameId: String): Flow<Game?> = updates { it.games[gameId] }

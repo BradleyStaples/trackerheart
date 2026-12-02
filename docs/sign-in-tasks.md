@@ -459,7 +459,7 @@ win; mention the difference.
   > default_web_client_id) and the Apple activity call behind a small helper the
   > UI layer calls. Update SignInTest. No screens yet.
 
-- [ ] **13. Android sign-in UI and gating**
+- [x] **13. Android sign-in UI and gating**
 
   > Expose the auth state from the AppContainer as a StateFlow. HomeScreen shows
   > the signed-out message and the "Sign in with Apple" and "Sign in with

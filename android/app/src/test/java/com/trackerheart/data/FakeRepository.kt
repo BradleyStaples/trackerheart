@@ -100,6 +100,13 @@ class FakeRepository(
         removed = characterId
     }
 
+    var cacheClears = 0
+        private set
+
+    override suspend fun clearLocalCache() {
+        cacheClears++
+    }
+
     override fun ownedGameUpdates(gameId: String): Flow<Game?> = game
     override fun charactersInGameUpdates(gameId: String): Flow<List<Character>> = charactersInGame
     override fun ownedCharacterUpdates(characterId: String): Flow<Character?> = character

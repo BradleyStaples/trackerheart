@@ -2,19 +2,36 @@ package com.trackerheart
 
 import android.app.Application
 import com.google.firebase.FirebaseApp
+import com.trackerheart.data.AuthState
 import com.trackerheart.data.FirebaseAuthProvider
 import com.trackerheart.data.FirebaseRepository
 import com.trackerheart.data.Repository
 import com.trackerheart.data.SignIn
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Manual dependency injection container. ViewModels and screens receive their
  * dependencies from here rather than constructing them directly, so tests can
- * substitute a fake repository without Hilt.
+ * substitute a fake repository and auth provider without Hilt.
  */
 class AppContainer(
     val repository: Repository,
-)
+    val signIn: SignIn,
+) {
+    /** Who's signed in. Home shows the sign-in panel while signed out, and
+     *  the navigation graph returns to Home when the user changes. */
+    val authState: StateFlow<AuthState> get() = signIn.authState
+
+    /**
+     * Signs out, then clears Firestore's on-disk cache, so the next user on
+     * the device can't read the last user's documents from it, as on iOS.
+     * The screens follow [authState] back to Home.
+     */
+    suspend fun signOut() {
+        signIn.signOut()
+        repository.clearLocalCache()
+    }
+}
 
 open class TrackerheartApplication : Application() {
 
@@ -31,6 +48,8 @@ open class TrackerheartApplication : Application() {
      * The instrumented tests' application overrides this to use the debug
      * build's InMemoryRepository, so they never talk to Firebase.
      */
-    protected open fun createContainer(): AppContainer =
-        AppContainer(repository = FirebaseRepository(SignIn(FirebaseAuthProvider(this))))
+    protected open fun createContainer(): AppContainer {
+        val signIn = SignIn(FirebaseAuthProvider(this))
+        return AppContainer(repository = FirebaseRepository(signIn), signIn = signIn)
+    }
 }

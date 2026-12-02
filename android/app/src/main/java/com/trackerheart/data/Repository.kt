@@ -33,6 +33,9 @@ interface Repository {
     suspend fun joinGame(characterId: String, shareCode: String): Game?
     suspend fun removeCharacterFromGame(characterId: String)
 
+    /** Clears the device's cache of the signed-out user's data. Never throws. */
+    suspend fun clearLocalCache()
+
     // Live updates. Each Flow emits the current value once it's known and
     // again on every change, until it's cancelled or fails.
 

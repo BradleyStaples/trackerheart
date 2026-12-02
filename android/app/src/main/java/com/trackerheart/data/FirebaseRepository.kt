@@ -11,6 +11,7 @@ import com.trackerheart.model.CharacterInput
 import com.trackerheart.model.Game
 import com.trackerheart.model.GameInput
 import com.trackerheart.model.createShareCodeMap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -202,6 +203,29 @@ class FirebaseRepository(
             signIn.ensureSignedIn()
             db.collection("GameCharacters").document(characterId).delete().await()
         }
+
+    /**
+     * Clears Firestore's on-disk cache, so the next user on the device can't
+     * read the last user's Games and Characters from it, as the web app's
+     * memory-only cache never keeps them. Called after signing out.
+     *
+     * The cache can only be cleared once its instance is terminated, which
+     * stops its listeners and drops writes the server hasn't confirmed; those
+     * already showed as failed saves. The next [FirebaseFirestore.getInstance]
+     * starts a new, empty instance. A failure is only logged, since the user
+     * is signed out either way.
+     */
+    override suspend fun clearLocalCache() {
+        val db = db
+        try {
+            db.terminate().await()
+            db.clearPersistence().await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Error clearing the local cache", e)
+        }
+    }
 
     // MARK: - Live updates
     //

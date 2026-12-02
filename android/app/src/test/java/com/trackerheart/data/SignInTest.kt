@@ -1,10 +1,7 @@
 package com.trackerheart.data
 
-import android.app.Activity
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -13,35 +10,6 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 class SignInTest {
-
-    /** Records each call, and throws [error] from sign-ins and links if set. */
-    private class FakeAuth(initial: AuthState = AuthState.SignedOut) : AuthProvider {
-        val state = MutableStateFlow(initial)
-        override val authState: StateFlow<AuthState> = state
-        val calls = mutableListOf<String>()
-        var error: Exception? = null
-
-        override suspend fun signInWithGoogle(idToken: String) = record("signInWithGoogle($idToken)")
-        override suspend fun signInWithApple(launcher: SignInLauncher) = record("signInWithApple")
-        override suspend fun linkGoogle(idToken: String) = record("linkGoogle($idToken)")
-        override suspend fun linkApple(launcher: SignInLauncher) = record("linkApple")
-        override suspend fun signOut() {
-            calls += "signOut"
-            state.value = AuthState.SignedOut
-        }
-
-        private fun record(call: String) {
-            calls += call
-            error?.let { throw it }
-        }
-    }
-
-    /** Returns a Google ID token, or throws [error] if set, as closing the
-     *  sheet does. */
-    private class FakeLauncher(private val error: Exception? = null) : SignInLauncher {
-        override val activity: Activity get() = error("No Activity in unit tests")
-        override suspend fun googleIdToken(): String = error?.let { throw it } ?: "google-token"
-    }
 
     /** Stands in for a `FirebaseAuthException`, which needs Android to
      *  construct. */

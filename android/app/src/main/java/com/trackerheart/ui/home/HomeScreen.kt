@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -19,18 +22,23 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.trackerheart.R
+import com.trackerheart.data.SignInProvider
 import com.trackerheart.ui.components.ButtonSize
 import com.trackerheart.ui.components.ButtonVariant
 import com.trackerheart.ui.components.FooterScreen
+import com.trackerheart.ui.components.SignInPanel
 import com.trackerheart.ui.components.TrackerButton
 import com.trackerheart.ui.components.TrackerScaffold
+import com.trackerheart.ui.components.rememberSignInLauncher
+import com.trackerheart.ui.components.showStatus
 import com.trackerheart.ui.theme.BrandGoldLight
 import com.trackerheart.ui.theme.BrandTeal
 import com.trackerheart.ui.theme.TrackerheartTheme
 
 /**
- * The start screen: the user's Games as GM and Characters as a player. Ported
- * from web/src/pages/index.tsx and components/Tracker.tsx.
+ * The start screen: the user's Games as GM and Characters as a player, or,
+ * while signed out, the sign-in panel in their place. Ported from
+ * web/src/pages/index.tsx and components/Tracker.tsx.
  */
 @Composable
 fun HomeScreen(
@@ -42,6 +50,12 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val signInLauncher = rememberSignInLauncher()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { snackbarHostState.showStatus(it) }
+    }
 
     // Home's back stack entry starts each time Home becomes visible, including
     // when the user comes back from another screen, so the lists pick up Games
@@ -52,13 +66,17 @@ fun HomeScreen(
     }
 
     HomeContent(
+        isSignedIn = uiState.isSignedIn,
+        isSigningIn = uiState.isSigningIn,
         games = uiState.games?.map { HomeItem(it.id, it.name) },
         characters = uiState.characters?.map { HomeItem(it.id, it.name) },
+        onSignIn = { viewModel.signIn(it, signInLauncher) },
         onGameClick = onGameClick,
         onCharacterClick = onCharacterClick,
         onAddGameClick = onAddGameClick,
         onAddCharacterClick = onAddCharacterClick,
         onFooterClick = onFooterClick,
+        snackbarHostState = snackbarHostState,
     )
 }
 
@@ -68,18 +86,27 @@ private data class HomeItem(val id: String, val name: String)
 /** Home's layout, separate from loading so it can be previewed without Firebase. */
 @Composable
 private fun HomeContent(
+    isSignedIn: Boolean,
+    isSigningIn: Boolean,
     games: List<HomeItem>?,
     characters: List<HomeItem>?,
+    onSignIn: (SignInProvider) -> Unit,
     onGameClick: (id: String) -> Unit,
     onCharacterClick: (id: String) -> Unit,
     onAddGameClick: () -> Unit,
     onAddCharacterClick: () -> Unit,
     onFooterClick: (FooterScreen) -> Unit,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     TrackerScaffold(
         subtitle = stringResource(R.string.home_subtitle),
         onFooterClick = onFooterClick,
+        snackbarHostState = snackbarHostState,
     ) {
+        if (!isSignedIn) {
+            SignInPanel(onSignIn = onSignIn, enabled = !isSigningIn, modifier = Modifier.padding(top = 16.dp))
+            return@TrackerScaffold
+        }
         HomeSection(
             heading = stringResource(R.string.home_games_heading),
             items = games,
@@ -146,11 +173,14 @@ private fun HomeSection(
 }
 
 @Composable
-private fun HomeContentPreview(games: List<HomeItem>?, characters: List<HomeItem>?) {
+private fun HomeContentPreview(games: List<HomeItem>?, characters: List<HomeItem>?, isSignedIn: Boolean = true) {
     TrackerheartTheme {
         HomeContent(
+            isSignedIn = isSignedIn,
+            isSigningIn = false,
             games = games,
             characters = characters,
+            onSignIn = {},
             onGameClick = {},
             onCharacterClick = {},
             onAddGameClick = {},
@@ -179,4 +209,10 @@ private fun HomeEmptyPreview() {
 @Composable
 private fun HomeLoadingPreview() {
     HomeContentPreview(games = null, characters = null)
+}
+
+@Preview(name = "Signed out", showSystemUi = true)
+@Composable
+private fun HomeSignedOutPreview() {
+    HomeContentPreview(games = null, characters = null, isSignedIn = false)
 }
