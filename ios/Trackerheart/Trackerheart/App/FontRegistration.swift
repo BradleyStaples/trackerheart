@@ -15,7 +15,7 @@ import OSLog
 /// PostScript name.
 enum FontRegistration {
     private static let fontFiles = ["TikTokSans-Variable", "Geist-Variable", "Roboto-Variable"]
-    private static let logger = Logger(subsystem: "com.trackerheart.TrackerHeart", category: "Fonts")
+    private static let logger = Logger(subsystem: "com.trackerheart.Trackerheart", category: "Fonts")
 
     static func registerBundledFonts() {
         for name in fontFiles {

@@ -19,10 +19,18 @@ struct HowToPlayView: View {
                     // Links open in Safari through the default `openURL`
                     // action.
                     .tint(Theme.Colors.tealLight)
-                Text("There’s no account to sign up for. Trackerheart remembers you by this app on this device, so your Games and Characters only appear on the device you made them on. Use the same one each session.")
 
                 SectionHeading("Getting started")
-                Text("The Home screen lists the Games you run as GM and the Characters you play. You can be a GM, a player, or both. The walkthrough below does both on one device: the GM Rowan runs a Game called Sablewood, and the player Jules joins it with a Character called Marlowe Fablewind.")
+
+                StepHeading("1. Sign in")
+                Text("On the Home screen, choose **Sign in with Apple** or **Sign in with Google**. There’s no separate sign-up: your first sign-in creates your Trackerheart account. Your Games and Characters belong to that account, so they appear wherever you sign in with it, on the web, iPhone or Android.")
+                Screenshot(
+                    .howToPlaySignIn,
+                    description: "The Home screen while signed out, saying Sign in to track your Games and Characters, with the Sign in with Apple and Sign in with Google buttons and a Privacy Policy link."
+                )
+
+                StepHeading("2. Find your way around")
+                Text("Once you’re signed in, the Home screen lists the Games you run as GM and the Characters you play. You can be a GM, a player, or both. The walkthrough below does both in one account: the GM Rowan runs a Game called Sablewood, and the player Jules joins it with a Character called Marlowe Fablewind.")
                 Screenshot(
                     .howToPlayHomeEmpty,
                     description: "The Home screen, with no Games and no Characters yet, and the Add New Game and Add New Character buttons."
@@ -85,6 +93,8 @@ struct HowToPlayView: View {
                     BulletItem("If you leave a screen with unsaved changes, Trackerheart asks before discarding them.")
                     BulletItem("A Character can be in one Game at a time. To move it to another Game, leave the first one, then join the next.")
                     BulletItem("**Delete** removes a Game or Character for good. Deleting a Game also removes every Character from it.")
+                    BulletItem("The **Account** link at the bottom of the Home screen shows how you’re signed in. From there you can link your other sign-in (Apple or Google) so either one opens the same account, **Sign Out**, or **Delete Account**, which deletes your account and all your Games and Characters.")
+                    BulletItem("If Trackerheart says your email is already used with the other sign-in, sign in that way instead, then link this one from your Account.")
                 }
                 Text("Your Games and Characters are listed on the Home screen. Choose one to open it again.")
                 Screenshot(

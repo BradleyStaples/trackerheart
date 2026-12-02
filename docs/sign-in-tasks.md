@@ -429,7 +429,7 @@ win; mention the difference.
   > link to the Account screen, as on the web, using the link and URL constant
   > from task 9. Add view model tests.
 
-- [ ] **11. iOS tests and How To Play**
+- [x] **11. iOS tests and How To Play**
 
   > Give -useInMemoryRepository an in-memory auth service that starts signed in,
   > plus a -signedOut launch argument that starts signed out with fake Apple and

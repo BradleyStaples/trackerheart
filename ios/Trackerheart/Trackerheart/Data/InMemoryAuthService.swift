@@ -12,10 +12,15 @@ import os
 /// used alongside `InMemoryRepository`. Debug builds only.
 ///
 /// It starts signed in as the in-memory repository's user unless given
-/// another state. Signing in or linking with either provider happens at
-/// once, without showing a sheet, signing out signs out, and deleting the
-/// account deletes the data and signs out.
+/// another state, or launched with `signedOutLaunchArgument` as well.
+/// Signing in or linking with either provider happens at once, without
+/// showing a sheet, signing out signs out, and deleting the account deletes
+/// the data and signs out.
 nonisolated final class InMemoryAuthService: AuthService {
+    /// Launched with this and `InMemoryRepository.launchArgument`, the app
+    /// starts signed out, so UI tests can sign in from Home.
+    static let signedOutLaunchArgument = "-signedOut"
+
     private struct Shared {
         var state: AuthState
         var continuations: [UUID: AsyncStream<AuthState>.Continuation] = [:]
@@ -50,6 +55,13 @@ nonisolated final class InMemoryAuthService: AuthService {
     @MainActor func prepare(_ request: ASAuthorizationAppleIDRequest) {}
 
     @MainActor func signInWithApple(_ credential: ASAuthorizationAppleIDCredential) async throws {
+        signIn(with: .apple)
+    }
+
+    /// Signs in with Apple without Apple's sheet or a credential. The
+    /// sign-in panel calls this in place of `SignInWithAppleButton`'s sheet,
+    /// which UI tests can't get past.
+    @MainActor func signInWithAppleWithoutSheet() async throws {
         signIn(with: .apple)
     }
 

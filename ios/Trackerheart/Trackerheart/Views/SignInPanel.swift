@@ -31,16 +31,25 @@ struct SignInPanel: View {
             Text("Sign in to track your Games and Characters.")
                 .multilineTextAlignment(.center)
 
-            SignInWithAppleButton(.signIn) { request in
-                auth.prepare(request)
-            } onCompletion: { result in
-                Task {
-                    message = await auth.signInWithApple(result)
+            appleButton
+                .overlay {
+                    if auth.signsInWithoutAppleSheet {
+                        // The in-memory auth service, for UI tests: Apple's
+                        // button, unchanged so screenshots match, under a
+                        // clear layer that takes its taps and signs in
+                        // without Apple's sheet. Hidden from accessibility,
+                        // so tests find Apple's button and tap the layer
+                        // over it.
+                        Color.clear
+                            .contentShape(.rect)
+                            .onTapGesture {
+                                Task {
+                                    message = await auth.signInWithAppleWithoutSheet()
+                                }
+                            }
+                            .accessibilityHidden(true)
+                    }
                 }
-            }
-            .signInWithAppleButtonStyle(.white)
-            .frame(height: Self.buttonHeight)
-            .clipShape(.rect(cornerRadius: Self.cornerRadius))
 
             Button("Sign in with Google") {
                 Task {
@@ -53,6 +62,19 @@ struct SignInPanel: View {
         }
         .disabled(auth.isSigningIn)
         .frame(maxWidth: .infinity)
+    }
+
+    private var appleButton: some View {
+        SignInWithAppleButton(.signIn) { request in
+            auth.prepare(request)
+        } onCompletion: { result in
+            Task {
+                message = await auth.signInWithApple(result)
+            }
+        }
+        .signInWithAppleButtonStyle(.white)
+        .frame(height: Self.buttonHeight)
+        .clipShape(.rect(cornerRadius: Self.cornerRadius))
     }
 }
 

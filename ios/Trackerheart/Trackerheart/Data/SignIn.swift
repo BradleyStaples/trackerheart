@@ -225,11 +225,15 @@ nonisolated enum AppAuth {
     /// The auth service the screens use: Firebase Authentication, or in debug
     /// builds an in-memory one when the app is launched with
     /// `InMemoryRepository.launchArgument`, so UI tests never sign in to
-    /// Firebase.
+    /// Firebase. It starts signed in, or signed out with
+    /// `InMemoryAuthService.signedOutLaunchArgument` too.
     static let shared: any AuthService = {
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains(InMemoryRepository.launchArgument) {
-            return InMemoryAuthService()
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains(InMemoryRepository.launchArgument) {
+            return arguments.contains(InMemoryAuthService.signedOutLaunchArgument)
+                ? InMemoryAuthService(state: .signedOut)
+                : InMemoryAuthService()
         }
         #endif
         return FirebaseAuthService.shared

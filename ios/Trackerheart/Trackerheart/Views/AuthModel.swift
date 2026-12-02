@@ -66,6 +66,32 @@ final class AuthModel {
         }
     }
 
+    /// True when Sign in with Apple happens without Apple's sheet, with the
+    /// in-memory auth service, so the sign-in panel calls
+    /// `signInWithAppleWithoutSheet()` instead of showing it.
+    var signsInWithoutAppleSheet: Bool {
+        #if DEBUG
+        service is InMemoryAuthService
+        #else
+        false
+        #endif
+    }
+
+    /// Signs in with Apple without its sheet, when `signsInWithoutAppleSheet`
+    /// is true. Returns the failure to show, or `nil` on success.
+    func signInWithAppleWithoutSheet() async -> StatusMessage? {
+        await signIn(with: .apple) {
+            #if DEBUG
+            if let service = service as? InMemoryAuthService {
+                try await service.signInWithAppleWithoutSheet()
+                return
+            }
+            #endif
+            logger.error("Signing in with Apple without its sheet needs the in-memory auth service.")
+            throw AuthError.failed
+        }
+    }
+
     /// Shows Google's sign-in sheet, then signs in. Returns the failure to
     /// show, or `nil` on success or when the user closed the sheet.
     func signInWithGoogle() async -> StatusMessage? {

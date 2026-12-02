@@ -9,20 +9,64 @@ import XCTest
 
 final class TrackerheartUITests: XCTestCase {
     /// Makes the app keep its data in memory instead of Firebase, starting
-    /// empty each launch. Matches `InMemoryRepository.launchArgument`. Every
-    /// test passes it, so the suite never talks to Firebase.
+    /// empty each launch, and sign in with an in-memory auth service instead
+    /// of Firebase Authentication, starting signed in. Matches
+    /// `InMemoryRepository.launchArgument`. Every test passes it, so the
+    /// suite never talks to Firebase.
     private static let inMemoryRepositoryArgument = "-useInMemoryRepository"
+    /// With the in-memory repository, the app starts signed in unless given
+    /// this too, which starts it signed out with fake Apple and Google
+    /// sign-ins. Matches `InMemoryAuthService.signedOutLaunchArgument`.
+    private static let signedOutArgument = "-signedOut"
 
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
     @MainActor
-    private func launchApp() -> XCUIApplication {
+    private func launchApp(signedOut: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append(Self.inMemoryRepositoryArgument)
+        if signedOut {
+            app.launchArguments.append(Self.signedOutArgument)
+        }
         app.launch()
         return app
+    }
+
+    @MainActor
+    func testSignInWithEachProviderFromHome() throws {
+        let app = launchApp(signedOut: true)
+        let signedOutText = app.staticTexts["Sign in to track your Games and Characters."]
+        XCTAssertTrue(signedOutText.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Account"].exists)
+
+        for provider in ["Apple", "Google"] {
+            app.buttons["Sign in with \(provider)"].tap()
+
+            // Signed in, Home shows the lists and the Account link in place
+            // of the sign-in buttons.
+            XCTAssertTrue(app.staticTexts["You do not have any Games."].waitForExistence(timeout: 5))
+            XCTAssertFalse(signedOutText.exists)
+
+            app.buttons["Account"].tap()
+            XCTAssertTrue(app.staticTexts["Signed in with \(provider)"].waitForExistence(timeout: 5))
+
+            // Signing out returns Home, signed out.
+            app.buttons["Sign Out"].tap()
+            XCTAssertTrue(signedOutText.waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["Sign in with Apple"].exists)
+            XCTAssertTrue(app.buttons["Sign in with Google"].exists)
+        }
+    }
+
+    @MainActor
+    func testHowToPlayWorksWhileSignedOut() throws {
+        let app = launchApp(signedOut: true)
+        XCTAssertTrue(app.staticTexts["Sign in to track your Games and Characters."].waitForExistence(timeout: 10))
+
+        app.buttons["How To Play"].tap()
+        XCTAssertTrue(app.staticTexts["1. Sign in"].waitForExistence(timeout: 5))
     }
 
     @MainActor
