@@ -28,7 +28,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * Mirrors web/src/utils/firestore.ts; the write sequences and batches must
  * match it exactly, because the security rules check them across documents.
  *
- * Every call signs in first, since the rules identify users by their uid.
+ * Every call checks for a signed-in user first, since the rules identify users
+ * by their uid, and throws [AuthException.NotSignedIn] while signed out.
  */
 class FirebaseRepository(
     private val signIn: SignIn,

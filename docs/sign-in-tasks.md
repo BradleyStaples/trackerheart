@@ -439,7 +439,7 @@ win; mention the difference.
 
 ### Phase 4: Android
 
-- [ ] **12. Android dependencies and auth provider**
+- [x] **12. Android dependencies and auth provider**
 
   > Commit the new google-services.json from setup S4. Add
   > androidx.credentials:credentials, credentials-play-services-auth and

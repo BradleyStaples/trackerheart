@@ -13,7 +13,7 @@ import com.trackerheart.data.SignIn
  * substitute a fake repository without Hilt.
  */
 class AppContainer(
-    val repository: Repository = FirebaseRepository(SignIn(FirebaseAuthProvider())),
+    val repository: Repository,
 )
 
 open class TrackerheartApplication : Application() {
@@ -31,5 +31,6 @@ open class TrackerheartApplication : Application() {
      * The instrumented tests' application overrides this to use the debug
      * build's InMemoryRepository, so they never talk to Firebase.
      */
-    protected open fun createContainer(): AppContainer = AppContainer()
+    protected open fun createContainer(): AppContainer =
+        AppContainer(repository = FirebaseRepository(SignIn(FirebaseAuthProvider(this))))
 }
