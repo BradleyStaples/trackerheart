@@ -12,6 +12,8 @@ Before writing code here, read:
 - `../docs/data-model.md`: the Firestore contract
 - `../docs/android-tasks.md`: the ordered tasks this app was built from, and the
   setup steps in Android Studio and the Firebase console
+- `../docs/sign-in-tasks.md`: the setup for Sign in with Apple and Google,
+  including the signing fingerprints (S4), and the tasks that added them
 
 The Gradle project is in this folder, and the app module in `app/`; sources are
 under `app/src/main/java/com/trackerheart/` (see "Porting map" in
@@ -22,6 +24,7 @@ bundled JDK:
   before finishing any change.
 - `./gradlew lint`: Android lint, including the accessibility checks.
 - `./gradlew connectedDebugAndroidTest`: the Compose UI tests, on a running
-  emulator. They use the debug build's `InMemoryRepository`, never Firebase.
+  emulator. They use the debug build's `InMemoryRepository` and
+  `InMemoryAuthProvider`, never Firebase.
 
 @../AGENTS.md

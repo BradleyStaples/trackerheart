@@ -22,9 +22,12 @@ Read these before building or changing any app:
 - `docs/monorepo-plan.md`: the repo layout, how to set up each app, the porting
   map from the web app, and current status.
 - `docs/data-model.md`: the Firestore contract every app must follow.
-- `docs/ios-tasks.md`: the ordered tasks for building the iOS app.
-- `docs/android-tasks.md`: the setup steps and ordered tasks for building the
-  Android app.
+- `docs/ios-tasks.md`: the ordered tasks the iOS app was built from.
+- `docs/android-tasks.md`: the setup steps and ordered tasks the Android app was
+  built from.
+- `docs/sign-in-tasks.md`: the decisions, console setup and tasks that replaced
+  anonymous sign-in with Sign in with Apple and Google in every app, and the
+  rollout steps.
 
 @docs/requirements.md
 

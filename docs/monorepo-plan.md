@@ -80,18 +80,22 @@ can't compute colors, so color contrast isn't covered; check it by hand against
 The Gradle project is directly in `android/` (`settings.gradle.kts` and
 `gradlew` there, the app module in `android/app/`), with package and application
 ID `com.trackerheart`, minSdk 26, the Kotlin DSL and a version catalog in
-`gradle/libs.versions.toml`. `google-services.json` is in `android/app/`, and
-the Firebase BoM provides `firebase-auth` and `firebase-firestore`. Sources are
-under `app/src/main/java/com/trackerheart/`. The app was built through the tasks
-in `docs/android-tasks.md`, one per Claude conversation, ending with an
-end-to-end check against the web and iOS apps. The porting map below lists the
-files it uses.
+`gradle/libs.versions.toml`. `google-services.json` is in `android/app/`. The
+Firebase BoM provides `firebase-auth` and `firebase-firestore`, and Credential
+Manager (`androidx.credentials`, with
+`com.google.android.libraries.identity.googleid`) provides Sign in with Google.
+Sources are under `app/src/main/java/com/trackerheart/`. The app was built
+through the tasks in `docs/android-tasks.md`, one per Claude conversation,
+ending with an end-to-end check against the web and iOS apps. The porting map
+below lists the files it uses.
 
 The unit tests in `app/src/test/` use JUnit, kotlinx-coroutines-test and
 Turbine, testing the ViewModels against `FakeRepository`. The Compose UI tests
 in `app/src/androidTest/` run under `TrackerheartTestRunner`, which swaps in
-`data/InMemoryRepository.kt` (in the `debug` source set only) instead of
-Firebase. No test talks to the real Firebase project. From `android/`, run
+`data/InMemoryRepository.kt` and `data/InMemoryAuthProvider.kt` (in the `debug`
+source set only) instead of Firebase. The in-memory auth starts signed in, and a
+test can start signed out and sign in with fake Apple and Google accounts. No
+test talks to the real Firebase project. From `android/`, run
 `./gradlew test assembleDebug` for the unit tests and a build, and
 `./gradlew connectedDebugAndroidTest` with an emulator running for the UI tests.
 The command line needs `JAVA_HOME` set to Android Studio's bundled JDK (see S1
@@ -104,9 +108,11 @@ in `docs/android-tasks.md`).
    package: `com.trackerheart`.
 2. In the Firebase console, add an Android app with that package to
    `trackerheart-ed2ae` and download `google-services.json` into `android/app/`.
-   Enable the same Anonymous Auth provider the web app uses (already on).
-3. Add the `com.google.gms.google-services` plugin and the Firebase BoM with
-   `firebase-auth` and `firebase-firestore` to the version catalog.
+   Sign-in also needs the app's signing fingerprints (S4 in
+   `docs/sign-in-tasks.md`).
+3. Add the `com.google.gms.google-services` plugin, the Firebase BoM with
+   `firebase-auth` and `firebase-firestore`, and the Credential Manager
+   libraries to the version catalog.
 4. Build it in the layers below (see "Porting map").
    - `model/`: data classes
    - `data/`: `FirebaseRepository`, with listeners exposed as `Flow`s
@@ -117,16 +123,19 @@ in `docs/android-tasks.md`).
 
 The Xcode project is in `ios/Trackerheart/` (bundle ID
 `com.trackerheart.TrackerHeart`, deployment target iOS 17.6), with
-`GoogleService-Info.plist`, the `FirebaseAuth` and `FirebaseFirestore` packages,
-and `FirebaseApp.configure()` at launch. The app was built through the tasks in
-`docs/ios-tasks.md`, one per Claude conversation in Xcode, ending with an
-end-to-end check against the web app. The porting map below lists the files it
-uses.
+`GoogleService-Info.plist`, the `FirebaseAuth`, `FirebaseFirestore` and
+`GoogleSignIn` packages, the Sign in with Apple capability, a URL type for
+Google's `REVERSED_CLIENT_ID`, and `FirebaseApp.configure()` at launch. The app
+was built through the tasks in `docs/ios-tasks.md`, one per Claude conversation
+in Xcode, ending with an end-to-end check against the web app. The porting map
+below lists the files it uses.
 
 The unit tests use Swift Testing in `TrackerheartTests/`, testing the view
 models against `FakeRepository`. The UI tests in `TrackerheartUITests/` launch
 the app with `-useInMemoryRepository`, so they run on
-`Data/InMemoryRepository.swift` (debug builds only) instead of Firebase. No test
+`Data/InMemoryRepository.swift` and `Data/InMemoryAuthService.swift` (debug
+builds only) instead of Firebase. The in-memory auth starts signed in; adding
+`-signedOut` starts signed out, with fake Apple and Google sign-ins. No test
 talks to the real Firebase project. Run them with ⌘U in Xcode.
 
 1. In Xcode, create an **App** project named `Trackerheart` (SwiftUI interface,
@@ -146,7 +155,21 @@ talks to the real Firebase project. Run them with ⌘U in Xcode.
    - `Views/`: one SwiftUI view per page, `NavigationStack`, an `@Observable`
      view model per screen
 
-### 5. CI — not started
+### 5. Sign in with Apple and Google — done
+
+Firebase Anonymous Auth was replaced with Sign in with Apple and Sign in with
+Google in all three apps, through the tasks in `docs/sign-in-tasks.md` on the
+`sign-in-providers` branch, ending with an end-to-end check across the web, iOS
+and Android apps. The rules now accept only `google.com` and `apple.com` users.
+Every app has the signed-out Home, the Account screen (linking, Sign Out and
+Delete Account) and a sign-in step in How To Play; the web app adds the Privacy
+Policy page. The porting map below lists the files each app uses.
+
+The rules deploy, Anonymous Auth is turned off and the old anonymous test data
+is deleted at the merge, in the rollout steps at the end of
+`docs/sign-in-tasks.md`.
+
+### 6. CI — not started
 
 GitHub Actions workflows filtered by path:
 
@@ -162,29 +185,36 @@ GitHub Actions workflows filtered by path:
 The web app is the reference implementation. Its behavior, including the
 comments that explain why, is the spec for the native apps.
 
-| Web (`web/src/`)                       | iOS                                           | Android (`com.trackerheart`)                       |
-| -------------------------------------- | --------------------------------------------- | -------------------------------------------------- |
-| `utils/types.ts`                       | `Models/Game.swift`, `Models/Character.swift` | `model/Game.kt`, `model/Character.kt`              |
-| `utils/firestore.ts`                   | `Data/FirebaseRepository.swift`               | `data/FirebaseRepository.kt`                       |
-| `utils/auth.ts`                        | `Data/SignIn.swift`                           | `data/SignIn.kt`                                   |
-| `hooks/useAuth.ts`, auth context       | auth model in the SwiftUI environment         | auth `StateFlow` in `AppContainer`                 |
-| `utils/utils.ts` (`createShareCode`)   | `Data/ShareCode.swift`                        | `data/ShareCode.kt`                                |
-| `hooks/use*.ts`                        | `Views/<Screen>ViewModel.swift`               | `ui/<screen>/<Screen>ViewModel.kt`                 |
-| `pages/index.tsx`                      | `Views/HomeView.swift`                        | `ui/home/HomeScreen.kt`                            |
-| `pages/games/new.tsx`, `[id].tsx`      | `Views/GameView.swift` (both)                 | `ui/game/GameScreen.kt` (both)                     |
-| `pages/characters/new.tsx`, `[id].tsx` | `Views/CharacterView.swift` (both)            | `ui/character/CharacterScreen.kt` (both)           |
-| `components/JoinGame.tsx`              | `Views/CharacterView.swift` (`joinGameForm`)  | `ui/character/CharacterScreen.kt` (`JoinGameForm`) |
-| `pages/account.tsx`                    | `Views/AccountView.swift`                     | `ui/account/AccountScreen.kt`                      |
-| `pages/license.tsx`                    | `Views/LicenseView.swift`                     | `ui/license/LicenseScreen.kt`                      |
-| `pages/how-to-play.tsx`                | `Views/HowToPlayView.swift`                   | `ui/howtoplay/HowToPlayScreen.kt`                  |
+| Web (`web/src/`)                       | iOS                                                       | Android (`com.trackerheart`)                                    |
+| -------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------- |
+| `utils/types.ts`                       | `Models/Game.swift`, `Models/Character.swift`             | `model/Game.kt`, `model/Character.kt`                           |
+| `utils/firestore.ts`                   | `Data/FirebaseRepository.swift`                           | `data/FirebaseRepository.kt`                                    |
+| `utils/auth.ts`                        | `Data/SignIn.swift`                                       | `data/SignIn.kt`, `data/SignInLauncher.kt`                      |
+| `hooks/useAuth.ts`, `AuthContext`      | `Views/AuthModel.swift`                                   | `AppContainer.authState` (`TrackerheartApplication.kt`)         |
+| `utils/utils.ts` (`createShareCode`)   | `Data/ShareCode.swift`                                    | `data/ShareCode.kt`                                             |
+| `hooks/use*.ts`                        | `Views/<Screen>ViewModel.swift`                           | `ui/<screen>/<Screen>ViewModel.kt`                              |
+| `pages/index.tsx`                      | `Views/HomeView.swift`                                    | `ui/home/HomeScreen.kt`                                         |
+| `pages/games/new.tsx`, `[id].tsx`      | `Views/GameView.swift` (both)                             | `ui/game/GameScreen.kt` (both)                                  |
+| `pages/characters/new.tsx`, `[id].tsx` | `Views/CharacterView.swift` (both)                        | `ui/character/CharacterScreen.kt` (both)                        |
+| `components/JoinGame.tsx`              | `Views/CharacterView.swift` (`joinGameForm`)              | `ui/character/CharacterScreen.kt` (`JoinGameForm`)              |
+| `pages/account.tsx`                    | `Views/AccountView.swift`, `Views/AccountViewModel.swift` | `ui/account/AccountScreen.kt`, `ui/account/AccountViewModel.kt` |
+| `pages/privacy.tsx`                    | none: `Views/PrivacyPolicyLink.swift` opens the web page  | none: `ui/components/PrivacyPolicyLink.kt` opens the web page   |
+| `pages/license.tsx`                    | `Views/LicenseView.swift`                                 | `ui/license/LicenseScreen.kt`                                   |
+| `pages/how-to-play.tsx`                | `Views/HowToPlayView.swift`                               | `ui/howtoplay/HowToPlayScreen.kt`                               |
 
 Notes on the iOS column:
 
-- `Data/SignIn.swift` holds the auth service, behind a protocol so tests can
-  fake it: the auth state, Sign in with Apple and Google (through the
-  GoogleSignIn package), linking, signing out, and `ensureSignedIn`.
+- `Data/SignIn.swift` holds the `AuthService` protocol, so tests can fake it,
+  and `FirebaseAuthService`: the auth state, Sign in with Apple (with its nonce)
+  and Google (through the GoogleSignIn package), linking, signing out, deleting
+  the account (signing in again, deleting the data, revoking the Apple token and
+  deleting the user), and `ensureSignedIn`. `AppAuth.shared` picks the service.
   `Data/Repository.swift` is the protocol the view models use, so tests can swap
   in a fake.
+- `Views/AuthModel.swift` is the `@Observable` auth model that `ContentView`
+  puts in the environment: the auth state, and the sign-in and sign-out actions
+  the screens call. Signing out also clears Firestore's on-disk cache
+  (`FirebaseRepository.clearLocalCache`).
 - The view models are `HomeViewModel`, `GameViewModel`, `CharacterViewModel` and
   `AccountViewModel` (`Views/AccountViewModel.swift`). The Account screen is
   pushed as `Route.account`.
@@ -193,27 +223,42 @@ Notes on the iOS column:
   for Characters), and the Join a Game form is part of the Character screen.
   Routes are in `Views/Route.swift`; the `NavigationStack` is in
   `Views/ContentView.swift`.
+- There's no equivalent of the web's `RequireSignIn`: screens other than Home
+  are only reachable while signed in, and signing out clears the navigation
+  stack back to Home.
+- Test doubles: `FakeRepository` and `FakeAuthService` in `TrackerheartTests/`
+  for the view model tests, and `InMemoryRepository` and `InMemoryAuthService`
+  in `Data/` (debug builds only) for the UI tests.
 
 The shared web components map to these iOS files:
 
-| Web (`web/src/components/`) | iOS (`Views/`)                             |
-| --------------------------- | ------------------------------------------ |
-| `Button.tsx`                | `TrackerButtonStyle.swift`                 |
-| `ConfirmDialog.tsx`         | `ConfirmButton.swift`                      |
-| `Toast.tsx`                 | `StatusMessage.swift`                      |
-| `Layout.tsx`, `Wrapper.tsx` | `ScreenContainer.swift`                    |
-| `ResourceIcons.tsx`         | `ResourceIconsRow.swift`, `Resource.swift` |
-| `ResourceIconsManager.tsx`  | `ResourceEditor.swift`                     |
+| Web (`web/src/components/`) | iOS (`Views/`)                                 |
+| --------------------------- | ---------------------------------------------- |
+| `Button.tsx`                | `TrackerButtonStyle.swift`                     |
+| `ConfirmDialog.tsx`         | `ConfirmButton.swift`                          |
+| `Toast.tsx`                 | `StatusMessage.swift`                          |
+| `Layout.tsx`, `Wrapper.tsx` | `ScreenContainer.swift`                        |
+| `ResourceIcons.tsx`         | `ResourceIconsRow.swift`, `Resource.swift`     |
+| `ResourceIconsManager.tsx`  | `ResourceEditor.swift`                         |
+| `SignIn.tsx`                | `SignInPanel.swift`, `PrivacyPolicyLink.swift` |
 
 Notes on the Android column:
 
 - Paths are under `android/app/src/main/java/com/trackerheart/`.
   `data/SignIn.kt` holds the `AuthProvider` interface and its Firebase
-  implementation, so it can be unit tested: the auth state `Flow`, Sign in with
-  Google (through Credential Manager) and Apple, linking, signing out, and
-  `ensureSignedIn`. `data/Repository.kt` is the interface the ViewModels use, so
-  tests can swap in a fake; `data/ListenerGroup.kt` tracks the snapshot
-  listeners behind each `Flow`.
+  implementation (`FirebaseAuthProvider`), so it can be unit tested: the auth
+  state `Flow`, Sign in with Google and Apple, linking, signing out,
+  reauthenticating, revoking the Apple token, and `ensureSignedIn`. Its `SignIn`
+  class builds the flows on top: signing in or linking either provider, the
+  conflict messages, and deleting the account. `data/SignInLauncher.kt` holds
+  the parts that need an Activity: Credential Manager's Google sheet and the
+  Activity Apple's Custom Tab opens from. `data/Repository.kt` is the interface
+  the ViewModels use, so tests can swap in a fake; `data/ListenerGroup.kt`
+  tracks the snapshot listeners behind each `Flow`.
+- The `AppContainer` in `TrackerheartApplication.kt` exposes the auth state as a
+  `StateFlow` (`authState`), and its `signOut` and `deleteAccount` also clear
+  Firestore's on-disk cache (`FirebaseRepository.clearLocalCache`). The screens
+  follow `authState` back to Home when the user signs out.
 - The ViewModels are `HomeViewModel`, `GameViewModel`, `CharacterViewModel` and
   `AccountViewModel`, each next to its screen in `ui/home/`, `ui/game/`,
   `ui/character/` and `ui/account/`. The Account screen's route is
@@ -224,8 +269,10 @@ Notes on the Android column:
   the same for Characters), and the Join a Game form is part of the Character
   screen. Routes are in `ui/Route.kt`; the `NavHost` is in
   `ui/TrackerheartNavHost.kt`.
-- Test doubles: `FakeRepository` in `app/src/test/` for the ViewModel tests, and
-  `InMemoryRepository` in `app/src/debug/` for the instrumented UI tests.
+- As on iOS, there's no equivalent of the web's `RequireSignIn`.
+- Test doubles: `FakeRepository` and `FakeAuth` in `app/src/test/` for the
+  ViewModel tests, and `InMemoryRepository` and `InMemoryAuthProvider` in
+  `app/src/debug/` for the instrumented UI tests.
 
 The shared web components map to these Android files:
 
@@ -238,6 +285,7 @@ The shared web components map to these Android files:
 | `ResourceIcons.tsx`         | `ResourceIconsRow.kt`, `Resource.kt`                  |
 | `ResourceIconsManager.tsx`  | `ResourceEditor.kt`                                   |
 | `RequiredTag.tsx`           | `NameTextField.kt`                                    |
+| `SignIn.tsx`                | `SignInPanel.kt`, `PrivacyPolicyLink.kt`              |
 
 `ui/components/EditorForm.kt` holds the pieces the Game and Character screens
 share: the Delete and Save buttons, the "Discard changes?" guard, and the
@@ -257,7 +305,18 @@ From `utils/auth.ts`, for signing in (see Sign-in in `docs/requirements.md`):
 - `linkProvider`: link whichever of Apple or Google isn't linked yet to the
   signed-in user.
 - `signOut`: sign out of Firebase (and, on iOS and Android, of the provider's
-  SDK: `GIDSignIn`, Credential Manager's credential state).
+  SDK: `GIDSignIn`, Credential Manager's credential state). On iOS and Android,
+  the caller then clears Firestore's on-disk cache with the repository's
+  `clearLocalCache`; the web's cache is in memory only.
+- `deleteAccount`: Delete Account's steps (see Account in
+  `docs/requirements.md`): sign in again with Apple if it's linked, otherwise
+  Google; run the `deleteAccountData` it's given; revoke the Apple token if
+  Apple is linked; then delete the Firebase Auth user. The web and Android
+  revoke Apple's access token from the reauthentication (`revokeAccessToken`);
+  iOS revokes with the authorization code from a fresh Sign in with Apple
+  (`revokeToken(withAuthorizationCode:)`). On iOS it's `AuthService`'s
+  `deleteAccount(deletingData:)`; on Android, `SignIn.deleteAccount`, called by
+  `AppContainer.deleteAccount`.
 - `ensureSignedIn`: no longer signs in. It waits for the auth state to be known
   and returns the signed-in user's uid, or fails with a not-signed-in error.
   Every read and write waits for it.
