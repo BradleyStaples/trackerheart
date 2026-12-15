@@ -324,14 +324,49 @@ describe('ShareCodes', () => {
     await assertFails(getDocs(collection(db(GM), 'ShareCodes')));
   });
 
-  test("a code can't point at someone else's Game", async () => {
-    await seedGame({code: 'OLD000', ownerUid: STRANGER});
-    await assertFails(
-      setDoc(doc(db(GM), 'ShareCodes', 'NEW000'), {
-        gameId: GAME_ID,
-        ownerUid: GM,
-      }),
+  // A Game naming NEW000 as its code, with no ShareCodes entry yet, so each
+  // test below fails only for the reason it names.
+  function seedGameWithoutCode(ownerUid) {
+    return seed((firestore) =>
+      setDoc(
+        doc(firestore, 'Games', GAME_ID),
+        gameData(ownerUid, {shareCode: 'NEW000'}),
+      ),
     );
+  }
+
+  function claimCode(code, overrides = {}) {
+    return setDoc(doc(db(GM), 'ShareCodes', code), {
+      gameId: GAME_ID,
+      ownerUid: GM,
+      createdAt: serverTimestamp(),
+      lastModifiedAt: serverTimestamp(),
+      ...overrides,
+    });
+  }
+
+  test("the GM claims their Game's code", async () => {
+    await seedGameWithoutCode(GM);
+    await assertSucceeds(claimCode('NEW000'));
+  });
+
+  test("a code can't point at someone else's Game", async () => {
+    await seedGameWithoutCode(STRANGER);
+    await assertFails(claimCode('NEW000'));
+  });
+
+  test("a code can't belong to someone other than the caller", async () => {
+    await seedGameWithoutCode(GM);
+    await assertFails(claimCode('NEW000', {ownerUid: STRANGER}));
+  });
+
+  test("a Game can't hold a second code", async () => {
+    await seedGame();
+    await assertFails(claimCode('NEW000'));
+  });
+
+  test("a code can't point at a Game that doesn't exist", async () => {
+    await assertFails(claimCode('NEW000'));
   });
 
   test("codes can't be updated", async () => {
@@ -371,6 +406,32 @@ describe('Characters', () => {
     const ref = doc(db(PLAYER), 'Characters', CHARACTER_ID);
     await assertFails(setDoc(ref, characterData(PLAYER, {extra: true})));
     await assertFails(setDoc(ref, characterData(STRANGER)));
+  });
+
+  test('client-set Character timestamps are rejected', async () => {
+    const ref = doc(db(PLAYER), 'Characters', CHARACTER_ID);
+    await assertFails(
+      setDoc(ref, characterData(PLAYER, {createdAt: Timestamp.now()})),
+    );
+    await assertFails(
+      setDoc(ref, characterData(PLAYER, {lastModifiedAt: Timestamp.now()})),
+    );
+    await seedCharacter();
+    await assertFails(updateDoc(ref, {hope: 3}));
+    await assertFails(
+      updateDoc(ref, {hope: 3, lastModifiedAt: Timestamp.now()}),
+    );
+  });
+
+  test('names are limited to 100 UTF-16 units', async () => {
+    const ref = doc(db(PLAYER), 'Characters', CHARACTER_ID);
+    // each emoji is two UTF-16 units
+    await assertFails(
+      setDoc(ref, characterData(PLAYER, {name: '😀'.repeat(51)})),
+    );
+    await assertSucceeds(
+      setDoc(ref, characterData(PLAYER, {name: '😀'.repeat(50)})),
+    );
   });
 
   test('an empty Character name is rejected', async () => {
@@ -497,6 +558,22 @@ describe('GameCharacters', () => {
     );
   });
 
+  test('playerUid must be the caller', async () => {
+    await assertFails(
+      setDoc(
+        doc(db(PLAYER), 'GameCharacters', CHARACTER_ID),
+        mappingData({playerUid: STRANGER}),
+      ),
+    );
+  });
+
+  test("a player can't replace another player's mapping", async () => {
+    await seedMapping({playerUid: STRANGER});
+    await assertFails(
+      setDoc(doc(db(PLAYER), 'GameCharacters', CHARACTER_ID), mappingData()),
+    );
+  });
+
   test('the document ID must be the characterId', async () => {
     await assertFails(
       setDoc(doc(db(PLAYER), 'GameCharacters', 'other-id'), mappingData()),
@@ -506,6 +583,9 @@ describe('GameCharacters', () => {
   test('client-set timestamps and extra fields are rejected', async () => {
     const ref = doc(db(PLAYER), 'GameCharacters', CHARACTER_ID);
     await assertFails(setDoc(ref, mappingData({createdAt: Timestamp.now()})));
+    await assertFails(
+      setDoc(ref, mappingData({lastModifiedAt: Timestamp.now()})),
+    );
     await assertFails(setDoc(ref, mappingData({extra: true})));
   });
 

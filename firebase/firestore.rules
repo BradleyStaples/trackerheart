@@ -93,7 +93,8 @@ service cloud.firestore {
 
     // The document ID is the share code. Codes can be read one at a time but
     // never listed, so they can't be enumerated, and never updated, so a
-    // colliding code fails to create instead of taking over another Game.
+    // colliding code fails to create instead of taking over another Game. The
+    // Game must name the code as its own, so a Game can't hold a second one.
     match /ShareCodes/{code} {
       allow get: if signedIn();
       allow list, update: if false;
@@ -105,7 +106,8 @@ service cloud.firestore {
         && request.resource.data.ownerUid == uid()
         && request.resource.data.createdAt == request.time
         && request.resource.data.lastModifiedAt == request.time
-        && getAfter(gamePath(request.resource.data.gameId)).data.ownerUid == uid();
+        && getAfter(gamePath(request.resource.data.gameId)).data.ownerUid == uid()
+        && getAfter(gamePath(request.resource.data.gameId)).data.shareCode == code;
 
       allow delete: if owns(resource.data);
     }

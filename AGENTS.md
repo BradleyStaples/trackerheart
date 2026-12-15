@@ -26,8 +26,8 @@ Read these before building or changing any app:
 - `docs/android-tasks.md`: the setup steps and ordered tasks the Android app was
   built from.
 - `docs/sign-in-tasks.md`: the decisions, console setup and tasks that replaced
-  anonymous sign-in with Sign in with Apple and Google in every app, and the
-  rollout steps.
+  anonymous sign-in with Sign in with Apple and Google in every app.
+- `docs/rollout.md`: the steps to release that work.
 
 @docs/requirements.md
 

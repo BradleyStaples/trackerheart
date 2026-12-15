@@ -282,11 +282,11 @@ out.
   its relay address.
 - **"Link Apple to Google account"** or **"Link Google to Apple account"**,
   naming the provider that isn't linked yet and then the one that is, and
-  nothing once both are. It runs that provider's sign-in and links it
-  to this account, then shows "<provider> linked." (for example "Apple
-  linked."). If that provider already has its own account, it shows the message
-  under "Linking an account that's already in use" (see Sign-in). Cancelling
-  shows nothing; any other failure shows "Unable to sign in, please try again."
+  nothing once both are. It runs that provider's sign-in and links it to this
+  account, then shows "<provider> linked." (for example "Apple linked."). If
+  that provider already has its own account, it shows the message under "Linking
+  an account that's already in use" (see Sign-in). Cancelling shows nothing; any
+  other failure shows "Unable to sign in, please try again."
 - **Sign Out** signs out and returns Home, signed out. It doesn't ask first.
 - **Delete Account** asks "Delete your account and all your Games and
   Characters? This cannot be undone." If confirmed:
@@ -381,6 +381,11 @@ including pasted text, so a save never fails on length.
 - **Web:** `maxLength` on the input, from `MAX_NAME_LENGTH` in
   `web/src/utils/utils.ts`.
 - **iOS and Android:** cut the text to 100 characters as it's entered.
+
+The limit counts UTF-16 units, as the rules and the web's `maxLength` do, so
+most emoji count as two or more. On iOS, count `text.utf16`, not `text.count`.
+The native apps never split a surrogate pair, so a cut name is always valid
+text.
 
 ## Status messages
 

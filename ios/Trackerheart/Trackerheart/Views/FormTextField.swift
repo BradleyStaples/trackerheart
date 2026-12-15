@@ -8,7 +8,7 @@ import SwiftUI
 /// A labeled text field in the web app's form style: a bold label above a white
 /// field with a teal border and blue text.
 struct FormTextField: View {
-    /// The longest name the Firestore rules accept.
+    /// The longest name the Firestore rules accept, in UTF-16 units.
     static let maxNameLength = 100
 
     private let label: String
@@ -19,7 +19,8 @@ struct FormTextField: View {
     @FocusState private var isFocused: Bool
 
     /// - Parameters:
-    ///   - maxLength: longer text is cut to this length as it's typed.
+    ///   - maxLength: longer text is cut to this many UTF-16 units as it's
+    ///     typed.
     ///   - isRequired: marks the field "(required)".
     init(
         _ label: String,
@@ -60,9 +61,22 @@ struct FormTextField: View {
                     value.removeAll(where: \.isNewline)
                     isFocused = false
                 }
-                text = value.count > maxLength ? String(value.prefix(maxLength)) : value
+                text = Self.limitLength(value, to: maxLength)
             }
         )
+    }
+
+    /// The text cut to at most `maxLength` UTF-16 units, which is how the
+    /// Firestore rules and the web's `maxLength` count, without splitting a
+    /// character. Swift's `count` would let through names the rules reject,
+    /// since an emoji is one character but two or more units.
+    nonisolated static func limitLength(_ text: String, to maxLength: Int) -> String {
+        guard text.utf16.count > maxLength else { return text }
+        var length = 0
+        return String(text.prefix { character in
+            length += character.utf16.count
+            return length <= maxLength
+        })
     }
 }
 

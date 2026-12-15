@@ -70,14 +70,16 @@ differs from iOS, where Xcode added a `Trackerheart/` folder inside `ios/`.
    **trackerheart-ed2ae**, then **Project settings › General › Your apps › Add
    app › Android**.
 2. Android package name: `com.trackerheart`. App nickname:
-   `Trackerheart Android`. Leave the SHA-1 blank; Anonymous Auth and Firestore
-   don't need it.
+   `Trackerheart Android`. Leave the SHA-1 blank for now; Google and Apple
+   sign-in need it, and S4 in `docs/sign-in-tasks.md` adds it.
 3. Download `google-services.json` and put it in `android/app/` (next to
    `app/build.gradle.kts`, not in `src/`).
 4. Skip the console's "Add Firebase SDK" step; task 2 does it. Click through to
    the end.
-5. **Authentication › Sign-in method**: check that **Anonymous** is enabled. The
-   web and iOS apps already use it, so it should be.
+5. **Authentication › Sign-in method**: no change needed. The app was first
+   built with Anonymous sign-in, since replaced by Apple and Google (see
+   `docs/sign-in-tasks.md`). Leave **Anonymous** off once the rollout has turned
+   it off (R2 in `docs/rollout.md`).
 6. Commit `google-services.json`. Firebase config files aren't secrets (see
    `docs/monorepo-plan.md`).
 

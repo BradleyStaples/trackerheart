@@ -35,6 +35,8 @@ fields on create. Extra or missing fields are rejected.
 
 `server` means the value must be `FieldValue.serverTimestamp()` (the rules
 compare it to `request.time`). Integers must be stored as integers, not doubles.
+String lengths are counted in UTF-16 units, as JavaScript and Kotlin count them,
+so most emoji count as two or more characters.
 
 ### `Games/{gameId}`
 
@@ -68,8 +70,9 @@ The document ID is the share code. It maps a code to its Game.
 
 - **get:** any signed-in user. **list** and **update:** never, so codes can't be
   enumerated or taken over.
-- **create:** only in the same batch as the Game it names (see "Creating a
-  Game").
+- **create:** only by the owner of the Game it names, and only if that Game's
+  `shareCode` is this code, so a Game holds one code. The apps create both in
+  one batch (see "Creating a Game").
 - **delete:** owner only.
 
 ### `Characters/{characterId}`

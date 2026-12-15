@@ -166,8 +166,7 @@ Delete Account) and a sign-in step in How To Play; the web app adds the Privacy
 Policy page. The porting map below lists the files each app uses.
 
 The rules deploy, Anonymous Auth is turned off and the old anonymous test data
-is deleted at the merge, in the rollout steps at the end of
-`docs/sign-in-tasks.md`.
+is deleted at the merge, in the rollout steps in `docs/rollout.md`.
 
 ### 6. CI — not started
 
