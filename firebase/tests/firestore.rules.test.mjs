@@ -48,9 +48,23 @@ after(() => testEnv.cleanup());
 
 beforeEach(() => testEnv.clearFirestore());
 
+// The rules accept only Google and Apple users, so every test user signs in
+// with one of them, and both providers are used across the tests.
+const PROVIDERS = {
+  [GM]: 'google.com',
+  [PLAYER]: 'apple.com',
+  [STRANGER]: 'google.com',
+};
+
+function signedInAs(uid, provider) {
+  return testEnv
+    .authenticatedContext(uid, {firebase: {sign_in_provider: provider}})
+    .firestore();
+}
+
 function db(uid) {
   return uid
-    ? testEnv.authenticatedContext(uid).firestore()
+    ? signedInAs(uid, PROVIDERS[uid])
     : testEnv.unauthenticatedContext().firestore();
 }
 
@@ -119,6 +133,8 @@ function createGameBatch(
   batch.set(doc(firestore, 'ShareCodes', code), {
     gameId,
     ownerUid: uid,
+    createdAt: serverTimestamp(),
+    lastModifiedAt: serverTimestamp(),
     ...shareCode,
   });
   return batch.commit();
@@ -137,7 +153,12 @@ function seedGame({gameId = GAME_ID, code = SHARE_CODE, ownerUid = GM} = {}) {
       doc(firestore, 'Games', gameId),
       gameData(ownerUid, {shareCode: code}),
     );
-    await setDoc(doc(firestore, 'ShareCodes', code), {gameId, ownerUid});
+    await setDoc(doc(firestore, 'ShareCodes', code), {
+      gameId,
+      ownerUid,
+      createdAt: serverTimestamp(),
+      lastModifiedAt: serverTimestamp(),
+    });
   });
 }
 
@@ -195,14 +216,43 @@ describe('Games', () => {
     await assertFails(createGameBatch(GM, {game: {name: 'x'.repeat(101)}}));
   });
 
+  test('an empty Game name is rejected', async () => {
+    await assertFails(createGameBatch(GM, {game: {name: ''}}));
+    await seedGame();
+    await assertFails(
+      updateDoc(doc(db(GM), 'Games', GAME_ID), {
+        name: '',
+        lastModifiedAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  test('an empty GM name is rejected', async () => {
+    await assertFails(createGameBatch(GM, {game: {gameMasterName: ''}}));
+    await seedGame();
+    await assertFails(
+      updateDoc(doc(db(GM), 'Games', GAME_ID), {
+        gameMasterName: '',
+        lastModifiedAt: serverTimestamp(),
+      }),
+    );
+  });
+
   test('client-set timestamps are rejected', async () => {
     await assertFails(
       createGameBatch(GM, {game: {createdAt: Timestamp.now()}}),
+    );
+    await assertFails(
+      createGameBatch(GM, {shareCode: {createdAt: Timestamp.now()}}),
+    );
+    await assertFails(
+      createGameBatch(GM, {shareCode: {lastModifiedAt: Timestamp.now()}}),
     );
   });
 
   test('extra fields are rejected', async () => {
     await assertFails(createGameBatch(GM, {game: {extra: true}}));
+    await assertFails(createGameBatch(GM, {shareCode: {extra: true}}));
   });
 
   test('any signed-in user can get a Game by ID', async () => {
@@ -274,14 +324,49 @@ describe('ShareCodes', () => {
     await assertFails(getDocs(collection(db(GM), 'ShareCodes')));
   });
 
-  test("a code can't point at someone else's Game", async () => {
-    await seedGame({code: 'OLD000', ownerUid: STRANGER});
-    await assertFails(
-      setDoc(doc(db(GM), 'ShareCodes', 'NEW000'), {
-        gameId: GAME_ID,
-        ownerUid: GM,
-      }),
+  // A Game naming NEW000 as its code, with no ShareCodes entry yet, so each
+  // test below fails only for the reason it names.
+  function seedGameWithoutCode(ownerUid) {
+    return seed((firestore) =>
+      setDoc(
+        doc(firestore, 'Games', GAME_ID),
+        gameData(ownerUid, {shareCode: 'NEW000'}),
+      ),
     );
+  }
+
+  function claimCode(code, overrides = {}) {
+    return setDoc(doc(db(GM), 'ShareCodes', code), {
+      gameId: GAME_ID,
+      ownerUid: GM,
+      createdAt: serverTimestamp(),
+      lastModifiedAt: serverTimestamp(),
+      ...overrides,
+    });
+  }
+
+  test("the GM claims their Game's code", async () => {
+    await seedGameWithoutCode(GM);
+    await assertSucceeds(claimCode('NEW000'));
+  });
+
+  test("a code can't point at someone else's Game", async () => {
+    await seedGameWithoutCode(STRANGER);
+    await assertFails(claimCode('NEW000'));
+  });
+
+  test("a code can't belong to someone other than the caller", async () => {
+    await seedGameWithoutCode(GM);
+    await assertFails(claimCode('NEW000', {ownerUid: STRANGER}));
+  });
+
+  test("a Game can't hold a second code", async () => {
+    await seedGame();
+    await assertFails(claimCode('NEW000'));
+  });
+
+  test("a code can't point at a Game that doesn't exist", async () => {
+    await assertFails(claimCode('NEW000'));
   });
 
   test("codes can't be updated", async () => {
@@ -321,6 +406,50 @@ describe('Characters', () => {
     const ref = doc(db(PLAYER), 'Characters', CHARACTER_ID);
     await assertFails(setDoc(ref, characterData(PLAYER, {extra: true})));
     await assertFails(setDoc(ref, characterData(STRANGER)));
+  });
+
+  test('client-set Character timestamps are rejected', async () => {
+    const ref = doc(db(PLAYER), 'Characters', CHARACTER_ID);
+    await assertFails(
+      setDoc(ref, characterData(PLAYER, {createdAt: Timestamp.now()})),
+    );
+    await assertFails(
+      setDoc(ref, characterData(PLAYER, {lastModifiedAt: Timestamp.now()})),
+    );
+    await seedCharacter();
+    await assertFails(updateDoc(ref, {hope: 3}));
+    await assertFails(
+      updateDoc(ref, {hope: 3, lastModifiedAt: Timestamp.now()}),
+    );
+  });
+
+  test('names are limited to 100 UTF-16 units', async () => {
+    const ref = doc(db(PLAYER), 'Characters', CHARACTER_ID);
+    // each emoji is two UTF-16 units
+    await assertFails(
+      setDoc(ref, characterData(PLAYER, {name: '😀'.repeat(51)})),
+    );
+    await assertSucceeds(
+      setDoc(ref, characterData(PLAYER, {name: '😀'.repeat(50)})),
+    );
+  });
+
+  test('an empty Character name is rejected', async () => {
+    const ref = doc(db(PLAYER), 'Characters', CHARACTER_ID);
+    await assertFails(setDoc(ref, characterData(PLAYER, {name: ''})));
+    await seedCharacter();
+    await assertFails(
+      updateDoc(ref, {name: '', lastModifiedAt: serverTimestamp()}),
+    );
+  });
+
+  test('an empty player name is rejected', async () => {
+    const ref = doc(db(PLAYER), 'Characters', CHARACTER_ID);
+    await assertFails(setDoc(ref, characterData(PLAYER, {playerName: ''})));
+    await seedCharacter();
+    await assertFails(
+      updateDoc(ref, {playerName: '', lastModifiedAt: serverTimestamp()}),
+    );
   });
 
   test('the owner gets a Character; strangers and the GM of no Game do not', async () => {
@@ -429,6 +558,22 @@ describe('GameCharacters', () => {
     );
   });
 
+  test('playerUid must be the caller', async () => {
+    await assertFails(
+      setDoc(
+        doc(db(PLAYER), 'GameCharacters', CHARACTER_ID),
+        mappingData({playerUid: STRANGER}),
+      ),
+    );
+  });
+
+  test("a player can't replace another player's mapping", async () => {
+    await seedMapping({playerUid: STRANGER});
+    await assertFails(
+      setDoc(doc(db(PLAYER), 'GameCharacters', CHARACTER_ID), mappingData()),
+    );
+  });
+
   test('the document ID must be the characterId', async () => {
     await assertFails(
       setDoc(doc(db(PLAYER), 'GameCharacters', 'other-id'), mappingData()),
@@ -438,6 +583,9 @@ describe('GameCharacters', () => {
   test('client-set timestamps and extra fields are rejected', async () => {
     const ref = doc(db(PLAYER), 'GameCharacters', CHARACTER_ID);
     await assertFails(setDoc(ref, mappingData({createdAt: Timestamp.now()})));
+    await assertFails(
+      setDoc(ref, mappingData({lastModifiedAt: Timestamp.now()})),
+    );
     await assertFails(setDoc(ref, mappingData({extra: true})));
   });
 
@@ -511,6 +659,120 @@ describe('GameCharacters', () => {
     await assertSucceeds(
       deleteDoc(doc(db(GM), 'GameCharacters', CHARACTER_ID)),
     );
+  });
+});
+
+describe('sign-in providers', () => {
+  // Signed in anonymously, or with a provider the apps don't offer. The user
+  // owns every document seeded below, so only the provider check denies them.
+  const ANON = 'anonymous-uid';
+  const anonymous = () => signedInAs(ANON, 'anonymous');
+  const password = () => signedInAs(ANON, 'password');
+
+  async function seedOwnedByAnon() {
+    await seedGame({ownerUid: ANON});
+    await seedCharacter({ownerUid: ANON});
+    await seedMapping({playerUid: ANON, gmUid: ANON});
+  }
+
+  test('Google and Apple users are both accepted', async () => {
+    for (const provider of ['google.com', 'apple.com']) {
+      await testEnv.clearFirestore();
+      await seedGame({ownerUid: 'any-uid'});
+      const firestore = signedInAs('any-uid', provider);
+      await assertSucceeds(getDoc(doc(firestore, 'Games', GAME_ID)));
+      await assertSucceeds(
+        updateDoc(doc(firestore, 'Games', GAME_ID), {
+          fear: 2,
+          lastModifiedAt: serverTimestamp(),
+        }),
+      );
+    }
+  });
+
+  test('an anonymous user is denied on Games', async () => {
+    const firestore = anonymous();
+    const batch = writeBatch(firestore);
+    batch.set(doc(firestore, 'Games', GAME_ID), gameData(ANON));
+    batch.set(doc(firestore, 'ShareCodes', SHARE_CODE), {
+      gameId: GAME_ID,
+      ownerUid: ANON,
+      createdAt: serverTimestamp(),
+      lastModifiedAt: serverTimestamp(),
+    });
+    await assertFails(batch.commit());
+
+    await seedOwnedByAnon();
+    const ref = doc(firestore, 'Games', GAME_ID);
+    await assertFails(getDoc(ref));
+    await assertFails(
+      getDocs(
+        query(collection(firestore, 'Games'), where('ownerUid', '==', ANON)),
+      ),
+    );
+    await assertFails(
+      updateDoc(ref, {fear: 7, lastModifiedAt: serverTimestamp()}),
+    );
+    await assertFails(deleteDoc(ref));
+  });
+
+  test('an anonymous user is denied on ShareCodes', async () => {
+    await seedOwnedByAnon();
+    const ref = doc(anonymous(), 'ShareCodes', SHARE_CODE);
+    await assertFails(getDoc(ref));
+    await assertFails(deleteDoc(ref));
+  });
+
+  test('an anonymous user is denied on Characters', async () => {
+    const firestore = anonymous();
+    const ref = doc(firestore, 'Characters', CHARACTER_ID);
+    await assertFails(setDoc(ref, characterData(ANON)));
+
+    await seedOwnedByAnon();
+    await assertFails(getDoc(ref));
+    await assertFails(
+      getDocs(
+        query(
+          collection(firestore, 'Characters'),
+          where('ownerUid', '==', ANON),
+        ),
+      ),
+    );
+    await assertFails(
+      updateDoc(ref, {hope: 3, lastModifiedAt: serverTimestamp()}),
+    );
+    await assertFails(deleteDoc(ref));
+  });
+
+  test('an anonymous user is denied on GameCharacters', async () => {
+    await seedGame({ownerUid: GM});
+    await seedCharacter({ownerUid: ANON});
+    const firestore = anonymous();
+    const ref = doc(firestore, 'GameCharacters', CHARACTER_ID);
+    await assertFails(setDoc(ref, mappingData({playerUid: ANON})));
+
+    await seedMapping({playerUid: ANON});
+    await assertFails(getDoc(ref));
+    await assertFails(
+      getDocs(
+        query(
+          collection(firestore, 'GameCharacters'),
+          where('characterId', '==', CHARACTER_ID),
+          where('playerUid', '==', ANON),
+        ),
+      ),
+    );
+    // The mapping exists now, so this is an update.
+    await assertFails(setDoc(ref, mappingData({playerUid: ANON})));
+    await assertFails(deleteDoc(ref));
+  });
+
+  test('other providers are denied too', async () => {
+    await seedOwnedByAnon();
+    const firestore = password();
+    await assertFails(getDoc(doc(firestore, 'Games', GAME_ID)));
+    await assertFails(getDoc(doc(firestore, 'Characters', CHARACTER_ID)));
+    await assertFails(getDoc(doc(firestore, 'GameCharacters', CHARACTER_ID)));
   });
 });
 

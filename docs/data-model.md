@@ -1,16 +1,32 @@
 # Firestore data model
 
-This is the contract every TrackerHeart app (web, iOS, Android) follows when
+This is the contract every Trackerheart app (web, iOS, Android) follows when
 reading and writing Firestore. `firebase/firestore.rules` enforces it, and the
-web app's `web/src/utils/firestore.ts` is the reference implementation.
+web app's `web/src/utils/firestore.ts` (with sign-in in `web/src/utils/auth.ts`)
+is the reference implementation.
 
 Change this file, the rules and their tests, and every app together.
 
 ## Identity
 
-Every user is signed in with Firebase **Anonymous Auth** before any read or
-write. `request.auth.uid` identifies one browser or app install. Documents
-record their owner's uid, and the rules check it.
+Every user signs in with **Google** or **Apple** through Firebase Authentication
+before any read or write. `request.auth.uid` identifies the account, not a
+browser or app install: a Google account or an Apple ID signs in to the same
+Firebase user on the web, iOS and Android, so it reads and writes the same
+documents everywhere. Documents record their owner's uid in `ownerUid`,
+`playerUid` and `gmUid`, and the rules check it.
+
+- **Only Google and Apple users are accepted.** The rules' `signedIn()` requires
+  `request.auth.token.firebase.sign_in_provider` to be `google.com` or
+  `apple.com`, so requests from an anonymous user, or from any other provider,
+  are denied, even for documents an anonymous uid created earlier.
+- **One user can link both providers.** Firebase allows one account per email
+  address, so the apps link the second provider to the existing user rather than
+  creating another. A linked user keeps one uid whichever provider they sign in
+  with, and `sign_in_provider` names the provider used for the current sign-in.
+- **No profile document.** The uid is the only thing Firestore stores about the
+  account. Email addresses and linked providers live in Firebase Authentication,
+  and names are typed into each Game and Character.
 
 ## Collections
 
@@ -19,6 +35,8 @@ fields on create. Extra or missing fields are rejected.
 
 `server` means the value must be `FieldValue.serverTimestamp()` (the rules
 compare it to `request.time`). Integers must be stored as integers, not doubles.
+String lengths are counted in UTF-16 units, as JavaScript and Kotlin count them,
+so most emoji count as two or more characters.
 
 ### `Games/{gameId}`
 
@@ -26,8 +44,8 @@ compare it to `request.time`). Integers must be stored as integers, not doubles.
 
 | Field            | Type      | Rule                                   | Editable |
 | ---------------- | --------- | -------------------------------------- | -------- |
-| `name`           | string    | at most 100 characters                 | yes      |
-| `gameMasterName` | string    | at most 100 characters                 | yes      |
+| `name`           | string    | 1–100 characters                       | yes      |
+| `gameMasterName` | string    | 1–100 characters                       | yes      |
 | `fear`           | int       | 0–12                                   | yes      |
 | `shareCode`      | string    | `^[0-9A-Z]{6}$`, claimed in ShareCodes | no       |
 | `ownerUid`       | string    | the GM's uid                           | no       |
@@ -43,15 +61,18 @@ compare it to `request.time`). Integers must be stored as integers, not doubles.
 
 The document ID is the share code. It maps a code to its Game.
 
-| Field      | Type   | Rule                       |
-| ---------- | ------ | -------------------------- |
-| `gameId`   | string | the Game holding this code |
-| `ownerUid` | string | the GM's uid               |
+| Field            | Type      | Rule                       |
+| ---------------- | --------- | -------------------------- |
+| `gameId`         | string    | the Game holding this code |
+| `ownerUid`       | string    | the GM's uid               |
+| `createdAt`      | timestamp | server, on create          |
+| `lastModifiedAt` | timestamp | server, on create          |
 
 - **get:** any signed-in user. **list** and **update:** never, so codes can't be
   enumerated or taken over.
-- **create:** only in the same batch as the Game it names (see "Creating a
-  Game").
+- **create:** only by the owner of the Game it names, and only if that Game's
+  `shareCode` is this code, so a Game holds one code. The apps create both in
+  one batch (see "Creating a Game").
 - **delete:** owner only.
 
 ### `Characters/{characterId}`
@@ -60,8 +81,8 @@ The document ID is the share code. It maps a code to its Game.
 
 | Field            | Type      | Rule                   | Editable |
 | ---------------- | --------- | ---------------------- | -------- |
-| `name`           | string    | at most 100 characters | yes      |
-| `playerName`     | string    | at most 100 characters | yes      |
+| `name`           | string    | 1–100 characters       | yes      |
+| `playerName`     | string    | 1–100 characters       | yes      |
 | `hope`           | int       | 0–6                    | yes      |
 | `maxHitPoints`   | int       | 0–12                   | yes      |
 | `hitPoints`      | int       | 0–`maxHitPoints`       | yes      |
@@ -123,7 +144,7 @@ must match exactly.
    another.
 2. In **one batch**:
    - set `Games/{new id}` with all Game fields
-   - set `ShareCodes/{code}` to `{gameId, ownerUid}`
+   - set `ShareCodes/{code}` to `{gameId, ownerUid, createdAt, lastModifiedAt}`
 3. If the batch fails with permission denied, another GM probably took the code
    at the same moment: start again from step 1, up to 5 attempts in all.
 
@@ -161,6 +182,31 @@ Set `Characters/{new id}` with all fields, `ownerUid` = uid, and both timestamps
 ### Leaving a Game, or the GM removing a Character
 
 Delete `GameCharacters/{characterId}`.
+
+### Deleting an account
+
+Removes everything the user owns before their Firebase Auth user is deleted,
+since afterwards no one can write those documents. The app has already asked the
+user to sign in again, because deleting the Auth user needs a recent sign-in.
+
+1. Query `Games` where `ownerUid == uid`. Delete each Game with the "Deleting a
+   Game" sequence, one batch per Game. This also removes from the Game every
+   Character that had joined it, including other players' Characters, which are
+   left without a Game, as when the GM deletes it.
+2. Query `Characters` where `ownerUid == uid`. Delete each Character with the
+   "Deleting a Character" sequence, one batch per Character. This also leaves
+   any other GM's Game the Character had joined.
+3. If Apple is linked, revoke the user's Apple token.
+4. Delete the Firebase Auth user.
+
+The steps aren't one atomic write. If one fails, the app reports the error and
+the user tries again: a retry starts from step 1 and finds only what's left. A
+mapping that step 1 already deleted (a user's own Character in their own Game)
+isn't found again in step 2, since step 2 queries for it.
+
+`ShareCodes` entries are deleted with their Games, and a `GameCharacters`
+mapping with the user's uid as `gmUid` or `playerUid` always belongs to one of
+their Games or Characters, so nothing with the user's uid is left behind.
 
 ## Live updates
 

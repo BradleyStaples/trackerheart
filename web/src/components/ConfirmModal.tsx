@@ -1,25 +1,31 @@
 'use client';
 
-import {Modal, ModalBody, ModalHeader} from 'flowbite-react';
 import {useState} from 'react';
 import Button, {type ButtonSize, type ButtonVariant} from './Button';
+import ConfirmDialog from './ConfirmDialog';
 
 interface Props {
   buttonLabel: string;
+  buttonDetail?: string;
   buttonClasses?: string;
   buttonVariant?: ButtonVariant;
   buttonSize?: ButtonSize;
-  buttonStyle?: React.CSSProperties;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  title: string;
   message: string;
   onConfirm: () => void;
 }
 
 export default function ConfirmModal({
   buttonLabel,
+  buttonDetail,
   buttonClasses,
   buttonVariant = 'destructive',
   buttonSize = 'large',
-  buttonStyle,
+  confirmLabel,
+  cancelLabel,
+  title,
   message,
   onConfirm,
 }: Props) {
@@ -31,40 +37,22 @@ export default function ConfirmModal({
         variant={buttonVariant}
         size={buttonSize}
         label={buttonLabel}
+        detail={buttonDetail}
         onClick={() => setOpenModal(true)}
         className={buttonClasses}
-        style={buttonStyle}
       />
-      <Modal
+      <ConfirmDialog
         show={openModal}
-        size='md'
-        onClose={() => setOpenModal(false)}
-        popup
-      >
-        <ModalHeader />
-        <ModalBody>
-          <div className='text-center'>
-            <h3 className='mb-5 text-lg font-normal text-gray-500'>
-              {message}
-            </h3>
-            <div className='flex justify-center gap-4'>
-              <Button
-                variant='destructive'
-                label='Confirm'
-                onClick={() => {
-                  setOpenModal(false);
-                  onConfirm();
-                }}
-              />
-              <Button
-                variant='secondary'
-                label='Cancel'
-                onClick={() => setOpenModal(false)}
-              />
-            </div>
-          </div>
-        </ModalBody>
-      </Modal>
+        title={title}
+        message={message}
+        onConfirm={() => {
+          setOpenModal(false);
+          onConfirm();
+        }}
+        confirmLabel={confirmLabel}
+        cancelLabel={cancelLabel}
+        onCancel={() => setOpenModal(false)}
+      />
     </>
   );
 }

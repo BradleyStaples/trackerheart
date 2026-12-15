@@ -8,7 +8,6 @@ const DISPLAY_DURATION = 3000;
 
 interface Props {
   message: string;
-  anchorName: string;
   show: boolean;
   onHide?: () => void;
   tone?: Tone;
@@ -16,7 +15,6 @@ interface Props {
 
 export default function ToastComponent({
   message,
-  anchorName,
   show,
   onHide,
   tone = 'info',
@@ -40,19 +38,21 @@ export default function ToastComponent({
     onHideRef.current?.();
   };
 
+  // Dismissing early sets expired, which clears the timer, so onHide isn't
+  // called again when it would have run out.
   useEffect(() => {
-    if (!show) return;
+    if (!show || expired) return;
     const timeout = setTimeout(() => {
       setExpired(true);
       onHideRef.current?.();
     }, DISPLAY_DURATION);
     return () => clearTimeout(timeout);
-  }, [show]);
+  }, [show, expired]);
 
-  if (!show || expired) return null;
+  const visible = show && !expired;
 
   const toastClasses = classnames({
-    'fixed z-50 min-w-48': true,
+    'fixed top-[100px] left-1/2 z-50 min-w-48 -translate-x-1/2': true,
     'bg-blue-200': tone === 'success',
     'bg-red-200': tone === 'error',
   });
@@ -63,20 +63,25 @@ export default function ToastComponent({
     'text-red-700': tone === 'error',
   });
 
+  // Screen readers can miss a live region that's added with its text, so this
+  // one stays mounted and only its text changes. The visible toast's text is
+  // hidden from them, so it isn't read twice.
   return (
-    <span className='relative'>
-      <Toast
-        className={toastClasses}
-        style={{
-          positionAnchor: anchorName,
-          insetBlockStart: 'anchor(center)',
-          insetInlineStart: 'anchor(center)',
-          translate: '-50% -50%',
-        }}
-      >
-        <div className={textClasses}>{message}</div>
-        <ToastToggle onDismiss={hide} />
-      </Toast>
-    </span>
+    <>
+      <div role={tone === 'error' ? 'alert' : 'status'} className='sr-only'>
+        {visible ? message : ''}
+      </div>
+      {visible && (
+        <Toast role={undefined} className={toastClasses}>
+          <div aria-hidden='true' className={textClasses}>
+            {message}
+          </div>
+          <ToastToggle
+            onDismiss={hide}
+            className='focus:ring-dh-purple text-gray-500'
+          />
+        </Toast>
+      )}
+    </>
   );
 }

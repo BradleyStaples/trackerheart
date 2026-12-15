@@ -1,6 +1,6 @@
-# TrackerHeart monorepo
+# Trackerheart monorepo
 
-TrackerHeart has three clients that share one Firebase backend:
+Trackerheart has three clients that share one Firebase backend:
 
 | Folder      | What it is                                      | Open with      |
 | ----------- | ----------------------------------------------- | -------------- |
@@ -22,6 +22,12 @@ Read these before building or changing any app:
 - `docs/monorepo-plan.md`: the repo layout, how to set up each app, the porting
   map from the web app, and current status.
 - `docs/data-model.md`: the Firestore contract every app must follow.
+- `docs/ios-tasks.md`: the ordered tasks the iOS app was built from.
+- `docs/android-tasks.md`: the setup steps and ordered tasks the Android app was
+  built from.
+- `docs/sign-in-tasks.md`: the decisions, console setup and tasks that replaced
+  anonymous sign-in with Sign in with Apple and Google in every app.
+- `docs/rollout.md`: the steps to release that work.
 
 @docs/requirements.md
 

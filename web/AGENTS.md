@@ -1,7 +1,7 @@
 <!-- prettier-ignore-start -->
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -10,9 +10,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 <!-- END:nextjs-agent-rules -->
 <!-- prettier-ignore-end -->
 
-# TrackerHeart web app
+# Trackerheart web app
 
-The Next.js web app, one of three TrackerHeart apps in this monorepo. It is the
+The Next.js web app, one of three Trackerheart apps in this monorepo. It is the
 reference implementation the iOS and Android apps port, so behavior changes here
 must be reflected in the docs those apps follow.
 

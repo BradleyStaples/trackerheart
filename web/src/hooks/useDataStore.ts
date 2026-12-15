@@ -10,6 +10,7 @@ import {
   deleteCharacter,
   joinGame,
   removeCharacterFromGame,
+  deleteAccountData,
 } from '../utils/firestore';
 
 export default function useDataStore() {
@@ -48,9 +49,9 @@ export default function useDataStore() {
     return createCharacter(input);
   };
 
-  // deleteCharacter, deleteGame, joinGame and leaveGame leave errors to the
-  // caller so the UI can report them. joinGame resolves to the Game, or
-  // undefined when no Game has that share code.
+  // deleteCharacter, deleteGame, joinGame, leaveGame and deleteAccountData
+  // leave errors to the caller so the UI can report them. joinGame resolves to
+  // the Game, or undefined when no Game has that share code.
   return {
     getCharacters,
     getGames,
@@ -60,5 +61,6 @@ export default function useDataStore() {
     deleteGame,
     joinGame,
     leaveGame: removeCharacterFromGame,
+    deleteAccountData,
   };
 }

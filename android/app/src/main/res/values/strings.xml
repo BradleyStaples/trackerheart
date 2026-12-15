@@ -1,0 +1,198 @@
+<resources>
+    <string name="app_name">Trackerheart</string>
+
+    <!-- Shared UI (ui/components/) -->
+    <string name="app_title">Trackerheart</string>
+    <string name="navigate_up">Back</string>
+    <string name="license_and_credits">License &amp; Credits</string>
+    <string name="how_to_play">How To Play</string>
+    <string name="confirm">Confirm</string>
+    <string name="cancel">Cancel</string>
+    <string name="field_required_tag">(required)</string>
+    <!-- A required field's TalkBack label, for example "Game name, required" -->
+    <string name="field_required_label">%1$s, required</string>
+
+    <!-- Home -->
+    <string name="home_subtitle">An app to track GM &amp; Player resources in Daggerheart</string>
+    <string name="home_games_heading">As GM, Your Games:</string>
+    <string name="home_games_empty">You do not have any Games.</string>
+    <string name="add_new_game">Add New Game</string>
+    <string name="home_characters_heading">As a Player, Your Characters:</string>
+    <string name="home_characters_empty">You do not have any Characters.</string>
+    <string name="add_new_character">Add New Character</string>
+    <string name="loading">Loading…</string>
+    <string name="sign_in_message">Sign in to track your Games and Characters.</string>
+    <string name="sign_in_with_apple">Sign in with Apple</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="account">Account</string>
+    <string name="loading_slow">This is taking a while. Check your internet connection.</string>
+
+    <!-- Account -->
+    <string name="sign_out">Sign Out</string>
+    <string name="delete_account">Delete Account</string>
+    <string name="delete_account_message">Delete your account and all your Games and Characters? This cannot be undone.</string>
+
+    <!-- Screen titles -->
+    <string name="new_game">New Game</string>
+    <string name="new_character">New Character</string>
+
+    <!-- New Game and Game -->
+    <string name="game">Game</string>
+    <string name="game_name">Game name</string>
+    <string name="gm_name">GM name</string>
+    <string name="invite_code">Invite Code</string>
+    <string name="copy">Copy</string>
+    <string name="save">Save</string>
+    <string name="saving">Saving…</string>
+    <string name="delete">Delete</string>
+    <string name="deleting">Deleting…</string>
+    <string name="home">Home</string>
+    <string name="game_not_found">Game not found.</string>
+    <string name="game_deleted">This Game has been deleted.</string>
+    <string name="loading_characters">Loading Characters…</string>
+    <string name="game_load_failed">Unable to load this Game. Please try again.</string>
+    <string name="game_saved">Game saved.</string>
+    <string name="error_saving">Error saving, please try again.</string>
+    <string name="error_deleting">Error deleting, please try again.</string>
+    <string name="invite_code_copied">Invite Code copied.</string>
+    <string name="copy_failed">Unable to copy, please try again.</string>
+    <string name="delete_game_message">Are you sure you want to delete %1$s? This cannot be undone.</string>
+    <string name="discard_changes">Discard changes?</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep Editing</string>
+    <string name="characters_in_game">Characters in game: %1$d</string>
+    <string name="remove_from_game">Remove from Game</string>
+    <string name="removing">Removing…</string>
+    <!-- For example "Remove Marlowe from The Sablewood?" -->
+    <string name="remove_from_game_message">Remove %1$s from %2$s?</string>
+    <string name="leave">Leave</string>
+    <string name="stay">Stay</string>
+    <string name="leave_game_failed">Unable to leave Game. Please try again.</string>
+
+    <!-- New Character and Character -->
+    <string name="character">Character</string>
+    <string name="character_name">Character name</string>
+    <string name="player_name">Player name</string>
+    <string name="character_not_found">Character not found.</string>
+    <string name="character_deleted">This Character has been deleted.</string>
+    <string name="character_load_failed">Unable to load this Character. Please try again.</string>
+    <string name="character_saved">Character saved.</string>
+    <string name="delete_character_message">Are you sure you want to delete %1$s? This cannot be undone.</string>
+    <!-- "This character is part of <game> by <GM name>", with the Game's name highlighted -->
+    <string name="character_part_of_game">This character is part of %1$s by %2$s</string>
+    <string name="leave_game">Leave Game</string>
+    <string name="leaving">Leaving…</string>
+    <!-- For example "Leave The Sablewood?" -->
+    <string name="leave_game_message">Leave %1$s?</string>
+    <!-- Above the Join a Game form after the GM removes the Character or deletes its Game -->
+    <string name="character_no_longer_in_game">This character is no longer part of %1$s.</string>
+    <string name="join_a_game">Join a Game</string>
+    <string name="join_game">Join Game</string>
+    <string name="joining">Joining…</string>
+    <string name="join_game_not_found">No Game found with that Share Code.</string>
+    <string name="join_game_failed">Unable to join this Game. Please try again.</string>
+
+    <!-- License & Credits (web/src/pages/license.tsx) -->
+    <string name="daggerheart_compatible_description">Daggerheart Compatible</string>
+    <string name="daggerheart_logo_description">Daggerheart potion logo</string>
+    <!-- The SRD credit is split around its link; code adds the spaces aapt trims -->
+    <string name="license_srd_credit_prefix">This product includes material from the Daggerheart System Reference Document 1.0, © Critical Role, LLC, under the terms of the</string>
+    <string name="license_srd_credit_link">Darrington Press Community Gaming License</string>
+    <string name="license_srd_credit_suffix">.</string>
+    <string name="license_srd_credit_url" translatable="false">https://darringtonpress.com/license</string>
+    <string name="license_more_information">More information available at:</string>
+    <string name="license_daggerheart_url" translatable="false">https://www.daggerheart.com</string>
+    <!-- The MIT License intro is split around its bold "MIT License"; code adds the space -->
+    <string name="license_mit_intro_prefix">The portions of the software not covered by the Darrington Press Community Gaming License are licensed under the</string>
+    <string name="license_mit_name">MIT License</string>
+    <string name="license_mit_intro_suffix">.</string>
+    <string name="license_mit_copyright">Copyright © 2026 Bradley Staples</string>
+    <string name="license_mit_permission">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</string>
+    <string name="license_mit_notice">The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</string>
+    <string name="license_mit_warranty">THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
+
+    <!-- How To Play (web/src/pages/how-to-play.tsx). Paragraphs in CDATA are
+         HTML, for their bold words and links. The screenshots follow one
+         example: the GM Rowan runs Sablewood, and the player Jules joins it
+         with Marlowe Fablewind. -->
+    <string name="how_to_play_intro"><![CDATA[Trackerheart keeps track of the resources in a game of <a href="https://www.daggerheart.com">Daggerheart</a>, so everyone at the table can see them. The Game Master (GM) runs a Game and tracks its <b>Fear</b>. Each player brings a Character and tracks its <b>Hope</b>, <b>Hit Points</b>, <b>Stress</b> and <b>Armor Slots</b>.]]></string>
+    <string name="how_to_play_getting_started">Getting started</string>
+    <string name="how_to_play_sign_in">1. Sign in</string>
+    <string name="how_to_play_sign_in_text"><![CDATA[On the Home screen, choose <b>Sign in with Apple</b> or <b>Sign in with Google</b>. There’s no separate sign-up: your first sign-in creates your Trackerheart account. Your Games and Characters belong to that account, so they appear wherever you sign in with it, on the web, iPhone or Android.]]></string>
+    <string name="how_to_play_sign_in_description">The Home screen while signed out, saying Sign in to track your Games and Characters, with the Sign in with Apple and Sign in with Google buttons and a Privacy Policy link.</string>
+    <string name="how_to_play_find_your_way">2. Find your way around</string>
+    <string name="how_to_play_find_your_way_text">Once you’re signed in, the Home screen lists the Games you run as GM and the Characters you play. You can be a GM, a player, or both. The walkthrough below does both in one account: the GM Rowan runs a Game called Sablewood, and the player Jules joins it with a Character called Marlowe Fablewind.</string>
+    <string name="how_to_play_home_empty_description">The Home screen, with no Games and no Characters yet, and the Add New Game and Add New Character buttons.</string>
+
+    <string name="how_to_play_for_the_gm">For the GM</string>
+    <string name="how_to_play_create_game">1. Create a Game</string>
+    <string name="how_to_play_create_game_text"><![CDATA[On the Home screen, choose <b>Add New Game</b>. Enter a name for the Game and your name as GM, then choose <b>Save</b>.]]></string>
+    <string name="how_to_play_new_game_description">The New Game form, with the Game name Sablewood, the GM name Rowan, Fear at 0 and a Save button.</string>
+    <string name="how_to_play_share_code">2. Share the Invite Code</string>
+    <string name="how_to_play_share_code_text"><![CDATA[Once it’s saved, the Game shows its 6-character <b>Invite Code</b>. Choose <b>Copy</b> and send the code to your players, or read it out at the table.]]></string>
+    <!-- %1$s is the Invite Code with spaces between the characters -->
+    <string name="how_to_play_game_description">The Sablewood Game screen, showing the Invite Code %1$s with a Copy button, Fear at 0, and the Delete and Save buttons.</string>
+    <string name="how_to_play_set_fear">3. Set Fear and watch the table</string>
+    <string name="how_to_play_set_fear_text"><![CDATA[A new Game starts at 0 Fear by default in Trackerheart. But in Daggerheart, the GM starts with Fear equal to the number of players, so set it once everyone has joined: tap a skull to set Fear to that number, or the slashed circle to set it to 0, then choose <b>Save</b>.]]></string>
+    <string name="how_to_play_watch_table_text"><![CDATA[Every Character that joins appears under <b>Characters in game</b>, with its resources, which the players control. They update as soon as the player saves, so you never need to refresh. <b>Remove from Game</b> takes a Character out of your Game.]]></string>
+    <string name="how_to_play_game_with_character_description">The Sablewood Game screen, scrolled down to Characters in game, which lists Marlowe Fablewind, played by Jules, with 2 Hope, 1 Hit Point, 2 Stress and 1 Armor Slot marked, and a Remove from Game button.</string>
+
+    <string name="how_to_play_for_players">For players</string>
+    <string name="how_to_play_create_character">1. Create a Character</string>
+    <string name="how_to_play_create_character_text"><![CDATA[On the Home screen, choose <b>Add New Character</b>. Enter your Character’s name and your own name.]]></string>
+    <string name="how_to_play_mark_resources_text"><![CDATA[From your character sheet, pick the <b>Max</b> for Hit Points, Stress and Armor Slots; icons past the Max are grayed out. Then tap the icons to mark your current Hope, Hit Points, Stress and Armor Slots. Tapping an icon sets the value to that number, and the slashed circle sets it to 0. Choose <b>Save</b> when you’re done.]]></string>
+    <string name="how_to_play_new_character_description">The New Character form for Marlowe Fablewind, played by Jules, scrolled down to show 2 Hope, Hit Points 1 of 6, Stress 2 of 6, Armor Slots 1 of 3, and a Save button.</string>
+    <string name="how_to_play_join_game">2. Join the Game</string>
+    <string name="how_to_play_join_game_text"><![CDATA[Below your saved Character, enter the Invite Code from your GM under <b>Join a Game</b> and choose <b>Join Game</b>. Capital letters and spaces don’t matter.]]></string>
+    <!-- %1$s is the Invite Code -->
+    <string name="how_to_play_join_game_description">The Marlowe Fablewind Character screen, with the Invite Code %1$s entered in the Join a Game form above the Join Game button, and the keyboard still open.</string>
+    <string name="how_to_play_play">3. Play</string>
+    <string name="how_to_play_play_text"><![CDATA[Once you’ve joined, your Character shows the Game it’s part of and the GM’s Fear, which updates in real time by the GM. As you gain Hope or take damage, tap the icons, then choose <b>Save</b> so your GM sees the changes. <b>Leave Game</b> takes your Character out of the Game.]]></string>
+    <string name="how_to_play_character_in_game_description">The Marlowe Fablewind Character screen after saving, scrolled down to show that the character is part of Sablewood by Rowan, the GM’s Fear at 2, and a Leave Game button.</string>
+
+    <string name="how_to_play_good_to_know">Good to know</string>
+    <string name="how_to_play_tip_save"><![CDATA[Nothing changes for anyone else until you choose <b>Save</b>. On a saved Game or Character, Save stays grayed out until you’ve changed something.]]></string>
+    <string name="how_to_play_tip_discard">If you leave a screen with unsaved changes, Trackerheart asks before discarding them.</string>
+    <string name="how_to_play_tip_one_game">A Character can be in one Game at a time. To move it to another Game, leave the first one, then join the next.</string>
+    <string name="how_to_play_tip_delete"><![CDATA[<b>Delete</b> removes a Game or Character for good. Deleting a Game also removes every Character from it.]]></string>
+    <string name="how_to_play_tip_account"><![CDATA[The <b>Account</b> link at the bottom of the Home screen shows how you’re signed in. From there you can link your other sign-in (Apple or Google) so either one opens the same account, <b>Sign Out</b>, or <b>Delete Account</b>, which deletes your account and all your Games and Characters.]]></string>
+    <string name="how_to_play_tip_email_in_use">If Trackerheart says your email is already used with the other sign-in, sign in that way instead, then link this one from your Account.</string>
+    <string name="how_to_play_reopen_text">Your Games and Characters are listed on the Home screen. Choose one to open it again.</string>
+    <string name="how_to_play_home_description">The Home screen listing the Game Sablewood and the Character Marlowe Fablewind.</string>
+
+    <!-- Resources (docs/requirements.md, "Resource icons") -->
+    <string name="resource_fear">Fear</string>
+    <string name="resource_hope">Hope</string>
+    <string name="resource_hit_points">Hit Points</string>
+    <string name="resource_stress">Stress</string>
+    <string name="resource_armor_slots">Armor Slots</string>
+
+    <!-- What tapping an icon sets the value to, for its click label and tooltip -->
+    <plurals name="resource_fear_count">
+        <item quantity="one">%d Fear</item>
+        <item quantity="other">%d Fear</item>
+    </plurals>
+    <plurals name="resource_hope_count">
+        <item quantity="one">%d Hope</item>
+        <item quantity="other">%d Hope</item>
+    </plurals>
+    <plurals name="resource_hit_points_count">
+        <item quantity="one">%d Hit Point</item>
+        <item quantity="other">%d Hit Points</item>
+    </plurals>
+    <plurals name="resource_stress_count">
+        <item quantity="one">%d Stress</item>
+        <item quantity="other">%d Stress</item>
+    </plurals>
+    <plurals name="resource_armor_slots_count">
+        <item quantity="one">%d Armor Slot</item>
+        <item quantity="other">%d Armor Slots</item>
+    </plurals>
+
+    <!-- A read-only resource row for TalkBack, for example "Fear: 5 of 12" -->
+    <string name="resource_value_of_max">%1$s: %2$d of %3$d</string>
+    <string name="resource_max">Max</string>
+    <!-- The Max picker's TalkBack label, for example "Max Hit Points" -->
+    <string name="resource_max_label">Max %1$s</string>
+</resources>

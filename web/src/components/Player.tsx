@@ -5,10 +5,13 @@ import {useEffect, useState} from 'react';
 
 export default function Player() {
   const {getCharacters} = useDataStore();
-  const [characters, setCharacters] = useState<Character[]>([]);
+  // undefined until the first fetch finishes, so the empty message never
+  // flashes before the user's Characters
+  const [characters, setCharacters] = useState<Character[]>();
 
   // Runs once on mount: useDataStore returns new function instances every
-  // render, so listing getGames as a dependency would refetch in a loop.
+  // render, so listing getCharacters as a dependency would refetch in a loop.
+  // Home remounts this when a different user signs in.
   useEffect(() => {
     let cancelled = false;
     getCharacters().then((fetchedCharacters) => {
@@ -22,14 +25,14 @@ export default function Player() {
 
   return (
     <>
-      <h3 className='text-dh-gold mt-12 pb-4 text-xl font-semibold'>
+      <h3 className='text-dh-gold-light mt-12 pb-4 text-xl font-semibold'>
         As a Player, Your Characters:
       </h3>
       <ul>
-        {characters.length === 0 && (
+        {characters?.length === 0 && (
           <li className='pb-4'>You do not have any Characters.</li>
         )}
-        {characters.map((character) => {
+        {characters?.map((character) => {
           return (
             <li key={character.id} className='pb-4'>
               <Button
@@ -46,7 +49,7 @@ export default function Player() {
       <Button
         label='Add New Character'
         variant='tertiary'
-        size='small'
+        size='large'
         link='/characters/new'
       />
     </>

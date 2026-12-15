@@ -5,10 +5,13 @@ import type {Game} from '../utils/types';
 
 export default function GameMaster() {
   const {getGames} = useDataStore();
-  const [games, setGames] = useState<Game[]>([]);
+  // undefined until the first fetch finishes, so the empty message never
+  // flashes before the user's Games
+  const [games, setGames] = useState<Game[]>();
 
   // Runs once on mount: useDataStore returns new function instances every
-  // render, so listing getGames as a dependency would refetch in a loop.
+  // render, so listing getGames as a dependency would refetch in a loop. Home
+  // remounts this when a different user signs in.
   useEffect(() => {
     let cancelled = false;
     getGames().then((fetchedGames) => {
@@ -22,15 +25,14 @@ export default function GameMaster() {
 
   return (
     <>
-      <h3 className='text-dh-gold pb-4 text-xl font-semibold'>
+      <h3 className='text-dh-gold-light pb-4 text-xl font-semibold'>
         As GM, Your Games:
       </h3>
       <ul>
-        {games === undefined && <li className='pb-4'>Loading...</li>}
-        {games.length === 0 && (
+        {games?.length === 0 && (
           <li className='pb-4'>You do not have any Games.</li>
         )}
-        {games.map((game) => {
+        {games?.map((game) => {
           return (
             <li key={game.id} className='pb-4'>
               <Button
@@ -47,7 +49,7 @@ export default function GameMaster() {
       <Button
         label='Add New Game'
         variant='tertiary'
-        size='small'
+        size='large'
         link='/games/new'
       />
     </>

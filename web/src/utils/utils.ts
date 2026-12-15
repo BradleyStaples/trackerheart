@@ -1,3 +1,17 @@
+// The longest name the Firestore rules accept.
+export const MAX_NAME_LENGTH = 100;
+
+// Names are trimmed before saving, so `required` alone would let a name of
+// only spaces through as an empty string. Input patterns match the whole value.
+export const NOT_BLANK_PATTERN = '.*\\S.*';
+
+// Whether a form's values differ from the saved ones.
+export function hasChanges<T extends object>(input: T, saved: T) {
+  return (Object.keys(input) as (keyof T)[]).some(
+    (key) => input[key] !== saved[key],
+  );
+}
+
 const SHARE_CODE_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const SHARE_CODE_LENGTH = 6;
 

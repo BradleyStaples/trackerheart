@@ -1,5 +1,4 @@
-import {initializeApp, getApp, getApps} from 'firebase/app';
-import {getAuth, signInAnonymously} from 'firebase/auth';
+import {FirebaseError} from 'firebase/app';
 import {
   getFirestore,
   collection,
@@ -15,50 +14,16 @@ import {
   onSnapshot,
   serverTimestamp,
   Timestamp,
-  FirestoreError,
   type DocumentData,
   type Unsubscribe,
 } from 'firebase/firestore';
 import type {Game, Character, GameInput, CharacterInput} from './types';
 import {createShareCode} from './utils';
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: 'AIzaSyDy_Hn_qARAWXuZCk8kWTOK5govmZqgS1A',
-  authDomain: 'trackerheart-ed2ae.firebaseapp.com',
-  projectId: 'trackerheart-ed2ae',
-  storageBucket: 'trackerheart-ed2ae.firebasestorage.app',
-  messagingSenderId: '256853352755',
-  appId: '1:256853352755:web:229456932fa00aabc01e46',
-  measurementId: 'G-G4P1CFDNCG',
-};
-
-function getFirebaseApp() {
-  return getApps().length ? getApp() : initializeApp(firebaseConfig);
-}
+import {ensureSignedIn} from './auth';
+import {getFirebaseApp} from './firebase';
 
 export function getDb() {
   return getFirestore(getFirebaseApp());
-}
-
-// Security rules identify users by their Firebase Auth uid, so every read and
-// write waits for this first. Anonymous Auth gives each browser a uid that
-// persists until its site data is cleared, without asking the user to log in.
-let signInPromise: Promise<string> | undefined;
-
-export function ensureSignedIn(): Promise<string> {
-  signInPromise ??= (async () => {
-    const auth = getAuth(getFirebaseApp());
-    await auth.authStateReady();
-    const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
-    return user.uid;
-  })().catch((error) => {
-    // let the next call try again
-    signInPromise = undefined;
-    throw error;
-  });
-  return signInPromise;
 }
 
 // Firestore Timestamp instances aren't plain data our types can describe, so
@@ -74,8 +39,11 @@ function mapDocumentData<T>(id: string, data: DocumentData): T {
   return result as T;
 }
 
+// Checks FirebaseError rather than FirestoreError: FirebaseError's
+// constructor resets the prototype, so instanceof FirestoreError is always
+// false.
 function isPermissionDenied(error: unknown) {
-  return error instanceof FirestoreError && error.code === 'permission-denied';
+  return error instanceof FirebaseError && error.code === 'permission-denied';
 }
 
 // Share codes are shown to players with spaces between the characters, so
@@ -141,7 +109,12 @@ export async function createGame(input: GameInput): Promise<string> {
         createdAt: serverTimestamp(),
         lastModifiedAt: serverTimestamp(),
       });
-      batch.set(shareCodeRef, {gameId: gameRef.id, ownerUid: uid});
+      batch.set(shareCodeRef, {
+        gameId: gameRef.id,
+        ownerUid: uid,
+        createdAt: serverTimestamp(),
+        lastModifiedAt: serverTimestamp(),
+      });
       try {
         await batch.commit();
         return gameRef.id;
@@ -265,6 +238,25 @@ export async function deleteCharacter(characterId: string): Promise<void> {
   }
 }
 
+// The Firestore steps of "Deleting an account" in docs/data-model.md: each of
+// the user's Games with deleteGame's batch, then each of their Characters with
+// deleteCharacter's, one batch apiece. Deleting the Games first removes every
+// Character from them, including other players'. The Account page signs the
+// user in again before this, and deletes the Auth user after it.
+//
+// Not atomic: a retry queries again and finds only what's left.
+export async function deleteAccountData(): Promise<void> {
+  try {
+    const games = await queryOwnedBy<Game>('Games');
+    for (const game of games) await deleteGame(game.id);
+    const characters = await queryOwnedBy<Character>('Characters');
+    for (const character of characters) await deleteCharacter(character.id);
+  } catch (error) {
+    console.error('Error deleting account data:', error);
+    throw error;
+  }
+}
+
 // Links the Character to the Game with the given share code. Resolves to the
 // Game, or undefined when no Game has that share code.
 //
@@ -325,8 +317,8 @@ export async function removeCharacterFromGame(
 // that stops listening. Errors (for example rejected by security rules) go to
 // onError.
 
-// Signs in, then starts the listeners. Stopping before sign-in finishes means
-// they never start.
+// Waits for the signed-in user, then starts the listeners. Stopping before
+// then means they never start. Signed out, onError gets a NotSignedInError.
 function subscribeAfterSignIn(
   start: (uid: string) => Unsubscribe,
   onError: (error: Error) => void,

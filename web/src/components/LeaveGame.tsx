@@ -1,10 +1,13 @@
 import {useState} from 'react';
 import ConfirmModal from './ConfirmModal';
+import Toast from './Toast';
 import useDataStore from '../hooks/useDataStore';
 
 interface Props {
   characterId: string;
   label: string;
+  // the Character's name, when several of these share a label
+  detail?: string;
   confirmMessage: string;
   className?: string;
 }
@@ -12,6 +15,7 @@ interface Props {
 export default function LeaveGame({
   characterId,
   label,
+  detail,
   confirmMessage,
   className,
 }: Props) {
@@ -33,15 +37,22 @@ export default function LeaveGame({
   return (
     <div className={className}>
       <ConfirmModal
-        buttonLabel={status === 'leaving' ? 'Removing...' : label}
+        buttonLabel={status === 'leaving' ? 'Leaving...' : label}
+        buttonDetail={detail}
         buttonVariant='tertiary'
         buttonSize='small'
+        title={label}
         message={confirmMessage}
         onConfirm={handleClick}
+        confirmLabel='Leave'
+        cancelLabel='Stay'
       />
-      {status === 'error' && (
-        <p role='alert'>Unable to remove this Character. Please try again.</p>
-      )}
+      <Toast
+        message='Unable to leave Game. Please try again.'
+        show={status === 'error'}
+        onHide={() => setStatus('idle')}
+        tone='error'
+      />
     </div>
   );
 }

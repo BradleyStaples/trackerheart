@@ -1,5 +1,7 @@
 import {useState, type SyntheticEvent} from 'react';
 import Button from './Button';
+import Toast from './Toast';
+import RequiredTag from './RequiredTag';
 import useDataStore from '../hooks/useDataStore';
 
 interface Props {
@@ -13,7 +15,7 @@ export default function JoinGame({characterId}: Props) {
   >('idle');
 
   const fieldClasses =
-    'mbe-4 w-full border-2 border-gray-700 rounded-sm bg-white px-2 py-1 uppercase tracking-widest focus:ring-3 focus:outline-none ring-yellow-300 text-dh-blue';
+    'mbe-4 w-full border-2 border-teal-400 rounded-sm bg-white px-2 py-1 uppercase tracking-widest focus:ring-3 focus:outline-none ring-dh-gold text-dh-blue-dark';
 
   const handleSubmit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -37,16 +39,19 @@ export default function JoinGame({characterId}: Props) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <h3 className='text-dh-gold mb-0 pb-0 text-xl font-semibold'>
+      <h3 className='text-dh-gold-light mb-0 pb-0 text-xl font-semibold'>
         Join a Game
       </h3>
       <label>
         <span className='font-bold'>Invite Code:</span>
+        <RequiredTag />
         <input
           type='text'
           name='shareCode'
           autoComplete='off'
           required
+          pattern='\s*(?:[0-9A-Za-z]\s*){6}'
+          title='Enter the 6-character Invite Code.'
           className={fieldClasses}
         />
       </label>
@@ -56,12 +61,18 @@ export default function JoinGame({characterId}: Props) {
         variant='primary'
         size='large'
       />
-      {status === 'notFound' && (
-        <p role='alert'>No Game found with that Share Code.</p>
-      )}
-      {status === 'error' && (
-        <p role='alert'>Unable to join this Game. Please try again.</p>
-      )}
+      <Toast
+        message='No Game found with that Share Code.'
+        show={status === 'notFound'}
+        onHide={() => setStatus('idle')}
+        tone='error'
+      />
+      <Toast
+        message='Unable to join this Game. Please try again.'
+        show={status === 'error'}
+        onHide={() => setStatus('idle')}
+        tone='error'
+      />
     </form>
   );
 }

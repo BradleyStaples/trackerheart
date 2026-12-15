@@ -2,12 +2,23 @@
 @import 'flowbite-react/plugin/tailwindcss';
 @source '../../.flowbite-react/class-list.json';
 
+/* The app has one color scheme. Without this, `dark:` follows the OS setting,
+   and Flowbite's dark styles put the Toast and Modal text on dark backgrounds
+   it can't be read against. `dark:` now applies only under a .dark class,
+   which the app never sets. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-dh-purple: #6946a6;
   --color-dh-blue: #467ff7;
   --color-dh-gold: #e7c74b;
   --color-dh-teal: #83cdc2;
   --color-dh-gray: #f3f5f8;
+  /* for text below large-text size (24px, or 18.66px bold), where the colors
+     above fall short of 4.5:1 contrast */
+  --color-dh-gold-light: #ffdf20;
+  --color-dh-teal-light: #96f7e4;
+  --color-dh-blue-dark: #1447e6;
 }
 
 body {
@@ -32,54 +43,4 @@ h5 *,
 h6,
 h6 * {
   font-family: var(--font-headings);
-}
-
-.icon-shield {
-  background-image: url('/icons/shield.svg');
-}
-.icon-shield.checkbox-icon-filled {
-  background-image: url('/icons/shield-filled.svg');
-}
-.icon-shield.checkbox-icon-disabled {
-  background-image: url('/icons/shield-disabled.svg');
-}
-
-.icon-star {
-  background-image: url('/icons/star.svg');
-}
-.icon-star.checkbox-icon-filled {
-  background-image: url('/icons/star-filled.svg');
-}
-.icon-star.checkbox-icon-disabled {
-  background-image: url('/icons/star-disabled.svg');
-}
-
-.icon-cross {
-  background-image: url('/icons/cross.svg');
-}
-.icon-cross.checkbox-icon-filled {
-  background-image: url('/icons/cross-filled.svg');
-}
-.icon-cross.checkbox-icon-disabled {
-  background-image: url('/icons/cross-disabled.svg');
-}
-
-.icon-heart {
-  background-image: url('/icons/heart.svg');
-}
-.icon-heart.checkbox-icon-filled {
-  background-image: url('/icons/heart-filled.svg');
-}
-.icon-heart.checkbox-icon-disabled {
-  background-image: url('/icons/heart-disabled.svg');
-}
-
-.icon-skull {
-  background-image: url('/icons/skull.svg');
-}
-.icon-skull.checkbox-icon-filled {
-  background-image: url('/icons/skull-filled.svg');
-}
-.icon-skull.checkbox-icon-disabled {
-  background-image: url('/icons/skull-disabled.svg');
 }
